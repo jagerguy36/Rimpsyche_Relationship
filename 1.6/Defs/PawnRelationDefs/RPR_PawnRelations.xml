@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+<!--   <PawnRelationDef>
+    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Crush</workerClass>
+    <defName>RPR_Crush</defName>
+    <label>crush</label>
+    <importance>90</importance>
+    <opinionOffset>10</opinionOffset>
+    <implied>false</implied>
+    <reflexive>false</reflexive>
+  </PawnRelationDef> -->
+
+  <PawnRelationDef>
+    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass>
+    <defName>RPR_Lovefriend</defName>
+    <label>girlfriend</label>
+    <labelFemale>boyfriend</labelFemale>
+    <importance>182</importance>
+    <diedThought>RPR_MyBoyfriendDied</diedThought>
+    <diedThoughtFemale>RPR_MyGirlfriendDied</diedThoughtFemale>
+    <killedThought>RPR_KilledMyLovefriend</killedThought>
+    <lostThought>RPR_MyBoyfriendLost</lostThought>
+    <lostThoughtFemale>RPR_MyGirlfriendLost</lostThoughtFemale>
+    <soldThoughts>
+      <li>SoldMyLovedOne</li>
+    </soldThoughts>
+    <opinionOffset>25</opinionOffset>
+    <!-- patch lovers to lower the chance factor -->
+    <generationChanceFactor>0.2</generationChanceFactor>
+    <implied>false</implied>
+    <reflexive>true</reflexive>
+  </PawnRelationDef>
+</Defs>
