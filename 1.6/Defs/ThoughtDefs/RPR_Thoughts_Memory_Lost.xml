@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ThoughtDef ParentName="LostMemoryFamily">
+    <defName>RPR_MyBoyfriendLost</defName>
+    <stages>
+      <li>
+        <label>my boyfriend {0} lost</label>
+        <description>My boyfriend has gone lost. I hope he will get back to us someday.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="LostMemoryFamily">
+    <defName>RPR_MyGirlfriendLost</defName>
+    <stages>
+      <li>
+        <label>my girlfriend {0} lost</label>
+        <description>My girlfriend has gone lost. I hope he will get back to us someday.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

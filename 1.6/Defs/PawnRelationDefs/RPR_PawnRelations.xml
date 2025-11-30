@@ -11,7 +11,7 @@
   </PawnRelationDef> -->
 
   <PawnRelationDef>
-    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass>
+    <!-- <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass> -->
     <defName>RPR_Lovefriend</defName>
     <label>girlfriend</label>
     <labelFemale>boyfriend</labelFemale>
