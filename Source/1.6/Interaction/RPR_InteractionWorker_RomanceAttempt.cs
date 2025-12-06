@@ -1,0 +1,23 @@
+﻿using RimWorld;
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    public class RPR_InteractionWorker_RomanceAttempt : InteractionWorker
+    {
+        public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
+        public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
+        {
+            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            int initOpinion = initiator.relations.OpinionOf(recipient);
+            float opinionMult = Mathf.InverseLerp(5f, 100f, initOpinion);
+            return RomanceSelectionChance * opinionMult;
+        }
+        public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
+        {
+            RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<Patch>
+
+	<Operation Class="PatchOperationReplace">
+		<xpath>/Defs/InteractionDef[defName="RomanceAttempt"]/workerClass</xpath>
+		<value>
+			<workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_RomanceAttempt</workerClass>
+		</value>
+	</Operation>
+	
+</Patch>

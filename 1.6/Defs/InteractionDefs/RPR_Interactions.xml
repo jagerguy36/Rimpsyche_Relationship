@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Random social interactions -->
+
+  <InteractionDef>
+    <defName>RPR_DevolopCrush</defName>
+    <label>develop crush</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Smitten</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <initiatorThought>RPR_Smitten</initiatorThought>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] developed a crush on [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] has become completely smitten with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[RECIPIENT_nameDef] has captured [INITIATOR_nameDef]'s heart.</li>
+        <li>r_logentry->[INITIATOR_nameDef] became infatuated with [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+</Defs>

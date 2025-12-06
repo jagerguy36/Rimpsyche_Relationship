@@ -2,6 +2,28 @@
 <Defs>
 
   <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MySweetheartDied</defName>
+    <stages>
+      <li>
+        <label>my sweetheart {0} died</label>
+        <description>My sweetheart is dead. I miss them already.</description>
+        <baseMoodEffect>-12</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MyDateDied</defName>
+    <stages>
+      <li>
+        <label>my date {0} died</label>
+        <description>My date is dead. I miss them already.</description>
+        <baseMoodEffect>-14</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
     <defName>RPR_MyBoyfriendDied</defName>
     <stages>
       <li>

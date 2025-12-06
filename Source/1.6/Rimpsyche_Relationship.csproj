@@ -52,10 +52,23 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\..\..\..\RimWorldWin64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DefOfRPR.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_Lovefriend.cs" />
+    <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_Smitten.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_RomanceAttempt.cs" />
+    <Compile Include="RelationUtility.cs" />
+    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovebuddy.cs" />
+    <Compile Include="RelationWorker\PawnRelationWorker_RPR_ExLovefriend.cs" />
+    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Sweetheart.cs" />
+    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Date.cs" />
+    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovefriend.cs" />
     <Compile Include="RimpsycheRelationship.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -63,7 +76,6 @@
     <Analyzer Include="..\..\..\DEV_RimPsyche\1.6\Assemblies\RimPsyche.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Interaction\" />
     <Folder Include="JobDriver\" />
   </ItemGroup>
   <ItemGroup>

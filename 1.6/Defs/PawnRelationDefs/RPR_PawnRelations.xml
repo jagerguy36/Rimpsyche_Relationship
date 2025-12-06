@@ -1,20 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-<!--   <PawnRelationDef>
-    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Crush</workerClass>
-    <defName>RPR_Crush</defName>
-    <label>crush</label>
-    <importance>90</importance>
-    <opinionOffset>10</opinionOffset>
-    <implied>false</implied>
-    <reflexive>false</reflexive>
-  </PawnRelationDef> -->
 
   <PawnRelationDef>
     <!-- <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass> -->
+    <defName>RPR_Lovebuddy</defName>
+    <label>lovebuddy</label>
+    <importance>142</importance>
+    <opinionOffset>10</opinionOffset>
+    <!-- patch lovers to lower the chance factor -->
+    <generationChanceFactor>0.05</generationChanceFactor>
+    <implied>false</implied>
+    <reflexive>true</reflexive>
+  </PawnRelationDef>
+
+  <PawnRelationDef>
+    <!-- <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass> -->
+    <defName>RPR_Sweetheart</defName>
+    <label>sweetheart</label>
+    <importance>157</importance>
+    <diedThought>RPR_MySweetheartDied</diedThought>
+    <killedThought>RPR_KilledMySweetheart</killedThought>
+    <lostThought>RPR_MySweetheartLostM</lostThought>
+    <lostThoughtFemale>RPR_MySweetheartLostF</lostThoughtFemale>
+    <soldThoughts>
+      <li>SoldMyLovedOne</li>
+    </soldThoughts>
+    <opinionOffset>15</opinionOffset>
+    <!-- patch lovers to lower the chance factor -->
+    <generationChanceFactor>0.05</generationChanceFactor>
+    <implied>false</implied>
+    <reflexive>true</reflexive>
+  </PawnRelationDef>
+
+  <PawnRelationDef>
+    <!-- <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_Lovefriend</workerClass> -->
+    <defName>RPR_Date</defName>
+    <label>date</label>
+    <importance>168</importance>
+    <diedThought>RPR_MyDateDied</diedThought>
+    <killedThought>RPR_KilledMyDate</killedThought>
+    <lostThought>RPR_MyDateLostM</lostThought>
+    <lostThoughtFemale>RPR_MyDateLostF</lostThoughtFemale>
+    <soldThoughts>
+      <li>SoldMyLovedOne</li>
+    </soldThoughts>
+    <opinionOffset>20</opinionOffset>
+    <!-- patch lovers to lower the chance factor -->
+    <generationChanceFactor>0.1</generationChanceFactor>
+    <implied>false</implied>
+    <reflexive>true</reflexive>
+  </PawnRelationDef>
+
+  <PawnRelationDef>
+    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_RPR_Lovefriend</workerClass>
     <defName>RPR_Lovefriend</defName>
-    <label>girlfriend</label>
-    <labelFemale>boyfriend</labelFemale>
+    <label>boyfriend</label>
+    <labelFemale>girlfriend</labelFemale>
     <importance>182</importance>
     <diedThought>RPR_MyBoyfriendDied</diedThought>
     <diedThoughtFemale>RPR_MyGirlfriendDied</diedThoughtFemale>
@@ -30,4 +71,17 @@
     <implied>false</implied>
     <reflexive>true</reflexive>
   </PawnRelationDef>
+
+  <PawnRelationDef>
+    <defName>RPR_ExLovefriend</defName>
+    <workerClass>PawnRelationWorker_ExSpouse</workerClass>
+    <label>ex-boyfriend</label>
+    <labelFemale>ex-girlfriend</labelFemale>
+    <importance>120</importance>
+    <opinionOffset>-15</opinionOffset>
+    <generationChanceFactor>0.12</generationChanceFactor>
+    <implied>false</implied>
+    <reflexive>true</reflexive>
+  </PawnRelationDef>
+
 </Defs>
