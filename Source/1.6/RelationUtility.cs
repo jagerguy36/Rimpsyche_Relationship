@@ -1,5 +1,6 @@
 ﻿using LudeonTK;
 using RimWorld;
+using System.Collections.Generic;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship
@@ -46,25 +47,21 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
-        public static bool AnyRomanticRelationExists(Pawn first, Pawn second)
+        public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = false)
         {
-            //if (first.relations.DirectRelationExists(DefOfRPR.RPR_Lovebuddy, second)) return true;
-            if (first.relations.DirectRelationExists(DefOfRPR.RPR_Sweetheart, second)) return true;
-            if (first.relations.DirectRelationExists(DefOfRPR.RPR_Date, second)) return true;
-            if (first.relations.DirectRelationExists(DefOfRPR.RPR_Lovefriend, second)) return true;
-            return LovePartnerRelationUtility.LovePartnerRelationExists(first, second);
-        }
-
-        [DebugAction("Pawns", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
-        public static void ReportCrush(Pawn pawn)
-        {
-            var crushIdNumber = GetCrushPawnIdNumber(pawn);
-            if (crushIdNumber != -1)
+            var directRelations = first.relations.DirectRelations;
+            HashSet<int> relationshipHashset;
+            if (includeLovebuddy) relationshipHashset = RelationDB.LoveRelationsHash;
+            else relationshipHashset = RelationDB.NonBuddyLoveRelationsHash;
+            for (int i = 0; i < directRelations.Count; i++)
             {
-                Log.Message($"{pawn.Name} is crushing on someone with id: {crushIdNumber}");
-                return;
+                DirectPawnRelation directPawnRelation = directRelations[i];
+                if (directPawnRelation.otherPawn == second && relationshipHashset.Contains(directPawnRelation.def.shortHash))
+                {
+                    return true;
+                }
             }
-            Log.Message($"{pawn.Name} has no crush");
+            return false;
         }
     }
 }

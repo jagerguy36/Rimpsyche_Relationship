@@ -13,23 +13,28 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
-            float chance = 1f;
+
+            //If it's between lovers, then based on 
+
+
+            //If it's between strangers, 
+
+            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            if (RomanceSelectionChance == 0f) return 0f;
+
+            float crushFactor = 1f;
             int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);
             //Already has a crush
             if (crushId != -1)
             {
-
                 //More likely to flirt with the crush
-                if (crushId == recipient.thingIDNumber)
-                    chance *= 2f;
+                if (crushId == recipient.thingIDNumber) crushFactor = 2f;
                 //Less likely to flirt with someone other than the crush
-                else
-                    chance *= 0.05f;
+                else crushFactor = 0.05f;
             }
-            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             float initOpinion = initiator.relations.OpinionOf(recipient);
             float opinionMult = Mathf.InverseLerp(5f, 50f, initOpinion);
-            return chance * RomanceSelectionChance * opinionMult;
+            return crushFactor * RomanceSelectionChance * opinionMult;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
