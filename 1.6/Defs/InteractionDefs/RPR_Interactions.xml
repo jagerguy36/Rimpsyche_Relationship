@@ -1,8 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Random social interactions -->
-
   <InteractionDef>
     <defName>RPR_DevolopCrush</defName>
     <label>develop crush</label>
@@ -15,6 +13,18 @@
         <li>r_logentry->[INITIATOR_nameDef] has become completely smitten with [RECIPIENT_nameDef].</li>
         <li>r_logentry->[RECIPIENT_nameDef] has captured [INITIATOR_nameDef]'s heart.</li>
         <li>r_logentry->[INITIATOR_nameDef] became infatuated with [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_Flirt</defName>
+    <label>flirt</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Flirt</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] flirted with [RECIPIENT_nameDef].</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>

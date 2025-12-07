@@ -38,6 +38,7 @@ namespace Maux36.RimPsyche.Relationship
                 //If no memory, then mark the current tick as the end tick.
                 sexuality.crushEndTick = Find.TickManager.TicksGame;
                 sexuality.crushPawnIdNumber = -1;
+                return -1;
             }
             else if (sexuality.crushEndTick > Find.TickManager.TicksGame)
             {

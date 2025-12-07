@@ -16,6 +16,20 @@
   </ThoughtDef>
 
   <ThoughtDef>
+    <defName>RPR_FFlirtedWith</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>5</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>flirted with</label>
+        <baseOpinionOffset>1</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
     <defName>RPR_KilledMySweetheart</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>120</durationDays>
