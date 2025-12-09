@@ -2,6 +2,6 @@
 <LanguageData>
 
   <LetterLabelSmitten>Smitten</LetterLabelSmitten>
-  <LetterSmitten>{INITIATOR_labelShort} became infatuated with {RECIPIENT_labelShort}. {INITIATOR_pronoun} will be more likely to try to woo {RECIPIENT_nameDef}</LetterSmitten>
+  <LetterSmitten>{INITIATOR_nameDef} will be more likely to try to woo {RECIPIENT_nameDef}.</LetterSmitten>
 
 </LanguageData>

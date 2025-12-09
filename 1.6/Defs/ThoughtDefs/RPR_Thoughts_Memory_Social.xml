@@ -3,7 +3,7 @@
 
   <ThoughtDef>
     <defName>RPR_Smitten</defName>
-    <thoughtClass>Thought_MemorySocial_Crush</thoughtClass>
+    <thoughtClass>Maux36.RimPsyche.Relationship.Thought_MemorySocial_Crush</thoughtClass>
     <durationDays>20</durationDays>
     <stackLimit>1</stackLimit>
     <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
