@@ -14,6 +14,9 @@ namespace Maux36.RimPsyche.Relationship
                     if (otherPawn.Dead)
                     {
                         //Non-tick related cleaning. Should notify the thought holder's compPsyche
+                        var compPsyche = pawn.compPsyche();
+                        if (compPsyche?.Enabled == true)
+                            compPsyche.Sexuality.crushEndTick = Find.TickManager.TicksGame;
                         //Increase the age so that it won't get past the initial check.
                         age = DurationTicks + 300;
                         return true;
@@ -21,6 +24,11 @@ namespace Maux36.RimPsyche.Relationship
                     return false;
                 }
                 //Other pawn is null or opinio offset is 0: Non-tick related cleaning. Should notify the thought holder's compPsyche
+                var compPsyche = pawn.compPsyche();
+                if (compPsyche?.Enabled == true)
+                    compPsyche.Sexuality.crushEndTick = Find.TickManager.TicksGame;
+                //Increase the age so that it won't get past the initial check.
+                age = DurationTicks + 300;
                 return true;
             }
         }

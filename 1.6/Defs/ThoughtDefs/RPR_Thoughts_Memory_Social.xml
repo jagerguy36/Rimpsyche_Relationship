@@ -3,7 +3,7 @@
 
   <ThoughtDef>
     <defName>RPR_Smitten</defName>
-    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <thoughtClass>Thought_MemorySocial_Crush</thoughtClass>
     <durationDays>20</durationDays>
     <stackLimit>1</stackLimit>
     <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
@@ -20,7 +20,7 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>5</durationDays>
     <stackLimit>300</stackLimit>
-    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
     <stages>
       <li>
         <label>flirted with</label>
