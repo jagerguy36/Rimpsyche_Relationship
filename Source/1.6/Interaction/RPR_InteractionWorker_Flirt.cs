@@ -14,11 +14,6 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
-            //If it's between lovers, then based on 
-
-
-            //If it's between strangers, 
-
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
 
@@ -44,24 +39,69 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            //Chose either sweet or sexy
-            //Sweet: consider modesty, seriousness, loyal
-            //Sexy: consider uninhibited, playful, passionate, sexdrive
-            //Sexy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to chose sexy)
+            //If relationship-> flirt gives mood, and successful chance (lower for rel) goes either way to their respective interactions. (no fail)
 
-            //Check the response.
+
+            //General success chance
             //Init success consider: tact,
             //reci success consider: RomanceAttempt SuccessChance
-            //based on approach consider:
-            //Sweet: use random topic alignment to do a bit of personality screening.
-            //Sexy: recipient uninhibited, playful, passionate, sexdrive check
 
+            //Chose either sweet or steamy
+            //Sweet: consider modesty, loyal, authenticity(minor), emotionality(minor)
+            //Steamy: consider uninhibited, passionate, sexdrive, aggressiveness, confidence
+            //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to chose sexy)
+            float sweetChance = 0.5f;
+            float opinionToGive = 0f;
+            float successScore;
+            bool shouldHangout = false;
+            bool shouldHookup = false;
+            if (Rand.Value < sweetChance)
+            {
+                //Sweet: use random topic alignment to do a bit of personality screening.
+                float sweetSuccessChance = 0.5f;
+                float hangoutChance = 0.75f;
 
-            //If successful, give opinion and mood thought
+                successScore = 0.5f; // Use Topic/Flirt method to get score
 
-            //Depending on how successful it is, it may trigger hangout or hookup
+                if (successScore < sweetSuccessChance)
+                {
+                    opinionToGive = 1f;
+                    if (successScore < hangoutChance)
+                    {
+                        shouldHangout = true;
+                    }
+                }
+                else
+                {
+                    opinionToGive = -1f;
+                }
+            }
+            else
+            {
+                //Steamy: recipient uninhibited, playful, passionate, sexdrive check
+                float steamySuccessChance = 0.5f;
+                float hookupChance = 0.75f;
 
-            //If unsuccessful, give opinion and mood thought
+                successScore = 0.5f; // Use Topic/Flirt method to get score. But less punishing. Use more sexdrive and SLC
+
+                if (Rand.Value < steamySuccessChance)
+                {
+                    opinionToGive = 1f;
+                    if (successScore < hookupChance)
+                    {
+                        shouldHookup = true;
+                    }
+                }
+                else
+                {
+                    opinionToGive = -1f;
+                }
+
+            }
+            //Give mood thought
+
+            //Give opinion thought
+            
             //On hard shutdown, give rebuff thought, which should shutdown any more attempts at flirting too.
             return;
         }
