@@ -39,70 +39,58 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            //If relationship-> flirt gives mood, and successful chance (lower for rel) goes either way to their respective interactions. (no fail)
-
-
+            PawnRelationDef relDef = null;
             //General success chance
             //Init success consider: tact,
             //reci success consider: RomanceAttempt SuccessChance
-
-            //Chose either sweet or steamy
-            //Sweet: consider modesty, loyal, authenticity(minor), emotionality(minor)
-            //Steamy: consider uninhibited, passionate, sexdrive, aggressiveness, confidence
-            //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to chose sexy)
-            float sweetChance = 0.5f;
-            float opinionToGive = 0f;
-            float successScore;
-            bool shouldHangout = false;
-            bool shouldHookup = false;
-            if (Rand.Value < sweetChance)
+            if (initiator.Sexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
-                //Sweet: use random topic alignment to do a bit of personality screening.
-                float sweetSuccessChance = 0.5f;
-                float hangoutChance = 0.75f;
-
-                successScore = 0.5f; // Use Topic/Flirt method to get score
-
-                if (successScore < sweetSuccessChance)
+                if (relDef == DefOfRPR.RPR_Lovebuddy)
                 {
-                    opinionToGive = 1f;
-                    if (successScore < hangoutChance)
-                    {
-                        shouldHangout = true;
-                    }
+                    //LoveBuddy logic is handled on the steamy interactino side
                 }
-                else
+                else //Sweetheart or Date+
                 {
-                    opinionToGive = -1f;
+                    //Get Sweet Interaction Success Chance.
+                    //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
+                    //If fail -> Only get flirted successful mood
+                    //If success -> Ask to hang out
                 }
+                return;
+            }
+            //Case No relationship or LoveBuddy
+            //Random Selection Chance has chosen that this pawn wants some kind of relationship with the recipient.
+            //Now we need to decide if they want to be sweet or steamy
+            //Sweet: consider modesty, loyal, authenticity(minor), emotionality(minor), also check for possible alignment, since Sweet will likely lead to More serious relationship.
+            //Sweet should also consider relationship.
+            //Steamy: consider uninhibited, passionate, sexdrive, aggressiveness, confidence
+            //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose sexy)
+            float sweetScore = 1f;
+            float steamyScore = 1f;
+            if (steamyScore <= sweetScore)
+            {
+                //Sweet
+                //Get Sweet Score
+                    //Case love body
+                    //(Love buddy can enter here if their relationship pushse sweetScore above the steamyScore)
+                    //If Sweet score below catastrophic fail threshold -> Gentle let down. (Will prevent romance for some time)
+                    //If Sweet score below fail threshold -> flirted
+                    //If Sweet score above success threshold -> Ask to hang out
+                    //If in-between: -> makeout
+                //If Sweet Score below fail threshold -> Gentle let down.
+                //If Sweet Score above success threshold -> Ask to hang out
+                //If in-beetween: get flirted successful mood
             }
             else
             {
-                //Steamy: recipient uninhibited, playful, passionate, sexdrive check
-                float steamySuccessChance = 0.5f;
-                float hookupChance = 0.75f;
-
-                successScore = 0.5f; // Use Topic/Flirt method to get score. But less punishing. Use more sexdrive and SLC
-
-                if (Rand.Value < steamySuccessChance)
-                {
-                    opinionToGive = 1f;
-                    if (successScore < hookupChance)
-                    {
-                        shouldHookup = true;
-                    }
-                }
-                else
-                {
-                    opinionToGive = -1f;
-                }
-
+                //Steamy
+                //Get Steamy Score
+                //If (relDef == DefOfRPR.RPR_Lovebuddy) then score becomes higher
+                //If Steamy Score below fail threshold -> Rebuff.
+                //If Steamy Score above success threshold -> Ask to make out
+                //If in-beetween: get flirted successful mood
             }
-            //Give mood thought
 
-            //Give opinion thought
-            
-            //On hard shutdown, give rebuff thought, which should shutdown any more attempts at flirting too.
             return;
         }
     }

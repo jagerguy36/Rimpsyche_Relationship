@@ -21,7 +21,7 @@ namespace Maux36.RimPsyche.Relationship
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled != true) return -1;
             var sexuality = compPsyche.Sexuality;
-            //Cache dirty
+            //Never accessed since save loaded
             if (sexuality.crushEndTick == -1)
             {
                 var memories = pawn.needs.mood.thoughts.memories.Memories;

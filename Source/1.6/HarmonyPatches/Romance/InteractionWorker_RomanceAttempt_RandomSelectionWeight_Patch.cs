@@ -14,12 +14,15 @@ namespace Maux36.RimPsyche.Relationship
         {
             var codes = new List<CodeInstruction>(instructions);
             var inverseLerpMethod = AccessTools.Method(typeof(Mathf), nameof(Mathf.InverseLerp));
+            //LovePartnerRelationExists checks for committed partners, i.e. LoveFriends(needs to add using harmony), Lovers, Fiances, Spouses
             var LovePartnerRelationExistsMethod = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
 
             for (int i = 0; i < codes.Count; i++)
             {
                 var code = codes[i];
                 //Remove LovePartnerRelationExists check between initiator and recipient.
+                //This is done so that romantic interaction between lovers can also use Romance attempt as their base
+                //This may be removed if the romantic interactions between lovers end up not using Romance attempt as the base.
                 if (i + 5 < codes.Count &&
                     codes[i].opcode == OpCodes.Ldarg_1 &&
                     codes[i + 1].opcode == OpCodes.Ldarg_2 &&
@@ -35,7 +38,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
 
 
-                //Remove * num7 (opinion lerp) so that each interaction can define their own.
+                //Remove * num7 (opinion lerp) so that each interaction can define their own lerp.
                 if (i + 4 < codes.Count &&
                     codes[i + 1].opcode == OpCodes.Ldc_R4 && (float)codes[i + 1].operand == 100f &&
                     codes[i + 4].opcode == OpCodes.Call && (MethodInfo)codes[i + 4].operand == inverseLerpMethod)
