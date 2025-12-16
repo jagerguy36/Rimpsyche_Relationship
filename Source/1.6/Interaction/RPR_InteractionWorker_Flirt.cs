@@ -43,11 +43,20 @@ namespace Maux36.RimPsyche.Relationship
             //General success chance
             //Init success consider: tact,
             //reci success consider: RomanceAttempt SuccessChance
-            if (initiator.Sexuality.TryGetRomanticRelationDef(recipient, out relDef))
+
+            //Sweet Chance
+            float initLoyalty = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
+            float initAuthenticity = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
+            float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2
+
+            //Steamy Chance
+            float initPropriety = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety);
+
+            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
                 if (relDef == DefOfRPR.RPR_Lovebuddy)
                 {
-                    //LoveBuddy logic is handled on the steamy interactino side
+                    //LoveBuddy logic is handled on the steamy interaction side
                 }
                 else //Sweetheart or Date+
                 {
@@ -61,9 +70,9 @@ namespace Maux36.RimPsyche.Relationship
             //Case No relationship or LoveBuddy
             //Random Selection Chance has chosen that this pawn wants some kind of relationship with the recipient.
             //Now we need to decide if they want to be sweet or steamy
-            //Sweet: consider modesty, loyal, authenticity(minor), emotionality(minor), also check for possible alignment, since Sweet will likely lead to More serious relationship.
+            //Sweet: consider loyal, authenticity(minor), also check for possible alignment, since Sweet will likely lead to More serious relationship.
             //Sweet should also consider relationship.
-            //Steamy: consider uninhibited, passionate, sexdrive, aggressiveness, confidence
+            //Steamy: consider uninhibited, playfulness(minor), sexdrive, aggressiveness, confidence
             //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose sexy)
             float sweetScore = 1f;
             float steamyScore = 1f;
