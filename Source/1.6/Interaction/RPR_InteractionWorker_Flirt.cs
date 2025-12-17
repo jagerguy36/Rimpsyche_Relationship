@@ -38,25 +38,42 @@ namespace Maux36.RimPsyche.Relationship
             letterDef = null;
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
+            var initPersonality = initPsyche.Personality;
+            var initSexuality = initPsyche.Sexuality;
             var reciPsyche = recipient.compPsyche();
+            var reciPersonality = reciPsyche.Personality;
+            var reciSexuality = reciPsyche.Sexuality;
             PawnRelationDef relDef = null;
             //General success chance
             //Init success consider: tact,
             //reci success consider: RomanceAttempt SuccessChance
 
             //Sweet Chance
-            float initLoyalty = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
-            float initAuthenticity = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
-            float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2
+            float initLoyalty = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
+            float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
+            float sweetPersonalityFactor = 1f + initLoyalty * 0.1f + initAuthenticity * 0.05f;
+            float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2.75 || 1 when average is 8
+            float relation = initSexuality.GetRelationshipWith(recipient); // 0~1
+            
+            float sweetScore = 1f;
 
+            //If sweeet score cannot reach where conversation gives at least 5 on average, don't try sweet.
+            //
+            
             //Steamy Chance
-            float initPropriety = initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety);
+            float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
+            float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
+            float initAggressiveness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyhce_Aggressiveness); // -1~1
+            float initConfidence = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
+            float initSexdrive = initSexuality.GetAdjustedSexdrive(); //0~1.5
 
-            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out relDef))
+            float steamyScore = 1f;
+
+            if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
                 if (relDef == DefOfRPR.RPR_Lovebuddy)
                 {
-                    //LoveBuddy logic is handled on the steamy interaction side
+                    //LoveBuddy logic is handled on the steamy interaction side so leave this empty
                 }
                 else //Sweetheart or Date+
                 {
@@ -74,8 +91,6 @@ namespace Maux36.RimPsyche.Relationship
             //Sweet should also consider relationship.
             //Steamy: consider uninhibited, playfulness(minor), sexdrive, aggressiveness, confidence
             //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose sexy)
-            float sweetScore = 1f;
-            float steamyScore = 1f;
             if (steamyScore <= sweetScore)
             {
                 //Sweet
