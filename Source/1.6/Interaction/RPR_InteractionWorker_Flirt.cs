@@ -45,29 +45,26 @@ namespace Maux36.RimPsyche.Relationship
             var reciSexuality = reciPsyche.Sexuality;
             PawnRelationDef relDef = null;
             //General success chance
-            //Init success consider: tact,
-            //reci success consider: RomanceAttempt SuccessChance
+            float initTact = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Tact);
+            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient);
+            float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
 
             //Sweet Chance
             float initLoyalty = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
             float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
-            float sweetPersonalityFactor = 1f + initLoyalty * 0.1f + initAuthenticity * 0.05f;
+            float sweetPersonalityFactor = 1f + initLoyalty * 0.2f + initAuthenticity * 0.1f - 0.05f * initPlayfulness; //0.65~1.35
+            float relationship = 1f + 0.5f * initSexuality.GetRelationshipWith(recipient);
             float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2.75 || 1 when average is 8
-            float relation = initSexuality.GetRelationshipWith(recipient); // 0~1
-            
-            float sweetScore = 1f;
-
-            //If sweeet score cannot reach where conversation gives at least 5 on average, don't try sweet.
-            //
+            float sweetScore = randCompat * sweetPersonalityFactor;
             
             //Steamy Chance
             float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
-            float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
-            float initAggressiveness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyhce_Aggressiveness); // -1~1
+            float initAggressiveness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Aggressiveness); // -1~1
             float initConfidence = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
+            float liberalFactor = 1f - 0.2f * initPropriety + 0.05f * initPlayfulness;
+            float forwardnessFactor = 1f + 0.05f * initAggressiveness + 0.1f * initConfidence;
             float initSexdrive = initSexuality.GetAdjustedSexdrive(); //0~1.5
-
-            float steamyScore = 1f;
+            float steamyScore = initSexdrive * liberalFactor * forwardnessFactor;
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
@@ -93,14 +90,17 @@ namespace Maux36.RimPsyche.Relationship
             //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose sexy)
             if (steamyScore <= sweetScore)
             {
+                //Sweet Success Chance
+                //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.(0.4f to be more generous)
+
                 //Sweet
                 //Get Sweet Score
                     //Case love body
                     //(Love buddy can enter here if their relationship pushse sweetScore above the steamyScore)
-                    //If Sweet score below catastrophic fail threshold -> Gentle let down. (Will prevent romance for some time)
-                    //If Sweet score below fail threshold -> flirted
-                    //If Sweet score above success threshold -> Ask to hang out
-                    //If in-between: -> makeout
+                //If Sweet score below catastrophic fail threshold -> Gentle let down. (Will prevent romance for some time)
+                //If Sweet score below fail threshold -> flirted
+                //If Sweet score above success threshold -> Ask to hang out
+                //If in-between: -> makeout
                 //If Sweet Score below fail threshold -> Gentle let down.
                 //If Sweet Score above success threshold -> Ask to hang out
                 //If in-beetween: get flirted successful mood
