@@ -15,8 +15,14 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
+            //Check for relationship.
+            //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
+            //Criteria controllable in the setting
+
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
+
+            //Relationship based chance factor should go here
 
             float crushFactor = 1f;
             int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);

@@ -16,14 +16,21 @@ namespace Maux36.RimPsyche.Relationship
             {
                 return 0f;
             }
-            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            //This should use custom chance.
+            //RomanceWorker.RandomSelectionWeight should only be called when checking for LF relationship, as it checks for existing lovers relationsihp.
+            //Further relationship after LF stage assumes it has gone over any requirement checks from RomanceWorker and only concerns with probability.
+            // float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            float RomSelectionChance = 0.5f; //TODO: actually implement the logic
+            //Probably Relationship and how long they had been BF/LF for should be accounted for.
             int initOpinion = initiator.relations.OpinionOf(recipient);
             float opinionMult = Mathf.InverseLerp(5f, 100f, initOpinion);
             return RomanceSelectionChance * opinionMult;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            initiator.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            
+            // initiator.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            // This should be transpiled into Interacted.
             RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
         }
     }
