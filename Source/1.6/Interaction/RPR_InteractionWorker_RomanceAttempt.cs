@@ -5,6 +5,7 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    //This interaction handles transition to the Vanilla Lovers system.
     public class RPR_InteractionWorker_RomanceAttempt : InteractionWorker
     {
         public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;

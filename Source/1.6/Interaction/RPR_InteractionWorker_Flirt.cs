@@ -5,7 +5,8 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_InteractionWorker_RomanticInteraction : InteractionWorker
+    //Interaction only for x, SH, LB, D as LF+ gets flagged by LovePartnerRelationExists check in RandomSelectionWeight.
+    public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
