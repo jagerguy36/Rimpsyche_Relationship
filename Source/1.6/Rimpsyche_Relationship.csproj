@@ -61,7 +61,7 @@
     <Compile Include="DefOfRPR.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
-    <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_RomanticInteraction.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Smitten.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_RomanceAttempt.cs" />
     <Compile Include="RelationDB.cs" />

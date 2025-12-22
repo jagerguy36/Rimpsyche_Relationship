@@ -18,9 +18,9 @@
   </InteractionDef>
 
   <InteractionDef>
-    <defName>RPR_Flirt</defName>
+    <defName>RPR_RomanticInteraction</defName>
     <label>flirt</label>
-    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Flirt</workerClass>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_RomanticInteraction</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>

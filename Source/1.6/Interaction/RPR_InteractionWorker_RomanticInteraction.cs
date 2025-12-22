@@ -5,7 +5,7 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_InteractionWorker_Flirt : InteractionWorker
+    public class RPR_InteractionWorker_RomanticInteraction : InteractionWorker
     {
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
@@ -33,6 +33,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
+            //The default log will be suppressed with transpiler.
+            //Should add appropriate interaction log based on the interaction type.
             letterText = null;
             letterLabel = null;
             letterDef = null;
@@ -54,6 +56,7 @@ namespace Maux36.RimPsyche.Relationship
             float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
             float sweetPersonalityFactor = 1f + initLoyalty * 0.2f + initAuthenticity * 0.1f - 0.05f * initPlayfulness; //0.65~1.35
             float relationship = 1f + 0.5f * initSexuality.GetRelationshipWith(recipient);
+            //TODO: reconsider using randCompat as sweet score factor. This should maybe decide success chance rather than sweet score
             float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2.75 || 1 when average is 8
             float sweetScore = randCompat * sweetPersonalityFactor;
             
@@ -74,20 +77,27 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else //Sweetheart or Date+
                 {
+                    //SweetHeart
                     //Get Sweet Interaction Success Chance.
                     //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
                     //If fail -> Only get flirted successful mood
-                    //If success -> Ask to hang out
+                    //If success -> Ask to hang out (has a chance to ask out and become Date at the end)
+
+                    //Date+
+                    //Get Max of Sweet and Steamy Success chance
+                    //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
+                    //If fail -> Only get flirted successful mood
+                    //If success -> Go on a date (hangout->hookup)
                 }
                 return;
             }
             //Case No relationship or LoveBuddy
-            //Random Selection Chance has chosen that this pawn wants some kind of relationship with the recipient.
+            //Random Selection Chance has chosen that this pawn wants some kind of romantic interaction with the recipient.
             //Now we need to decide if they want to be sweet or steamy
             //Sweet: consider loyal, authenticity(minor), also check for possible alignment, since Sweet will likely lead to More serious relationship.
             //Sweet should also consider relationship.
             //Steamy: consider uninhibited, playfulness(minor), sexdrive, aggressiveness, confidence
-            //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose sexy)
+            //Steamy should also consider how mtblovin calculates tick (younger, sexually active pawns will more likely to choose steamy)
             if (steamyScore <= sweetScore)
             {
                 //Sweet Success Chance
