@@ -6,6 +6,7 @@ using Verse;
 namespace Maux36.RimPsyche.Relationship
 {
     //Interaction only for x, SH, LB, D as LF+ gets flagged by LovePartnerRelationExists check in RandomSelectionWeight.
+    //LF+ shuld get their own version of Flirt with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
@@ -64,6 +65,8 @@ namespace Maux36.RimPsyche.Relationship
             float sweetPersonalityFactor = 1f + initLoyalty * 0.2f + initAuthenticity * 0.1f - 0.05f * initPlayfulness; //0.65~1.35
             float relationship = 1f + 0.5f * initSexuality.GetRelationshipWith(recipient);
             //TODO: reconsider using randCompat as sweet score factor. This should maybe decide success chance rather than sweet score
+            //Should use conversationAverage instead.
+            //conversationAverage also takes into account how many conversation they have had. at 1: *0.65f at 10: *1.1f
             float randCompat = Rimpsyche_Utility.GetRandomCompatibility(initPsyche, reciPsyche); //0~2.75 || 1 when average is 8
             float sweetScore = randCompat * sweetPersonalityFactor;
             
@@ -73,7 +76,7 @@ namespace Maux36.RimPsyche.Relationship
             float initConfidence = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
             float liberalFactor = 1f - 0.2f * initPropriety + 0.05f * initPlayfulness;
             float forwardnessFactor = 1f + 0.05f * initAggressiveness + 0.1f * initConfidence;
-            float initSexdrive = initSexuality.GetAdjustedSexdrive(); //0~1.5
+            float initSexdrive = initSexuality.GetAdjustedSexdrive() * 5f; //0~7.5 | Hyper sexdrive will be equivalent to having average of 7.5 conversation.
             float steamyScore = initSexdrive * liberalFactor * forwardnessFactor;
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
