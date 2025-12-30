@@ -56,3 +56,5 @@
 
 
 //Removing existing lovers check is useless because still the interaction checks for additional lover slot.
+
+//Should patch success chance and remove opinionfactor, so that it can be defined based on the relationship and the kind of interaction pawns are trying to do.

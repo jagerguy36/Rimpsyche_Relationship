@@ -22,6 +22,10 @@ namespace Maux36.RimPsyche.Relationship
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
+            // float initOpinion = initiator.relations.OpinionOf(recipient);
+            // float opinionMult = Mathf.InverseLerp(5f, 75f, initOpinion);
+            // Just use the original RomSelection's opinion mult without patching it out???
+            // Or use relationship based lerp?? <- why not just use relationhip based multiplier?
 
             //Relationship based chance factor should go here
 
@@ -35,8 +39,6 @@ namespace Maux36.RimPsyche.Relationship
                 //Less likely to flirt with someone other than the crush
                 else crushFactor = 0.05f;
             }
-            float initOpinion = initiator.relations.OpinionOf(recipient);
-            float opinionMult = Mathf.InverseLerp(5f, 75f, initOpinion);//TODO: Adjust this value
             return crushFactor * RomanceSelectionChance * opinionMult;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
@@ -56,7 +58,7 @@ namespace Maux36.RimPsyche.Relationship
             PawnRelationDef relDef = null;
             //General success chance
             float initTact = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Tact);
-            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient);
+            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient); //SRC * OpinionFactor * PartnerFactor
             float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
 
             //Sweet Chance
@@ -103,29 +105,31 @@ namespace Maux36.RimPsyche.Relationship
             //Now we need to decide if they want to be sweet or steamy based on the score
             if (steamyScore <= sweetScore)
             {
-                //Sweet Success Chance
+                //Sweet Success Chance <- baseRomSuccessChance and RandomCompat (simulated convo of random 10 topics)
                 //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.
                 //Sweet prospective: get random n simulated conversation result
 
                 //Sweet
                 //Get Sweet Score
                     //Case love body
+                    // 0 [Fail] 0.25 [Success] 0.625 [Brilliant] 1
                     //(Love buddy can enter here if their relationship pushes sweetScore above the steamyScore)
-                    //If Sweet score below catastrophic fail threshold -> Gentle let down. (Will prevent romance for some time)
-                    //If Sweet score below fail threshold -> flirted
-                    //If Sweet score above success threshold -> Ask to hang out
+                    //If RandomCompat < 0.25 -> Gentle let down. (Will prevent romance for some time)
+                    //If RandomCompat > 0.625 -> Ask to hang out
+                    //If in-between: -> flirted
                     //If in-between: -> makeout
-                //If Sweet Score below fail threshold -> Gentle let down.
-                //If Sweet Score above success threshold -> Ask to hang out
+                // 0 [Fail] 0.5 [Success] 0.8 [Brilliant] 1
+                //If RandomCompat < 0.5 -> Gentle let down.
+                //If RandomCompat > 0.8 -> Ask to hang out
                 //If in-beetween: get flirted successful mood
             }
             else
             {
                 //Steamy
-                //Get Steamy Score
-                //If (relDef == DefOfRPR.RPR_Lovebuddy) then score becomes higher
-                //If Steamy Score below fail threshold -> Rebuff.
-                //If Steamy Score above success threshold -> Ask to make out
+                //Get Steamy success chance <-- Use baseRomSuccessChance and otherPawn's liberalFactor, sexDrive
+                //If (relDef == DefOfRPR.RPR_Lovebuddy) then success chance becomes higher
+                //If Steamy success chance below fail threshold -> Rebuff.
+                //If Steamy success chance above success threshold -> Ask to make out
                 //If in-beetween: get flirted successful mood
             }
 
