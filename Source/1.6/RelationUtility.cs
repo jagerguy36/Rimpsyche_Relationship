@@ -63,5 +63,23 @@ namespace Maux36.RimPsyche.Relationship
             }
             return false;
         }
+        public static float GetConvoScore(Pawn pawn, Pawn otherPawn)
+        {
+            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            float convoOpinion = 0f;
+            int convoCount = 0;
+            for (int i = 0; i < memories.Count; i++)
+            {
+                var mem = memories[i];
+                if (mem.otherPawn == otherPawn && mem is Thought_MemoryPostDefined mpd)
+                {
+                    convoOpinion += mpd.opinionOffset;
+                    convoCount += 1;
+                }
+            }
+            if (convoCount == 0)
+                return 0f;
+            return convoOpinion * (0.5f + 0.05f * convoCount);
+        }
     }
 }

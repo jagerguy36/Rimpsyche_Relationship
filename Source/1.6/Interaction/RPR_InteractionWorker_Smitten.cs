@@ -19,7 +19,7 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.Enabled != true) return 0f;
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             float initOpinion = initiator.relations.OpinionOf(recipient);
-            float opinionMult = Mathf.InverseLerp(5f, 50f, initOpinion);
+            float opinionMult = Mathf.InverseLerp(0f, 50f, initOpinion);
             return RomanceSelectionChance * opinionMult;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
