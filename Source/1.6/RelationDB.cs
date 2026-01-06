@@ -36,6 +36,11 @@ namespace Maux36.RimPsyche.Relationship
             ExRelationsHash.Add(DefOfRPR.RPR_ExLovefriend.shortHash);
             ExRelationsHash.Add(PawnRelationDefOf.ExLover.shortHash);
             ExRelationsHash.Add(PawnRelationDefOf.ExSpouse.shortHash);
+
+            SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovebuddy);
+            SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Sweetheart);
+            SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Date);
+            SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovefriend);
         }
     }
 }

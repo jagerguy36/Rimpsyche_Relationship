@@ -61,7 +61,7 @@
     <stages>
       <li>
         <label>my girlfriend {0} lost</label>
-        <description>My girlfriend has gone lost. I hope he will get back to us someday.</description>
+        <description>My girlfriend has gone lost. I hope she will get back to us someday.</description>
         <baseMoodEffect>-16</baseMoodEffect>
       </li>
     </stages>

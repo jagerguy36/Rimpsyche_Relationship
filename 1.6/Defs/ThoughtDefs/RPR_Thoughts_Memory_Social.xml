@@ -16,7 +16,7 @@
   </ThoughtDef>
 
   <ThoughtDef>
-    <defName>RPR_FFlirtedWith</defName>
+    <defName>RPR_FlirtedWith</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>5</durationDays>
     <stackLimit>300</stackLimit>

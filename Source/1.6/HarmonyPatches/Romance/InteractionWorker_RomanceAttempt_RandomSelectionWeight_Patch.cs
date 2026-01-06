@@ -1,4 +1,30 @@
-﻿// using HarmonyLib;
+﻿using HarmonyLib;
+using RimWorld;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+using UnityEngine;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    [HarmonyPatch(typeof(InteractionWorker_RomanceAttempt), "OpinionFactor")]
+    public static class InteractionWorker_RomanceAttempt_OpinionFactor_Patch
+    {
+        public static bool Prefix(Pawn initiator, Pawn recipient, ref float __result)
+        {
+            var compPsyche = pawn.compPsyche();
+            if (compPsyche?.Enabled == true)
+            {
+                __result = return Mathf.InverseLerp(5f, 35f, recipient.relations.OpinionOf(initiator));
+                return false;
+            }
+            return true;
+        }
+    }
+}
+
+
+// using HarmonyLib;
 // using RimWorld;
 // using System.Collections.Generic;
 // using System.Reflection;

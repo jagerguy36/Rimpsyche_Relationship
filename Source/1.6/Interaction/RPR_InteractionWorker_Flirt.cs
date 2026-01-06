@@ -22,13 +22,27 @@ namespace Maux36.RimPsyche.Relationship
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
-            // float initOpinion = initiator.relations.OpinionOf(recipient);
-            // float opinionMult = Mathf.InverseLerp(5f, 75f, initOpinion);
-            // Just use the original RomSelection's opinion mult without patching it out???
-            // Or use relationship based lerp?? <- why not just use relationhip based multiplier?
-
+            
             //Relationship based chance factor should go here
-
+            //x: 1, LB: 1.1, SH: 1.3, D: 1.5
+            float relationMult = 1f;
+            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
+            {
+                switch(relationDef)
+                {
+                    case DefOfRPR.RPR_Lovebuddy:
+                        relationMult = 1.1f;
+                        break;
+                    case DefOfRPR.RPR_Sweetheart:
+                        relationMult = 1.3f;
+                        break;
+                    case DefOfRPR.RPR_Date:
+                        relationMult = 1.5f;
+                        break;
+                    default:
+                        break;
+                }
+            }
             float crushFactor = 1f;
             int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);
             //Already has a crush
@@ -39,7 +53,7 @@ namespace Maux36.RimPsyche.Relationship
                 //Less likely to flirt with someone other than the crush
                 else crushFactor = 0.05f;
             }
-            return crushFactor * RomanceSelectionChance * opinionMult;
+            return RomanceSelectionChance * relationMult * crushFactor;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
@@ -58,16 +72,17 @@ namespace Maux36.RimPsyche.Relationship
             PawnRelationDef relDef = null;
             //General success chance
             float initTact = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Tact);
-            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient); //SRC * OpinionFactor * PartnerFactor
+            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f); //SRC * OpinionFactor * PartnerFactor
             float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
 
             //Sweet Chance
             float initLoyalty = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
             float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
-            float sweetPersonalityFactor = 1f + initLoyalty * 0.2f + initAuthenticity * 0.1f - 0.05f * initPlayfulness; //0.65~1.35
+            float sweetPersonalityFactor = 1f + initLoyalty * 0.15f + initAuthenticity * 0.05f - 0.05f * initPlayfulness; //0.75~1.25
             float relationship = 1f + initSexuality.GetRelationshipWith(recipient); //1~1.6 (Date ceiling is 0.6)
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient); //SD_0.5 4.55~2.50 | SD_1 9.09~5.00 | SD_1.5 13.64~7.50
-            float sweetScore = convoScore * sweetPersonalityFactor;
+            //Cap relationship effect at 2
+            float convoScore = RelationUtility.GetConvoScore(initiator, recipient);
+            float sweetScore = convoScore * sweetPersonalityFactor * relationship;
             
             //Steamy Chance
             float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
@@ -77,6 +92,17 @@ namespace Maux36.RimPsyche.Relationship
             float forwardnessFactor = 1f + 0.05f * initAggressiveness + 0.1f * initConfidence; //0.85~1.15
             float initSexdrive = 5f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb * 5f (* sexdrive if sexuality loaded) | 5f * sexdrive ranges 0~7.5 | Hyper sexdrive will be equivalent to having average of 7.5 conversation.
             float steamyScore = initSexdrive * liberalFactor * forwardnessFactor;
+
+            //Psyche factors can modify the relationship of drive/score to become *0.51 ~ *1.917.
+            //This means at SD_1 convo score has to be 2.55 ~ [5] ~ 9.583 to be bigger than SD based on the psyche factors
+            //Higher relationship will push the sweet score higher. The cap (2) will be big enough to nullify all psyche factors
+
+            //Success Chance
+            float simulatedConvoResult = Rimpsyche_Utility.GetSimulatedInteractionOpinion(initiator, recipient);
+            float sweetRand = baseRomSuccessChance * simulatedConvoResult * 0.125f;
+            //sweetPersonalityFactor of the recipient should be considered here too
+            //Sweet Success Chance <- baseRomSuccessChance and RandomCompat (simulated convo of random 10 topics)
+            //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
@@ -105,23 +131,37 @@ namespace Maux36.RimPsyche.Relationship
             //Now we need to decide if they want to be sweet or steamy based on the score
             if (steamyScore <= sweetScore)
             {
-                //Sweet Success Chance <- baseRomSuccessChance and RandomCompat (simulated convo of random 10 topics)
-                //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.
-                //Sweet prospective: get random n simulated conversation result
-
                 //Sweet
                 //Get Sweet Score
-                    //Case love body
-                    // 0 [Fail] 0.25 [Success] 0.625 [Brilliant] 1
-                    //(Love buddy can enter here if their relationship pushes sweetScore above the steamyScore)
-                    //If RandomCompat < 0.25 -> Gentle let down. (Will prevent romance for some time)
+                if (relDef == DefOfRPR.RPR_Lovebuddy)
+                {
+                    //Case lovebuddy
+                    // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
+                    //(Lovebuddy can enter here if their relationship pushes sweetScore above the steamyScore)
+                    //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
                     //If RandomCompat > 0.625 -> Ask to hang out
                     //If in-between: -> flirted
                     //If in-between: -> makeout
-                // 0 [Fail] 0.5 [Success] 0.8 [Brilliant] 1
-                //If RandomCompat < 0.5 -> Gentle let down.
-                //If RandomCompat > 0.8 -> Ask to hang out
-                //If in-beetween: get flirted successful mood
+                }
+                if (sweetRand < 0.5f)
+                {
+                    //Gentle Let Down
+                    var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
+                    var letDownThought = (Thought)Activator.CreateInstance(rebuffedDef.ThoughtClass);
+		            letDownThought.def = def;
+		            letDownThought.Init();
+                    letDownThought.opinionOffset *= 0.5f 
+                    letDownThought.moodOffset *= 0.5f
+                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, otherPawn);
+                }
+                if (sweetRand > 0.8f)
+                {
+                    //Ask to hang out
+                }
+                else
+                {
+                    //Flirted successfully
+                }
             }
             else
             {
