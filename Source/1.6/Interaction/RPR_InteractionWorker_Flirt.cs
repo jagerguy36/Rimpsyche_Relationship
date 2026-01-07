@@ -79,10 +79,13 @@ namespace Maux36.RimPsyche.Relationship
             float initLoyalty = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
             float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
             float sweetPersonalityFactor = 1f + initLoyalty * 0.15f + initAuthenticity * 0.05f - 0.05f * initPlayfulness; //0.75~1.25
-            float relationship = 1f + initSexuality.GetRelationshipWith(recipient); //1~1.6 (Date ceiling is 0.6)
+            float relationship = Mathf.Min(1.3f, 1f + 3f * initSexuality.GetRelationshipWith(recipient)); //1~1.3
             //Cap relationship effect at 2
             float convoScore = RelationUtility.GetConvoScore(initiator, recipient);
-            float sweetScore = convoScore * sweetPersonalityFactor * relationship;
+            float sweetScore = convoScore * sweetPersonalityFactor * relationship; //Score * (0.75~1.625)
+            //When Score is 8, based on the Factors: 6~13
+            //With optimal Factors, 4.923076 can act as 8
+            //With worst case Factors, 10.6666 can act as 8
             
             //Steamy Chance
             float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
@@ -98,11 +101,16 @@ namespace Maux36.RimPsyche.Relationship
             //Higher relationship will push the sweet score higher. The cap (2) will be big enough to nullify all psyche factors
 
             //Success Chance
-            float simulatedConvoResult = Rimpsyche_Utility.GetSimulatedInteractionOpinion(initiator, recipient);
-            float sweetRand = baseRomSuccessChance * simulatedConvoResult * 0.125f;
-            //sweetPersonalityFactor of the recipient should be considered here too
-            //Sweet Success Chance <- baseRomSuccessChance and RandomCompat (simulated convo of random 10 topics)
+            float sweetBase = 0.4f;
+            //base: 0.4f, convoScore, relationship, initPsyche, ReciPsyche
             //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.
+            //--> if convoScore < 4f then base should become 0f.
+            //--> if convoScore > 8f then base should become > 0.8f~0.9f.
+            //--> if convoScore > 10f then base should become > 1f.
+            //baseRomSuccessChance: base * ((Ori * Age * Beauty) * Bond * Gene * Rel) * Part * Opin
+            //sweetRand = 0.4f * Rand.Value + RsChance
+            float sweetRand = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
+            
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
