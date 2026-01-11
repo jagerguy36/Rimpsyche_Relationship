@@ -20,7 +20,7 @@ namespace Maux36.RimPsyche.Relationship
             //RomanceWorker.RandomSelectionWeight should only be called when checking for LF relationship, as it checks for existing lovers relationsihp.
             //Further relationship after LF stage assumes it has gone over any requirement checks from RomanceWorker and only concerns with probability.
             // float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            float RomSelectionChance = 0.5f; //TODO: actually implement the logic
+            float RomanceSelectionChance = 0.5f; //TODO: actually implement the logic
             //Probably Relationship and how long they had been BF/LF for should be accounted for.
             int initOpinion = initiator.relations.OpinionOf(recipient);
             float opinionMult = Mathf.InverseLerp(5f, 100f, initOpinion);

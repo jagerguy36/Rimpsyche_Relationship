@@ -6,7 +6,7 @@ using Verse;
 namespace Maux36.RimPsyche.Relationship
 {
     //This interaction handles transition form Date to LFs
-    public class RPR_InteractionWorker_RomanceAttempt : InteractionWorker
+    public class RPR_InteractionWorker_MakeOfficial : InteractionWorker
     {
         public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)

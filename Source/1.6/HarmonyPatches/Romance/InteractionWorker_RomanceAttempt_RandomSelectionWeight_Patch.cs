@@ -1,8 +1,6 @@
 ﻿using HarmonyLib;
 using RimWorld;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
+using Verse;
 using UnityEngine;
 
 namespace Maux36.RimPsyche.Relationship
@@ -12,10 +10,10 @@ namespace Maux36.RimPsyche.Relationship
     {
         public static bool Prefix(Pawn initiator, Pawn recipient, ref float __result)
         {
-            var compPsyche = pawn.compPsyche();
+            var compPsyche = initiator.compPsyche();
             if (compPsyche?.Enabled == true)
             {
-                __result = return Mathf.InverseLerp(5f, 35f, recipient.relations.OpinionOf(initiator));
+                __result = Mathf.InverseLerp(5f, 45f, recipient.relations.OpinionOf(initiator));
                 return false;
             }
             return true;
@@ -23,6 +21,12 @@ namespace Maux36.RimPsyche.Relationship
     }
 }
 
+//Maintain baseline opinion factor for random selection chance (lerps 5~100)
+//Setting the highest opinion point for selection weight to some point too low will encourage pawns who does not know each other that will to attempt romance
+//This wil have negative impact on SweetScore, which will skew the general attempts towards steamy.
+
+//On success chance, modify Opinion factor to lerp 5~45, significantly lowering the highest ceiling.
+//This allows the opinion above 45 to have factor of 1, essentially bringing the chance of success to other factors as long as the opinion is higher than 45.
 
 // using HarmonyLib;
 // using RimWorld;
