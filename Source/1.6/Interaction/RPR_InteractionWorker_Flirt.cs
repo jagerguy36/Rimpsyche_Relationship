@@ -1,7 +1,9 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
+using Verse.Noise;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -23,26 +25,19 @@ namespace Maux36.RimPsyche.Relationship
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
             
-            //Relationship based chance factor should go here
-            //x: 1, LB: 1.1, SH: 1.3, D: 1.5
+            //Relationship based chance factor
             float relationMult = 1f;
             if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
             {
-                switch(relationDef)
-                {
-                    case DefOfRPR.RPR_Lovebuddy:
-                        relationMult = 1.1f;
-                        break;
-                    case DefOfRPR.RPR_Sweetheart:
-                        relationMult = 1.3f;
-                        break;
-                    case DefOfRPR.RPR_Date:
-                        relationMult = 1.5f;
-                        break;
-                    default:
-                        break;
-                }
+                if (relationDef == DefOfRPR.RPR_Lovebuddy)
+                    relationMult = 1.1f;
+                else if (relationDef == DefOfRPR.RPR_Sweetheart)
+                    relationMult = 1.3f;
+                else if (relationDef == DefOfRPR.RPR_Date)
+                    relationMult = 1.5f;
             }
+
+            //Crush based chance factor
             float crushFactor = 1f;
             int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);
             //Already has a crush
@@ -71,21 +66,19 @@ namespace Maux36.RimPsyche.Relationship
             var reciSexuality = reciPsyche.Sexuality;
             PawnRelationDef relDef = null;
             //General success chance
-            float initTact = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Tact);
-            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f); //SRC * OpinionFactor * PartnerFactor
+            float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f); //SRC * OpinionFactor(5~45) * PartnerFactor
             float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
 
+            //TODO: Formularize factor when the values are settled
+
             //Sweet Chance
-            float initLoyalty = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty); //-1~1
-            float initAuthenticity = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity); //-1~1
-            float sweetPersonalityFactor = 1f + initLoyalty * 0.15f + initAuthenticity * 0.05f - 0.05f * initPlayfulness; //0.75~1.25
-            float relationship = Mathf.Min(1.3f, 1f + 3f * initSexuality.GetRelationshipWith(recipient)); //1~1.3
-            //Cap relationship effect at 2
+            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
+            float relationship = Mathf.Min(1.1f, 1f + initSexuality.GetRelationshipWith(recipient)); //1~1.1
             float convoScore = RelationUtility.GetConvoScore(initiator, recipient);
-            float sweetScore = convoScore * sweetPersonalityFactor * relationship; //Score * (0.75~1.625)
-            //When Score is 8, based on the Factors: 6~13
+            float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.625)
+            //Score 8 is the standard point of calculation, as a relationship where convos give 8 will easily keep the relationship high enough.
             //With optimal Factors, 4.923076 can act as 8
-            //With worst case Factors, 10.6666 can act as 8
+            //With worst case Factors, 10.667 can act as 8
             
             //Steamy Chance
             float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
@@ -95,21 +88,31 @@ namespace Maux36.RimPsyche.Relationship
             float forwardnessFactor = 1f + 0.05f * initAggressiveness + 0.1f * initConfidence; //0.85~1.15
             float initSexdrive = 5f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb * 5f (* sexdrive if sexuality loaded) | 5f * sexdrive ranges 0~7.5 | Hyper sexdrive will be equivalent to having average of 7.5 conversation.
             float steamyScore = initSexdrive * liberalFactor * forwardnessFactor;
+            //Steamy score is basically 5 * (sexdrive) * (0.6375 ~ 1.4375)
+            //With Sexuality loaded, 5 * sexdrive can range from 0~7.5
+            //This means, with personality factor at 1, the steamy score of average pawn will be 5, and hypersexual pawn will be 7.5
 
-            //Psyche factors can modify the relationship of drive/score to become *0.51 ~ *1.917.
-            //This means at SD_1 convo score has to be 2.55 ~ [5] ~ 9.583 to be bigger than SD based on the psyche factors
-            //Higher relationship will push the sweet score higher. The cap (2) will be big enough to nullify all psyche factors
+            //With personality factors at 1, a pawn with average sexdrive will attempt sweet if their convoScore is higher than 5
+            //This means we are considering convoScore 5 as the starting point where average pawns will attempt to be sweet
+
+            //Psyche factors of both scores combined can modify the relationship of sweet~steamy to become *0.51 ~ *1.917.
+            //This means at the average 5f steamyScore, sweetScore has to be 2.55 ~ [5] ~ 9.583 to be bigger.
+
+            //With 0 relationship, the sweetScore standard 8 falls short in extremely steamy case.
+            //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
 
             //Success Chance
-            float sweetBase = 0.4f;
-            //base: 0.4f, convoScore, relationship, initPsyche, ReciPsyche
-            //If sweeet score cannot even reach where conversation gives at least 4 on average, don't try sweet.
-            //--> if convoScore < 4f then base should become 0f.
-            //--> if convoScore > 8f then base should become > 0.8f~0.9f.
-            //--> if convoScore > 10f then base should become > 1f.
-            //baseRomSuccessChance: base * ((Ori * Age * Beauty) * Bond * Gene * Rel) * Part * Opin
-            //sweetRand = 0.4f * Rand.Value + RsChance
-            float sweetRand = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
+            
+            //Selection chance uses initiator's sweet related psyche.
+            //Success chance uses recipient's sweet related psyche.
+            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
+            float sweetX = Mathf.Max(convoScore * reciSweetFactor, 3.5f);
+            float sweetBase = (1f - (1f / (sweetX - 2.5f))) * 1.125f;
+            //--> if sweetX < 3.5f then base becomes 0f.
+            //--> if convoScore == 8f then base becomes 0.92045
+            //--> if convoScore > 11.5f then base becomes > 1f.
+            float sweetBaseChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
+            float sweetRand = 0.4f * Rand.Value + sweetBaseChance;
             
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
@@ -155,12 +158,12 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     //Gentle Let Down
                     var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
-                    var letDownThought = (Thought)Activator.CreateInstance(rebuffedDef.ThoughtClass);
-		            letDownThought.def = def;
+                    var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
+		            letDownThought.def = rebuffedDef;
 		            letDownThought.Init();
-                    letDownThought.opinionOffset *= 0.5f 
-                    letDownThought.moodOffset *= 0.5f
-                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, otherPawn);
+                    letDownThought.opinionOffset *= 0.5f;
+                    letDownThought.moodOffset = (int)(letDownThought.moodOffset * 0.5f);
+                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
                 }
                 if (sweetRand > 0.8f)
                 {
