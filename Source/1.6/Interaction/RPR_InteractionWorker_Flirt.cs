@@ -106,13 +106,15 @@ namespace Maux36.RimPsyche.Relationship
             //Selection chance uses initiator's sweet related psyche.
             //Success chance uses recipient's sweet related psyche.
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
-            float sweetX = Mathf.Max(convoScore * reciSweetFactor, 3.5f);
-            float sweetBase = (1f - (1f / (sweetX - 2.5f))) * 1.125f;
-            //--> if sweetX < 3.5f then base becomes 0f.
-            //--> if convoScore == 8f then base becomes 0.92045
-            //--> if convoScore > 11.5f then base becomes > 1f.
+            float sweetX = Mathf.Max(convoScore * reciSweetFactor, 4.5f);
+            float sweetBase = (1f - (1f / (sweetX - 3.5f))) * 1.125f;
+            //--> based on reciSweetFactor, convoScore < 3.6~[4.5]~6 gives 0f base
+            //--> based on reciSweetFactor, at convoScore 5: 0.71591~[0.375]~0 base
+            //--> based on reciSweetFactor, at convoScore 8: 0.95192~[0.875]~0.675 base
+            //--> based on reciSweetFactor, convoScore > 10~[12.5]~16.6666 gives 1f base
+            //---> The number itself is fine, but this means some pawns will only try to initiate sweet while they themselves are not willing to accept...?
             float sweetBaseChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
-            float sweetRand = 0.4f * Rand.Value + sweetBaseChance;
+            float sweetRand = 0.1f * Rand.Value + sweetBaseChance;
             
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
