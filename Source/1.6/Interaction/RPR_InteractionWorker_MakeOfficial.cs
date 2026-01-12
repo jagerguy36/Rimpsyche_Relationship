@@ -23,8 +23,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            //Use transpiler to make this about BF/GF and remove the assign bed
-            //Think how the tale will be decided
+            //Use transpiler to make this about BF/GF and remove the asign bed
+            //Think how the tale will be decided TaleRecorder.
+            //RecordTale(TaleDefOf.BecameLover, initiator, recipient); might need to be transpiled
+            //initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient); <- should remove ex-bf/gf
             RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
             //Afterwards, clean up LB, SH, D. If there is still lover slot, then lowest rank -> opinion pawn should be cast out
         }

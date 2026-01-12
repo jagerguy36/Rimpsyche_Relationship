@@ -5,6 +5,7 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    //TODO: Clean up. Vanilla RomanceAttempt is actually 'ask to move in' now.
     //This interaction handles transition to the Vanilla Lovers system.
     public class RPR_InteractionWorker_RomanceAttempt : InteractionWorker
     {
@@ -31,7 +32,10 @@ namespace Maux36.RimPsyche.Relationship
             
             // initiator.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             // This should be transpiled into Interacted.
-            RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+            // RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets); [X]
+            
+            // Don't use vanilla RomanceAttempt.interacted here, as that was already done when creating LF relation.
+            // Here it should only set the relationship to Lovers, and readjust bed sharing and assignment.
         }
     }
 }

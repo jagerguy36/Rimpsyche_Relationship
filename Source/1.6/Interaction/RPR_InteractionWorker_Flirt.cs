@@ -21,6 +21,7 @@ namespace Maux36.RimPsyche.Relationship
             //Check for relationship.
             //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
             //Criteria controllable in the setting
+            //Q: Is this really the right way to go about this? Maybe implement compTick to check designated tick
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
@@ -67,6 +68,8 @@ namespace Maux36.RimPsyche.Relationship
             PawnRelationDef relDef = null;
             //General success chance
             float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f); //SRC * OpinionFactor(5~45) * PartnerFactor
+            //float preference = 1f;
+            //If Sexuality Module is loaded, get preference and multiply, as RPS only patches SRC if RPR is not loaded.
             float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
 
             //TODO: Formularize factor when the values are settled
@@ -96,32 +99,48 @@ namespace Maux36.RimPsyche.Relationship
             //This means we are considering convoScore 5 as the starting point where average pawns will attempt to be sweet
 
             //Psyche factors of both scores combined can modify the relationship of sweet~steamy to become *0.51 ~ *1.917.
-            //This means at the average 5f steamyScore, sweetScore has to be 2.55 ~ [5] ~ 9.583 to be bigger.
+            //This means at the average 5f steamyScore, convoScore has to be 2.55 ~ [5] ~ 9.583 to be bigger.
+            //This is problematic because convoScore smaller than 4 has no chance of ever succeeding sweet interaction unless there is already a relationship between them.
+            //This means pawns with predisposition towards sweet interaction will stil attempt sweet interaction and get rejected.
+            //The rejected mood debuff will deter a little bit, but still the randomSelectionChance can be high.
 
             //With 0 relationship, the sweetScore standard 8 falls short in extremely steamy case.
             //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
 
             //Success Chance
             
-            //Selection chance uses initiator's sweet related psyche.
-            //Success chance uses recipient's sweet related psyche.
+            //Success chance uses recipient's sweet related psyche while selection chance uses initiator's sweet related psyche.
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
-            float sweetX = Mathf.Max(convoScore * reciSweetFactor, 4.5f);
-            float sweetBase = (1f - (1f / (sweetX - 3.5f))) * 1.125f;
-            //--> based on reciSweetFactor, convoScore < 3.6~[4.5]~6 gives 0f base
-            //--> based on reciSweetFactor, at convoScore 5: 0.71591~[0.375]~0 base
-            //--> based on reciSweetFactor, at convoScore 8: 0.95192~[0.875]~0.675 base
-            //--> based on reciSweetFactor, convoScore > 10~[12.5]~16.6666 gives 1f base
-            //---> The number itself is fine, but this means some pawns will only try to initiate sweet while they themselves are not willing to accept...?
+            float flirtedScore = 0f; //0.1f * flirted opinion
+            float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor;
+            //--> based on reciSweetFactor, convoScore < [4] gives 0f base
+            //======This means maybe convoScore < 4 should be routed to Steamy?
+            //======And if the pawn can't even meet the steamy chance, they should not have tried romance in the first place..?
+            //======With sexuality module, the rebuffed thought will block further interaction, but without it, constant negative mood granted.
+            //
+            //======This is similar to the vanilla problem of 
+            //--> based on reciSweetFactor, at convoScore 5: 0.375~[0.5]~0.625 base
+            //--> based on reciSweetFactor, at convoScore 8: 0.6~[0.8]~1 base
+            //--> based on reciSweetFactor, convoScore > x~[x]~8.5 gives 1f base
             float sweetBaseChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
-            float sweetRand = 0.1f * Rand.Value + sweetBaseChance;
-            
+            //Consider: more tactful pawns consider the recipient's base chance on selecting their approach??
+            float sweetRand = Rand.Range(-0.1f, 0.1f) + sweetBaseChance;
+            //Todo: spontaneity affect random range
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
             {
                 if (relDef == DefOfRPR.RPR_Lovebuddy)
                 {
-                    //LoveBuddy logic is handled on the steamy interaction side so leave this empty
+                    //See if the lovebuddy also wants to become sweet.
+                    //Case wants sweet
+                        // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
+                        //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
+                        //If RandomCompat > 0.625 -> Ask to hang out
+                        //If in-between: -> flirted
+                        //If in-between: -> makeout
+                    //else
+                        //Flirted or make out
+                        //For (relDef == DefOfRPR.RPR_Lovebuddy) success chance is much higher
                 }
                 else //Sweetheart or Date
                 {
@@ -145,19 +164,19 @@ namespace Maux36.RimPsyche.Relationship
             if (steamyScore <= sweetScore)
             {
                 //Sweet
-                //Get Sweet Score
-                if (relDef == DefOfRPR.RPR_Lovebuddy)
+                if (sweetRand < 0.5f) //probability 50/50 at exactly 5 convo/flirt Score
                 {
-                    //Case lovebuddy
-                    // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
-                    //(Lovebuddy can enter here if their relationship pushes sweetScore above the steamyScore)
-                    //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
-                    //If RandomCompat > 0.625 -> Ask to hang out
-                    //If in-between: -> flirted
-                    //If in-between: -> makeout
-                }
-                if (sweetRand < 0.5f)
-                {
+                    //See if this pawn is attempting a hopeless romance.
+                    //If it is hopeless and they have been let down multiple times, commence hard shutdown.
+                    //Hard shutdown will remove crush thought and replace it with Shut me down.
+                    //This is to prevent pawn endlessly attempting hopeless romance because of smitten opinion.
+                    //Shut me down mood should prevent getting smitten mood
+                    //Shut me down mood should be harsh for a few days, and then should lower.
+                    //Shut me down opinion should be harsh for a few days, and should alst about a year or half with -3~-5 opinion.
+                    //Log accordingly
+                    //Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.
+
+
                     //Gentle Let Down
                     var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
                     var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
@@ -166,23 +185,36 @@ namespace Maux36.RimPsyche.Relationship
                     letDownThought.opinionOffset *= 0.5f;
                     letDownThought.moodOffset = (int)(letDownThought.moodOffset * 0.5f);
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
+                    //Log accordingly
+                    //Init tried to make a move, reci didn't respond well
                 }
-                if (sweetRand > 0.8f)
+                if (sweetRand > 0.8f) //probability 50/50 at exactly 8 convo/flirt Score
                 {
                     //Ask to hang out
+                    //Log accordingly
+                    //Init asked to hang out, reci agreed to spend time.
                 }
                 else
                 {
                     //Flirted successfully
+                    var flirtedDef = DefOfRPR.RPR_FlirtedWith;
+                    var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
+		            flirtedThought.def = flirtedDef;
+		            flirtedThought.Init();
+                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
+                    //Log accordingly
+                    //Init made a move, reci responded positively
                 }
             }
             else
             {
                 //Steamy
                 //Get Steamy success chance <-- Use baseRomSuccessChance and otherPawn's liberalFactor, sexDrive
-                //If (relDef == DefOfRPR.RPR_Lovebuddy) then success chance becomes higher
-                //If Steamy success chance below fail threshold -> Rebuff.
-                //If Steamy success chance above success threshold -> Ask to make out
+                // +) If RJW active, rebuff and success is deicded by RJW attraction threshold. If above threashold, the chance and need chooses between flirt and quickie.
+                //If Steamy success chance below fail threshold -> Vanilla Rebuff.
+                //If Steamy success chance above success threshold -> Ask to make out/hookup
+                //Young pawns can only engage in make-out, not hook-up.
+                //(use LovinAgeFactor to determine if they can do anything more than makeout)
                 //If in-beetween: get flirted successful mood
             }
 
