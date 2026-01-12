@@ -7,6 +7,7 @@
     <durationDays>20</durationDays>
     <stackLimit>1</stackLimit>
     <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
     <stages>
       <li>
         <label>smitten</label>
@@ -20,11 +21,13 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>5</durationDays>
     <stackLimit>300</stackLimit>
-    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
     <stages>
       <li>
         <label>flirted with</label>
-        <baseOpinionOffset>1</baseOpinionOffset>
+        <baseOpinionOffset>5</baseOpinionOffset>
       </li>
     </stages>
   </ThoughtDef>
