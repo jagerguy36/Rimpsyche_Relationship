@@ -211,9 +211,17 @@ namespace Maux36.RimPsyche.Relationship
                 //Steamy
                 //Get Steamy success chance <-- Use baseRomSuccessChance and otherPawn's liberalFactor, sexDrive
                 // +) If RJW active, rebuff and success is deicded by RJW attraction threshold. If above threashold, the chance and need chooses between flirt and quickie.
-                //If Steamy success chance below fail threshold -> Vanilla Rebuff.
+
+                //Unify the behavior with RJW/Intimacy: Get base acceptance threashold. If the criteria is below the criteria: rebuff. Above: check for flirt/hookup
+                //Criteria should look for baseRomSuccessChance (SRC, opinionFactor, PartnerFactor)
+                //if baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
+                //should use opinionFactor so that opinion higher than 45 can boost SRC lower than minRelAttraction.
+                //Sexuality module consideration::
+                //Criteria:: pawns who are at the edge of acceptance: if they have 100 relationship, then Flat SRC chance?
+                //Consider Sexuality module interaction
+                //If Steamy success chance below threshold -> Vanilla Rebuff.
                 //If Steamy success chance above success threshold -> Ask to make out/hookup
-                //Young pawns can only engage in make-out, not hook-up.
+                //Young pawns can only engage in make-out, not hook-up|quickLove.
                 //(use LovinAgeFactor to determine if they can do anything more than makeout)
                 //If in-beetween: get flirted successful mood
             }
