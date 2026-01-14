@@ -217,11 +217,10 @@ namespace Maux36.RimPsyche.Relationship
                 //Vanilla criteria: pawn should be willing to attempt romance to other pawn
                 //RJW/Intimacy crietria: willing to engage in their system.
                 //TODO: Externalize this for RJW/Intimacy harmony patch
-                float RecipientRandSelWeight = RomanceWorker.RandomSelectionWeight(recipient, initiator);
+                float RecipientRandSelWeight = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator);
                 //RJW/Intimacy: also use LovinTick etc
-                //base = GenerateRandomMinTicksToNextLovin
-                //curtick-next
-                //Should also check for This pawn's own LovinTick etc
+                //base = GenerateRandomMinTicksToNextLovin || use (G-(LovinTick-Curtick))/G like a need level
+                //Should also check for This pawn's own need level
                 if (RecipientRandSelWeight<=0f)
                 {
                     //If this has gone on for multiple times, see if they should do hard shutdown
