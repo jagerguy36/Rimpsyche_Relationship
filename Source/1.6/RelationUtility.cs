@@ -81,5 +81,29 @@ namespace Maux36.RimPsyche.Relationship
                 return 0f;
             return convoOpinion * (0.5f + 0.05f * convoCount);
         }
+        public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
+        {
+            int count = 0;
+            var memories = courter.needs.mood.thoughts.memories.Memories;
+            for (int i = 0; i < memories.Count; i++)
+            {
+                Thought_Memory thought_Memory = memories[i];
+                if (thought_Memory.def == ThoughtDefOf.RebuffedMyRomanceAttempt && thought_Memory.otherPawn == shutdowner)
+                {
+                    count += 1;
+                }
+            }
+            if (count >= 3)
+                return true;
+            return false;
+        }
+        public static bool WouldHookUp(Pawn pawn, Pawn otherPawn)
+        {
+            return true;
+        }
+        public static bool HookUp(Pawn pawn, Pawn otherPawn)
+        {
+            return true;
+        }
     }
 }

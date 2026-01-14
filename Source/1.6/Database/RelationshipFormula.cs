@@ -5,8 +5,8 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RelationshipFormula
     {
-        public static RimpsycheFormula sweetFactor = new(
-            "sweetFactor",
+        public static RimpsycheFormula RPR_sweetFactor = new(
+            "RPR_sweetFactor",
             (tracker) =>
             {
                 float loyalty = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty);
@@ -14,6 +14,26 @@ namespace Maux36.RimPsyche.Relationship
                 float negSeriousness = Mathf.Min(tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness), 0f);
                 float negColdheartedness = Mathf.Min(tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Compassion), 0f);
                 return 1f + loyalty * 0.15f + authenticity * 0.05f - 0.05f * negSeriousness + 0.05f * negColdheartedness; //0.75~1.25
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        public static RimpsycheFormula RPR_LiberalFactor = new(
+            "RPR_LiberalFactor",
+            (tracker) =>
+            {
+                float propriety = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
+                float playfulness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
+                return 1f - 0.2f * propriety + 0.05f * playfulness; //0.75~1.25
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        public static RimpsycheFormula RPR_ForwardnessFactor = new(
+            "RPR_ForwardnessFactor",
+            (tracker) =>
+            {
+                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
+                float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
+                return 1f + 0.05f * passion + 0.1f * confidence; //0.85~1.15
             },
             RimpsycheFormulaManager.FormulaIdDict
         );

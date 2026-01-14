@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    //Opinion Factor is used to Calculate Success Chance
     [HarmonyPatch(typeof(InteractionWorker_RomanceAttempt), "OpinionFactor")]
     public static class InteractionWorker_RomanceAttempt_OpinionFactor_Patch
     {

@@ -68,14 +68,13 @@ namespace Maux36.RimPsyche.Relationship
             PawnRelationDef relDef = null;
             //General success chance
             float baseRomSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f); //SRC * OpinionFactor(5~45) * PartnerFactor
-            //float preference = 1f;
+            //TODO: decide if opinion factor should just return 1f;
             //If Sexuality Module is loaded, get preference and multiply, as RPS only patches SRC if RPR is not loaded.
-            float initPlayfulness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
-
-            //TODO: Formularize factor when the values are settled
-
+            float preference = 1f;
+            baseRomSuccessChance *= preference;
+            
             //Sweet Chance
-            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
+            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float relationship = Mathf.Min(1.1f, 1f + initSexuality.GetRelationshipWith(recipient)); //1~1.1
             float convoScore = RelationUtility.GetConvoScore(initiator, recipient);
             float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.625)
@@ -84,11 +83,8 @@ namespace Maux36.RimPsyche.Relationship
             //With worst case Factors, 10.667 can act as 8
             
             //Steamy Chance
-            float initPropriety = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
-            float initAggressiveness = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Aggressiveness); // -1~1
-            float initConfidence = initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
-            float liberalFactor = 1f - 0.2f * initPropriety + 0.05f * initPlayfulness; //0.75~1.25
-            float forwardnessFactor = 1f + 0.05f * initAggressiveness + 0.1f * initConfidence; //0.85~1.15
+            float liberalFactor = initPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25
+            float forwardnessFactor = initPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
             float initSexdrive = 5f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb * 5f (* sexdrive if sexuality loaded) | 5f * sexdrive ranges 0~7.5 | Hyper sexdrive will be equivalent to having average of 7.5 conversation.
             float steamyScore = initSexdrive * liberalFactor * forwardnessFactor;
             //Steamy score is basically 5 * (sexdrive) * (0.6375 ~ 1.4375)
@@ -110,7 +106,7 @@ namespace Maux36.RimPsyche.Relationship
             //Success Chance
             
             //Success chance uses recipient's sweet related psyche while selection chance uses initiator's sweet related psyche.
-            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.sweetFactor); //0.75~1.25
+            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float flirtedScore = 0f; //0.1f * flirted opinion
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor;
             //--> based on reciSweetFactor, convoScore < [4] gives 0f base
@@ -124,7 +120,8 @@ namespace Maux36.RimPsyche.Relationship
             //--> based on reciSweetFactor, convoScore > x~[x]~8.5 gives 1f base
             float sweetBaseChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
             //Consider: more tactful pawns consider the recipient's base chance on selecting their approach??
-            float sweetRand = Rand.Range(-0.1f, 0.1f) + sweetBaseChance;
+            float initRandRange = 0.1f + 0.05f * initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Spontaneity);
+            float sweetRand = Rand.Range(-initRandRange, initRandRange) + sweetBaseChance;
             //Todo: spontaneity affect random range
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out relDef))
@@ -132,6 +129,12 @@ namespace Maux36.RimPsyche.Relationship
                 if (relDef == DefOfRPR.RPR_Lovebuddy)
                 {
                     //See if the lovebuddy also wants to become sweet.
+                    //Check if sweetScore is above a certain threshold? or Check if it's above Steamy
+                    //--> If above threshold: if both sweet steamy are above threshold, they will go for steamy once then sweet always after.
+                    //--> If above steamy: Some pawns will never go sweet unless something changes.
+                    //Maybe : check if above threshold to see if they will ever do sweet.
+                    //Then see if they want to go steamy based on needs/mtb/
+
                     //Case wants sweet
                         // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
                         //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
@@ -187,6 +190,7 @@ namespace Maux36.RimPsyche.Relationship
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
                     //Log accordingly
                     //Init tried to make a move, reci didn't respond well
+                    return;
                 }
                 if (sweetRand > 0.8f) //probability 50/50 at exactly 8 convo/flirt Score
                 {
@@ -205,25 +209,46 @@ namespace Maux36.RimPsyche.Relationship
                     //Log accordingly
                     //Init made a move, reci responded positively
                 }
+                return;
             }
             else
             {
                 //Steamy
-                //Get Steamy success chance <-- Use baseRomSuccessChance and otherPawn's liberalFactor, sexDrive
-                // +) If RJW active, rebuff and success is deicded by RJW attraction threshold. If above threashold, the chance and need chooses between flirt and quickie.
+                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+                //RJW/Intimacy crietria: willing to engage in their system.
+                //TODO: Externalize this for RJW/Intimacy harmony patch
+                float RecipientRandSelWeight = RomanceWorker.RandomSelectionWeight(recipient, initiator);
+                //RJW/Intimacy: also use LovinTick etc
+                //base = GenerateRandomMinTicksToNextLovin
+                //curtick-next
+                //Should also check for This pawn's own LovinTick etc
+                if (RecipientRandSelWeight<=0f)
+                {
+                    //If this has gone on for multiple times, see if they should do hard shutdown
+                    //Log accordingly
+                    //Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.
 
-                //Unify the behavior with RJW/Intimacy: Get base acceptance threashold. If the criteria is below the criteria: rebuff. Above: check for flirt/hookup
-                //Criteria should look for baseRomSuccessChance (SRC, opinionFactor, PartnerFactor)
+                    //Rebuff (Vanilla Style)
+                    var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
+                    var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
+		            letDownThought.def = rebuffedDef;
+		            letDownThought.Init();
+                    //Log accordingly
+                    //Init tried to make a move, reci did not respond.
+                    return;
+                }
+                //Hooking up is compatible. Decide whether to gentle letdown / flirt / makeout
+                //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
+                //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
+
+
                 //if baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
                 //should use opinionFactor so that opinion higher than 45 can boost SRC lower than minRelAttraction.
-                //Sexuality module consideration::
-                //Criteria:: pawns who are at the edge of acceptance: if they have 100 relationship, then Flat SRC chance?
-                //Consider Sexuality module interaction
-                //If Steamy success chance below threshold -> Vanilla Rebuff.
                 //If Steamy success chance above success threshold -> Ask to make out/hookup
                 //Young pawns can only engage in make-out, not hook-up|quickLove.
                 //(use LovinAgeFactor to determine if they can do anything more than makeout)
                 //If in-beetween: get flirted successful mood
+                return;
             }
 
             return;
