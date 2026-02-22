@@ -79,7 +79,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             if (convoCount == 0)
                 return 0f;
-            return convoOpinion * (0.5f + 0.05f * convoCount);
+            return convoOpinion * (0.5f + 0.05f * convoCount) / convoCount;
         }
         public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
         {
