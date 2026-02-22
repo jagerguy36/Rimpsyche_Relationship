@@ -10,10 +10,6 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Log.Error("[Rimpsyche Relationship] Rimpsyche not loaded. The dependency was not met and the game will not run correctly");
             }
-            if (!ModsConfig.IsActive("maux36.rimpsyche.sexuality"))
-            {
-                Log.Error("[Rimpsyche Relationship] Rimpsyche - Sexuality module not loaded. The dependency was not met and the game will not run correctly");
-            }
         }
     }
 }
