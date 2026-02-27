@@ -102,10 +102,8 @@ namespace Maux36.RimPsyche.Relationship
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float flirtedScore = 0f; //0.1f * flirted opinion
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
-            float sweetBaseChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
-            //TODO: (Consider) more tactful pawns consider the recipient's base chance on selecting their approach??
-            float initRandRange = 0.1f + 0.05f * initPersonality.GetPersonality(PersonalityDefOf.Rimpsyche_Spontaneity);
-            float sweetRand = Rand.Range(-initRandRange, initRandRange) + sweetBaseChance;
+            float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
+            float flirtRand = Rand.Value;
             //Todo: spontaneity affect random range
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out PawnRelationDef relDef))
@@ -150,11 +148,22 @@ namespace Maux36.RimPsyche.Relationship
             if (steamyScore <= sweetScore)
             {
                 //Sweet
-                if (sweetRand < 0.5f) //probability 50/50 at exactly 5 convo/flirt Score
+                // if (convoCount < 2)
+                // {
+                //     conversation interaction
+                //     return;
+                // }
+
+                if (flirtRand > sweetSuccessChance)
                 {
+
                     //HardShutdown
-                    //Give: "Shut me down" mood (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten mood.
-                    //Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
+                    // If this has gone on for multiple times, see if they should do hard shutdown
+                    // {
+                    //     // Give: "Shut me down" mood (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten mood.
+                    //     // Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
+                    //     return;
+                    // }
 
                     //Gentle Let Down
                     var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
@@ -167,12 +176,6 @@ namespace Maux36.RimPsyche.Relationship
                     //Log accordingly (Init tried to make a move, reci didn't respond well)
                     return;
                 }
-                if (sweetRand > 0.8f) //probability 50/50 at exactly 8 convo/flirt Score
-                {
-                    //Ask to hang out
-                    //Log accordingly
-                    //Init asked to hang out, reci agreed to spend time.
-                }
                 else
                 {
                     //Flirted successfully
@@ -183,8 +186,14 @@ namespace Maux36.RimPsyche.Relationship
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
                     //Log accordingly
                     //Init made a move, reci responded positively
+                    if (sweetRand < 0.5f*sweetSuccessChance)
+                    {
+                        //Ask to hang out
+                        //Log accordingly
+                        //extra sentence: they decided to spend some extra time together
+                    }
+                    return;
                 }
-                return;
             }
             else
             {
