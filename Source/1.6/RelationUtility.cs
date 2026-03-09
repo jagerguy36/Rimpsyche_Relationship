@@ -63,11 +63,11 @@ namespace Maux36.RimPsyche.Relationship
             }
             return false;
         }
-        public static float GetConvoScore(Pawn pawn, Pawn otherPawn)
+        public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)
         {
             var memories = pawn.needs.mood.thoughts.memories.Memories;
             float convoOpinion = 0f;
-            int convoCount = 0;
+            convoCount = 0;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];

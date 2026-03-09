@@ -17,6 +17,21 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
+        public static RimpsycheFormula RPR_SteamyFactor = new(
+            "RPR_SteamyFactor",
+            (tracker) =>
+            {
+                float propriety = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
+                float playfulness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
+                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
+                float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
+
+                float liberalFactor = 1f - 0.2f * propriety + 0.05f * playfulness; //0.75~1.25
+                float forwardnessFactor = 1f + 0.05f * passion + 0.1f * confidence; //0.85~1.15
+                return liberalFactor * forwardnessFactor;
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
         public static RimpsycheFormula RPR_LiberalFactor = new(
             "RPR_LiberalFactor",
             (tracker) =>

@@ -49,6 +49,36 @@ namespace Maux36.RimPsyche.Relationship
                 //Less likely to flirt with someone other than the crush
                 else crushFactor = 0.05f;
             }
+
+            //Sweet Chance
+            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float relationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
+            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
+            float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
+
+            //Steamy Chance
+            float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
+            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+
+            if (steamyScore <= sweetScore)
+            {
+                //Sweet
+                //TODO: more sophiscated criteria
+                if (convoCount < 4)
+                    return 0f;
+            }
+            else
+            {
+                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+                //RJW/Intimacy crietria: willing to engage in their system.
+                //TODO: Externalize this for RJW/Intimacy harmony patch
+                float RecipientRandSelWeight = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator);
+                if (RecipientRandSelWeight <= 0f)
+                    return 0f;
+            }
+
             return RomanceSelectionChance * relationMult * crushFactor;
         }
 
@@ -88,15 +118,14 @@ namespace Maux36.RimPsyche.Relationship
             //Sweet Chance
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float relationship = Mathf.Min(1.1f, 1f + initSexuality.GetRelationshipWith(recipient)); //1~1.1
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient);
+            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
             float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
 
             //Steamy Chance
-            float liberalFactor = initPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25
-            float forwardnessFactor = initPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
+            float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
             float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
-            float steamyScore = 5f * initSexdrive * liberalFactor * forwardnessFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -104,7 +133,6 @@ namespace Maux36.RimPsyche.Relationship
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
             float flirtRand = Rand.Value;
-            //Todo: spontaneity affect random range
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out PawnRelationDef relDef))
             {
@@ -147,16 +175,8 @@ namespace Maux36.RimPsyche.Relationship
             //Case No relationship or LoveBuddy
             if (steamyScore <= sweetScore)
             {
-                //Sweet
-                // if (convoCount < 2)
-                // {
-                //     conversation interaction
-                //     return;
-                // }
-
                 if (flirtRand > sweetSuccessChance)
                 {
-
                     //HardShutdown
                     // If this has gone on for multiple times, see if they should do hard shutdown
                     // {
@@ -186,7 +206,7 @@ namespace Maux36.RimPsyche.Relationship
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
                     //Log accordingly
                     //Init made a move, reci responded positively
-                    if (sweetRand < 0.5f*sweetSuccessChance)
+                    if (flirtRand < 0.5f*sweetSuccessChance)
                     {
                         //Ask to hang out
                         //Log accordingly
@@ -233,8 +253,6 @@ namespace Maux36.RimPsyche.Relationship
                 //If in-beetween: get flirted successful mood
                 return;
             }
-
-            return;
         }
     }
 }
