@@ -8,7 +8,7 @@ using Verse.Noise;
 namespace Maux36.RimPsyche.Relationship
 {
     //Interaction only for x, SH, LB, D as LF+ gets flagged by LovePartnerRelationExists check in RandomSelectionWeight.
-    //LF+ shuld get their own version of Flirt with different set of requirements and chances.
+    //LF+ shuld get their own version of Flirt(SweetTalk) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
@@ -21,7 +21,7 @@ namespace Maux36.RimPsyche.Relationship
             //Check for relationship.
             //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
             //Criteria controllable in the setting
-            //Q: Is this really the right way to go about this? Maybe implement compTick to check designated tick
+            //Q: Is this really the right way to go about this? Maybe patch RelationsTrackerTickInterval instead
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
@@ -31,11 +31,11 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
             {
                 if (relationDef == DefOfRPR.RPR_Lovebuddy)
-                    relationMult = 1.1f;
+                    relationMult = 1.05f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart)
-                    relationMult = 1.3f;
+                    relationMult = 1.1f;
                 else if (relationDef == DefOfRPR.RPR_Date)
-                    relationMult = 1.5f;
+                    relationMult = 1.2f;
             }
 
             //Crush based chance factor
@@ -45,9 +45,9 @@ namespace Maux36.RimPsyche.Relationship
             if (crushId != -1)
             {
                 //More likely to flirt with the crush
-                if (crushId == recipient.thingIDNumber) crushFactor = 2f;
+                if (crushId == recipient.thingIDNumber) crushFactor = 1.3f;
                 //Less likely to flirt with someone other than the crush
-                else crushFactor = 0.05f;
+                else crushFactor = 0.1f;
             }
 
             //Sweet Chance
