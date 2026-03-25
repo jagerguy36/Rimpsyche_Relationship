@@ -71,12 +71,9 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
             {
-                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+                //Vanilla criteria: pawn should be willing to attempt romance to other pawn, which passes automatically.
                 //RJW/Intimacy crietria: willing to engage in their system.
                 //TODO: Externalize this for RJW/Intimacy harmony patch
-                float RecipientRandSelWeight = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator);
-                if (RecipientRandSelWeight <= 0f)
-                    return 0f;
             }
 
             return RomanceSelectionChance * relationMult * crushFactor;
@@ -129,9 +126,14 @@ namespace Maux36.RimPsyche.Relationship
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
-            float flirtedScore = 0f; //0.1f * flirted opinion
+            float flirtedScore = 0f; //0.1f * flirted opinion. Successful flirts helps via flirtScore.
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
+
+
+            //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
+            //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
+            float steamySuccessChance = 1f;
             float flirtRand = Rand.Value;
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out PawnRelationDef relDef))
@@ -198,6 +200,18 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else
                 {
+                    if (flirtRand < 0.5f*sweetSuccessChance)
+                    {
+                        if (true) //Can do hangout job now
+                        {
+                            //Ask to hang out
+                            //Log accordingly
+                            //extra sentence: they decided to spend some extra time together
+                        }
+                        {
+                            //Give greater success
+                        }
+                    }
                     //Flirted successfully
                     var flirtedDef = DefOfRPR.RPR_FlirtedWith;
                     var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
@@ -206,12 +220,6 @@ namespace Maux36.RimPsyche.Relationship
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
                     //Log accordingly
                     //Init made a move, reci responded positively
-                    if (flirtRand < 0.5f*sweetSuccessChance)
-                    {
-                        //Ask to hang out
-                        //Log accordingly
-                        //extra sentence: they decided to spend some extra time together
-                    }
                     return;
                 }
             }
@@ -240,9 +248,55 @@ namespace Maux36.RimPsyche.Relationship
                     //Init tried to make a move, reci did not respond.
                     return;
                 }
-                //Hooking up is compatible. Decide whether to gentle letdown / flirt / makeout
-                //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
-                //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
+                else
+                {
+                    if(flirtRand > steamySuccessChance)
+                    {
+                        //HardShutdown
+                        // If this has gone on for multiple times, see if they should do hard shutdown
+                        // {
+                        //     // Give: "Shut me down" mood (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten mood.
+                        //     // Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
+                        //     return;
+                        // }
+
+                        //Gentle Let Down
+                        var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
+                        var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
+                        letDownThought.def = rebuffedDef;
+                        letDownThought.Init();
+                        letDownThought.opinionOffset *= 0.5f;
+                        letDownThought.moodOffset = (int)(letDownThought.moodOffset * 0.5f);
+                        initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
+                        //Log accordingly (Init tried to make a move, reci didn't respond well)
+                    }
+                    else
+                    {
+                        if (flirtRand < 0.5f*steamySuccessChance)
+                        {
+                            float initNeedFactor = GetNeedFactor(Pawn);
+                            float reciNeedFactor = GetNeedFactor(Pawn);
+                            if (initNeedFactor > 0f && reciNeedFactor >0f)
+                            {
+                                //Ask to hang out
+                                //Log accordingly
+                                //extra sentence: they decided to spend some extra time together
+                            }
+                            else
+                            {
+                                //Give greater success
+                            }
+                        }
+                        //Flirted successfully
+                        var flirtedDef = DefOfRPR.RPR_FlirtedWith;
+                        var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
+                        flirtedThought.def = flirtedDef;
+                        flirtedThought.Init();
+                        initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
+                        //Log accordingly
+                        //Init made a move, reci responded positively
+                    }
+                }
 
 
                 //if baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
@@ -252,6 +306,19 @@ namespace Maux36.RimPsyche.Relationship
                 //(use LovinAgeFactor to determine if they can do anything more than makeout)
                 //If in-beetween: get flirted successful mood
                 return;
+            }
+        }
+        public static float GetNeedFactor(Pawn pawn)
+        {
+            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
+            float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
+            if(tickDiff <= 0f)
+            {
+                return 0f;
+            }
+            else
+            {
+                return min(1f, tickDiff/milestoneHourTick*0.5f);
             }
         }
     }
