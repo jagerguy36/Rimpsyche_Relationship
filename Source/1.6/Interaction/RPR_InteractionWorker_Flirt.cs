@@ -71,7 +71,10 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
             {
-                //Vanilla criteria: pawn should be willing to attempt romance to other pawn, which passes automatically.
+                //ALL: pawn should be willing to attempt romance to other pawn, which passes automatically.
+                if (GetNeedFactor(initiator) < 0.2f)
+                    return 0f;
+                //Vanilla criteria: minLovinTick
                 //RJW/Intimacy crietria: willing to engage in their system.
                 //TODO: Externalize this for RJW/Intimacy harmony patch
             }
@@ -182,7 +185,7 @@ namespace Maux36.RimPsyche.Relationship
                     //HardShutdown
                     // If this has gone on for multiple times, see if they should do hard shutdown
                     // {
-                    //     // Give: "Shut me down" mood (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten mood.
+                    //     // Give: "Shut me down" opinion (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten opinion.
                     //     // Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
                     //     return;
                     // }
@@ -202,7 +205,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (flirtRand < 0.5f*sweetSuccessChance)
                     {
-                        if (true) //Can do hangout job now
+                        if (false) //Can do hangout job now
                         {
                             //Ask to hang out
                             //Log accordingly
@@ -210,6 +213,14 @@ namespace Maux36.RimPsyche.Relationship
                         }
                         {
                             //Give greater success
+                            var flirtedDef = DefOfRPR.RPR_FlirtedWith;
+                            var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
+                            flirtedThought.def = flirtedDef;
+                            flirtedThought.Init();
+                            flirtedThought.opinionOffset *= 2f;
+                            flirtedThought.moodOffset = (int)(flirtedThought.moodOffset * 2f);
+                            initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
+                            return;
                         }
                     }
                     //Flirted successfully
@@ -228,9 +239,9 @@ namespace Maux36.RimPsyche.Relationship
                 //Steamy
                 //Vanilla criteria: pawn should be willing to attempt romance to other pawn
                 //RJW/Intimacy crietria: willing to engage in their system.
-                //TODO: Externalize this for RJW/Intimacy harmony patch
-                float RecipientRandSelWeight = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator);
                 //RJW/Intimacy: also use LovinTick etc
+                //TODO: Externalize this for RJW/Intimacy harmony patch
+                float RecipientRandSelWeight = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) * GetNeedFactor(recipient);
                 //base = GenerateRandomMinTicksToNextLovin || use (G-(LovinTick-Curtick))/G like a need level
                 //Should also check for This pawn's own need level
                 if (RecipientRandSelWeight<=0f)
@@ -319,6 +330,8 @@ namespace Maux36.RimPsyche.Relationship
             else
             {
                 return min(1f, tickDiff/milestoneHourTick*0.5f);
+                //milestoneHourTick past canLovinTick -- > 0.5
+                //two milestoneHourtick past canLovinTick --> 1
             }
         }
     }
