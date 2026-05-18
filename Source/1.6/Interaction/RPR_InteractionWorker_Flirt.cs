@@ -203,6 +203,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else
                 {
+                    var flirtedDef = DefOfRPR.RPR_FlirtedWith;
+                    Thought_MemorySocial flirtedThought = null;
                     if (flirtRand < 0.5f*sweetSuccessChance)
                     {
                         if (false) //Can do hangout job now
@@ -213,8 +215,7 @@ namespace Maux36.RimPsyche.Relationship
                         }
                         {
                             //Give greater success
-                            var flirtedDef = DefOfRPR.RPR_FlirtedWith;
-                            var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
+                            flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
                             flirtedThought.def = flirtedDef;
                             flirtedThought.Init();
                             flirtedThought.opinionOffset *= 2f;
@@ -224,8 +225,7 @@ namespace Maux36.RimPsyche.Relationship
                         }
                     }
                     //Flirted successfully
-                    var flirtedDef = DefOfRPR.RPR_FlirtedWith;
-                    var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
+                    flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
 		            flirtedThought.def = flirtedDef;
 		            flirtedThought.Init();
                     initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
@@ -285,9 +285,8 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         if (flirtRand < 0.5f*steamySuccessChance)
                         {
-                            float initNeedFactor = GetNeedFactor(Pawn);
-                            float reciNeedFactor = GetNeedFactor(Pawn);
-                            if (initNeedFactor > 0f && reciNeedFactor >0f)
+                            float reciNeedFactor = GetNeedFactor(initiator);
+                            if (reciNeedFactor > 0.2f)
                             {
                                 //Ask to hang out
                                 //Log accordingly
@@ -329,7 +328,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
             {
-                return min(1f, tickDiff/milestoneHourTick*0.5f);
+                return Mathf.Min(1f, tickDiff/milestoneHourTick*0.5f);
                 //milestoneHourTick past canLovinTick -- > 0.5
                 //two milestoneHourtick past canLovinTick --> 1
             }
