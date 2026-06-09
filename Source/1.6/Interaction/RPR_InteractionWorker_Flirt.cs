@@ -25,7 +25,8 @@ namespace Maux36.RimPsyche.Relationship
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
-            
+            var initFlirtOpinionFactor = RelationUtility.OpinionFactor50(initiator.relations.OpinionOf(recipient));
+
             //Relationship based chance factor
             float relationMult = 1f;
             if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
@@ -79,7 +80,7 @@ namespace Maux36.RimPsyche.Relationship
                 //TODO: Externalize this for RJW/Intimacy harmony patch
             }
 
-            return RomanceSelectionChance * relationMult * crushFactor;
+            return RomanceSelectionChance * initFlirtOpinionFactor * relationMult * crushFactor;
         }
 
 
