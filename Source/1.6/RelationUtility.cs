@@ -23,20 +23,46 @@ namespace Maux36.RimPsyche.Relationship
         //     else
         //         return 1 / opinion;
         // }
-        public static float OpinionFactor50(float opinion)
+        // public static float OpinionFactor50(float opinion)
+        // {
+        //     if (opinion < 50f)
+        //         return opinion / 45f + 1f;
+        //     else
+        //         return 1 / opinion;
+        // }
+        // public statif float OpinionFactor75(float opinion)
+        // {
+        //     if (opinion < 75f)
+        //         return opinion / 210f + 1f;
+        //     else
+        //         return 1 / opinion;
+        // }
+        
+        // Adjust Selection Weight so that its opinion factor becomes max at 50
+        public static float AdjustSelectionWeightMaxOpinion(float targetMax, float SelectionWeight, float opinion)
         {
-            if (opinion < 50f)
-                return opinion / 45f + 1f;
+            // Filtering out SelectionWeight == 0f means opinion is at least 5.
+            if (opinion < targetMax)
+                return SelectionChance * 95f / (targetMax - 5f);
             else
-                return 1 / opinion;
+                return SelectionChance * 95f / (opinion - 5f);
         }
-        public statif float OpinionFactor75(float opinion)
+        
+        // Adjust Selection Chance so that its opinion factor becomes max at 50
+        public static float AdjustSuccessChanceMaxOpinion(float targetMax, float SuccessChance, float opinion, float targetMax)
         {
-            if (opinion < 75f)
-                return opinion / 210f + 1f;
+            // SuccessChance does Clamp01, and Adjustments are only meant to boost at lower opinion.
+            // So if it is already 1 (maximum), there is no operation to be done.
+            if (SuccessChance >= 1f)
+                return 1f;
+
+            // Filtering out SuccessChance == 0f means opinion is at least 5.
+            if (opinion < targetMax)
+                return Mathf.Clamp01(SuccessChance * 95f / (targetMax - 5f));
             else
-                return 1 / opinion;
+                return Matthf.Clamp01(SuccessChance * 95f / (opinion - 5f));
         }
+
         public static int GetCrushPawnIdNumber(Pawn pawn)
         {
             var compPsyche = pawn.compPsyche();

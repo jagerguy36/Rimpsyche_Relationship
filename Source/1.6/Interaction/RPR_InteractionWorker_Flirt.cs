@@ -25,7 +25,7 @@ namespace Maux36.RimPsyche.Relationship
 
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (RomanceSelectionChance == 0f) return 0f;
-            var initFlirtOpinionFactor = RelationUtility.OpinionFactor50(initiator.relations.OpinionOf(recipient));
+            var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, RomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
             //Relationship based chance factor
             float relationMult = 1f;
@@ -80,7 +80,7 @@ namespace Maux36.RimPsyche.Relationship
                 //TODO: Externalize this for RJW/Intimacy harmony patch
             }
 
-            return RomanceSelectionChance * initFlirtOpinionFactor * relationMult * crushFactor;
+            return initFlirtSelectionChance * relationMult * crushFactor;
         }
 
 
@@ -126,18 +126,24 @@ namespace Maux36.RimPsyche.Relationship
             float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
             float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            //Need should also affect this, so that desperate pawns prefer steamy
             float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float flirtedScore = 0f; //0.1f * flirted opinion. Successful flirts helps via flirtScore.
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
-            float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
-
+            float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
+            if(sweetSuccessChance > 0f)
+                sweetSuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
 
             //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
             //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
-            float steamySuccessChance = 1f;
+            float steamyBase = 1f;
+            float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
+            if (steamySuccessChance > 0f)
+                steamySuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
+            
             float flirtRand = Rand.Value;
 
             if (initSexuality.TryGetRomanticRelationDef(recipient, out PawnRelationDef relDef))
@@ -321,6 +327,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static float GetNeedFactor(Pawn pawn)
         {
+            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
             float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
             float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
             if(tickDiff <= 0f)
@@ -329,9 +336,11 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
             {
-                return Mathf.Min(1f, tickDiff/milestoneHourTick*0.5f);
-                //milestoneHourTick past canLovinTick -- > 0.5
-                //two milestoneHourtick past canLovinTick --> 1
+                return Mathf.Min(1f, 0.5f * tickDiff/milestoneHourTick);
+                // milestoneHourTick past canLovinTick --> 0.5
+                // two milestoneHourtick past canLovinTick --> 1
+                // This means prime age pawn takes 1 day to deplete the need completely.
+
             }
         }
     }
