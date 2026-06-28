@@ -1,6 +1,7 @@
 ﻿using LudeonTK;
 using RimWorld;
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship
@@ -43,13 +44,13 @@ namespace Maux36.RimPsyche.Relationship
         {
             // Filtering out SelectionWeight == 0f means opinion is at least 5.
             if (opinion < targetMax)
-                return SelectionChance * 95f / (targetMax - 5f);
+                return SelectionWeight * 95f / (targetMax - 5f);
             else
-                return SelectionChance * 95f / (opinion - 5f);
+                return SelectionWeight * 95f / (opinion - 5f);
         }
         
         // Adjust Selection Chance so that its opinion factor becomes max at 50
-        public static float AdjustSuccessChanceMaxOpinion(float targetMax, float SuccessChance, float opinion, float targetMax)
+        public static float AdjustSuccessChanceMaxOpinion(float targetMax, float SuccessChance, float opinion)
         {
             // SuccessChance does Clamp01, and Adjustments are only meant to boost at lower opinion.
             // So if it is already 1 (maximum), there is no operation to be done.
@@ -60,7 +61,7 @@ namespace Maux36.RimPsyche.Relationship
             if (opinion < targetMax)
                 return Mathf.Clamp01(SuccessChance * 95f / (targetMax - 5f));
             else
-                return Matthf.Clamp01(SuccessChance * 95f / (opinion - 5f));
+                return Mathf.Clamp01(SuccessChance * 95f / (opinion - 5f));
         }
 
         public static int GetCrushPawnIdNumber(Pawn pawn)

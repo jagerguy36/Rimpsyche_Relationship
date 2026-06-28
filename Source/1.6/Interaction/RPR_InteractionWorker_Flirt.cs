@@ -51,17 +51,18 @@ namespace Maux36.RimPsyche.Relationship
                 else crushFactor = 0.1f;
             }
 
-            //Sweet Chance
+            //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float relationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
-            float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
+            float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || 3.75~[5]~6.875 , 6~[8]~11 || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
 
-            //Steamy Chance
+            //Steamy Score
             float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
-            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
-            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용.
+            float initSexNeedFactor = 1f;
+            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (need) 
 
             if (steamyScore <= sweetScore)
             {

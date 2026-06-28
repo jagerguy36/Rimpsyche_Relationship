@@ -87,6 +87,8 @@ namespace Maux36.RimPsyche.Relationship
             float flirtedScore = 0f; //0.1f * flirted opinion. Successful flirts helps via flirtScore.
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase); //becomes 1 if psychic bond is formed. Otherwise, normal calculation using Clamp(base * SRC * Part * Opin)
+            if (sweetSuccessChance > 0f)
+                sweetSuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
             return sweetSuccessChance;
         }
     }
