@@ -17,28 +17,6 @@ namespace Maux36.RimPsyche.Relationship
                 return RomanceWorkerInt;
             }
         }
-        // public static float OpinionFactorCustom(float opinion, float maxPoint) 
-        // {
-        //     if (opinion < maxPoint)
-        //         return (opinion * (100 - maxPoint)) / (maxPoint * (maxPoint-5)) + 1f; //x(x-5)/(100-x)
-        //     else
-        //         return 1 / opinion;
-        // }
-        // public static float OpinionFactor50(float opinion)
-        // {
-        //     if (opinion < 50f)
-        //         return opinion / 45f + 1f;
-        //     else
-        //         return 1 / opinion;
-        // }
-        // public statif float OpinionFactor75(float opinion)
-        // {
-        //     if (opinion < 75f)
-        //         return opinion / 210f + 1f;
-        //     else
-        //         return 1 / opinion;
-        // }
-        
         // Adjust Selection Weight so that its opinion factor becomes max at 50
         public static float AdjustSelectionWeightMaxOpinion(float targetMax, float SelectionWeight, float opinion)
         {
@@ -63,7 +41,14 @@ namespace Maux36.RimPsyche.Relationship
             else
                 return Mathf.Clamp01(SuccessChance * 95f / (opinion - 5f));
         }
-
+        public static float GetSexdrive(Pawn pawn)
+        {
+            return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용.
+        }
+        public static float GetSexNeed(Pawn pawn)
+        {
+            return 1f;
+        }
         public static int GetCrushPawnIdNumber(Pawn pawn)
         {
             var compPsyche = pawn.compPsyche();

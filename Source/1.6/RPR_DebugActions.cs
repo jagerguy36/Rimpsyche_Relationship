@@ -34,13 +34,15 @@ namespace Maux36.RimPsyche.Relationship
                 new TableDataGetter<Pawn>("gender", (Pawn p) => p.gender.GetLabel()),
                 new TableDataGetter<Pawn>("our convo score", (Pawn p) => RelationUtility.GetConvoScore(pawn, p, out int _)),
                 new TableDataGetter<Pawn>("my Approach", (Pawn p) => RelationshipApproach(pawn, p)),
+                new TableDataGetter<Pawn>("my Base RomSelection Chance", (Pawn p) => RelationUtility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my Flirt Attempt Chance", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_Flirt.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my sweet success chance", (Pawn p) => GetSweetSuccessChance(pawn, p).ToString("F3")),
-                new TableDataGetter<Pawn>("my steamy success chance", (Pawn p) => (RelationUtility.RomanceWorker.RandomSelectionWeight(p, pawn) * RPR_InteractionWorker_Flirt.GetNeedFactor(p)).ToString("F3")),
+                //new TableDataGetter<Pawn>("my steamy success chance", (Pawn p) => (RelationUtility.RomanceWorker.RandomSelectionWeight(p, pawn) * RPR_InteractionWorker_Flirt.GetNeedFactor(p)).ToString("F3")),
                 new TableDataGetter<Pawn>("their Approach", (Pawn p) => RelationshipApproach(p, pawn)),
+                new TableDataGetter<Pawn>("their Base RomSelection Chance", (Pawn p) => RelationUtility.RomanceWorker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their Flirt Attempt Chance", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_Flirt.Worker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their sweet success chance", (Pawn p) => GetSweetSuccessChance(p, pawn).ToString("F3")),
-                new TableDataGetter<Pawn>("their steamy success chance", (Pawn p) => (RelationUtility.RomanceWorker.RandomSelectionWeight(pawn, p) * RPR_InteractionWorker_Flirt.GetNeedFactor(pawn)).ToString("F3"))
+                //new TableDataGetter<Pawn>("their steamy success chance", (Pawn p) => (RelationUtility.RomanceWorker.RandomSelectionWeight(pawn, p) * RPR_InteractionWorker_Flirt.GetNeedFactor(pawn)).ToString("F3"))
             };
             DebugTables.MakeTablesDialog(from x in pawn.Map.mapPawns.SpawnedPawnsInFaction(pawn.Faction)
                                          where x != pawn && x.compPsyche()?.Enabled == true
