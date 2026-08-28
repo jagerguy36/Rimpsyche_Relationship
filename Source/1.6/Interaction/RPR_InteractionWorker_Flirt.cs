@@ -142,7 +142,7 @@ namespace Maux36.RimPsyche.Relationship
             float steamyBase = 1f;
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
-                steamySuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
+                steamySuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
 
             float flirtRand = Rand.Value;
 
@@ -220,13 +220,12 @@ namespace Maux36.RimPsyche.Relationship
                             //Log accordingly
                             //extra sentence: they decided to spend some extra time together
                         }
+                        else
                         {
-                            //Give greater success
+                            //Give raincheck. Rainchecked pawn's next interaction chance gets adjusted to favor this interaction if Can do hangout job now, and interacted calculation is skipped to the hangout.
                             flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
                             flirtedThought.def = flirtedDef;
                             flirtedThought.Init();
-                            flirtedThought.opinionOffset *= 2f;
-                            flirtedThought.moodOffset = (int)(flirtedThought.moodOffset * 2f);
                             initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
                             return;
                         }
