@@ -67,6 +67,7 @@
     <Compile Include="Hangout\HangoutLords\RPR_HangoutLord_SocializeTogether.cs" />
     <Compile Include="Hangout\HangoutWorkers\RPR_HangoutWorker_Socialize.cs" />
     <Compile Include="Hangout\RPR_HangoutDef.cs" />
+    <Compile Include="Hangout\RPR_HangoutLog.cs" />
     <Compile Include="Hangout\RPR_HangoutLord.cs" />
     <Compile Include="Hangout\RPR_HangoutWorker.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
