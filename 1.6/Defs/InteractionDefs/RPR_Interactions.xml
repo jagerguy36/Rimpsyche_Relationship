@@ -18,9 +18,21 @@
   </InteractionDef>
 
   <InteractionDef>
-    <defName>RPR_RomanticInteraction_Flirt</defName>
+    <defName>RPR_RomanticInteraction_StartFlirt</defName>
     <label>flirt</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Flirt</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->(Flirted)</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_Flirt</defName>
+    <label>flirt</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
@@ -28,5 +40,23 @@
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedGood</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] reacted positively.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedBad</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] reacted negatively.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
 
 </Defs>

@@ -3,6 +3,7 @@ using RimWorld;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -80,6 +81,101 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
+        public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
+        {
+            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
+            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
+            if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
+            return true;
+        }
+        private const float pain_threshold = 0.1f;
+        public static bool PawnHealthyEnough(Pawn pawn)
+        {
+            if (pawn == null) return false;
+            if (pawn.Dead) return false;
+            if (pawn.Downed) return false;
+            if (pawn.Suspended) return false;
+            if (pawn?.health?.hediffSet?.BleedRateTotal > 0.0f) return false;
+            if (pawn.health.hediffSet.PainTotal >= pain_threshold) return false;
+            if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
+            return true;
+        }
+        public static bool PawnCanBeInterrupted(Pawn pawn)
+        {
+            if (pawn.jobs?.curJob is Job curJob)
+            {
+                if (curJob.playerForced || !RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
+            }
+            return true;
+        }
+        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount, bool GetSuccesChance = false)
+        {
+            //Sweet Score
+            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float relationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
+            float convoScore = GetConvoScore(initiator, recipient, out convoCount);
+            float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
+
+            //Steamy Score
+            float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
+            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            //Need should also affect this, so that desperate pawns prefer steamy
+            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+
+            if (!GetSuccesChance) return (sweetScore, steamyScore, 0f, 0f);
+
+            //Success Chance (Uses recipient's factors)
+            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float flirtedScore = 0f; //TODO: 0.1f * flirted opinion. Successful flirts helps via flirtScore.
+            float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
+            float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
+            if (sweetSuccessChance > 0f)
+                sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
+
+            //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
+            //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
+            float steamyBase = 1f;
+            float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
+            if (steamySuccessChance > 0f)
+                steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
+            return (sweetScore, steamyScore, sweetSuccessChance, steamySuccessChance);
+        }
+        public static bool TryExecuteHangout(Pawn initiator, Pawn recipient)
+        {
+            var hangouts = DefDatabase<RPR_HangoutDef>.AllDefsListForReading;
+
+            float totalWeight = 0f;
+
+            foreach (var hangout in hangouts)
+            {
+                totalWeight += Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
+            }
+
+            if (totalWeight <= 0f)
+                return false;
+
+            float roll = Rand.Range(0f, totalWeight);
+
+            foreach (var hangout in hangouts)
+            {
+                float weight = Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
+
+                if (weight <= 0f)
+                    continue;
+
+                roll -= weight;
+
+                if (roll <= 0f)
+                {
+                    hangout.Worker.ExecuteNow(initiator, recipient);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = false)
         {
             var directRelations = first.relations.DirectRelations;

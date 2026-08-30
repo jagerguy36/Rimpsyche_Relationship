@@ -1,4 +1,5 @@
 ﻿using RimWorld;
+using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -11,9 +12,20 @@ namespace Maux36.RimPsyche.Relationship
         public static PawnRelationDef RPR_Lovefriend;
         public static PawnRelationDef RPR_ExLovefriend;
 
+        public static InteractionDef RPR_RomanticInteraction_StartFlirt;
         public static InteractionDef RPR_RomanticInteraction_Flirt;
+
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedGood;
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedBad;
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith;
+
+        public static RPR_HangoutDef RPR_HSocializeTogether;
+
+        static DefOfRPR()
+        {
+            DefOfHelper.EnsureInitializedInCtor(typeof(DefOfRPR));
+        }
     }
 }
