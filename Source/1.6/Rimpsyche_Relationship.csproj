@@ -64,12 +64,15 @@
     <Compile Include="Database\RelationshipDatabase.cs" />
     <Compile Include="Database\RelationshipFormula.cs" />
     <Compile Include="DefOfRPR.cs" />
-    <Compile Include="Hangout\HangoutLords\RPR_HangoutLord_SocializeTogether.cs" />
-    <Compile Include="Hangout\HangoutWorkers\RPR_HangoutWorker_Socialize.cs" />
+    <Compile Include="Hangout\SocializeTogether\RPR_SocializeTogether_JobGiver.cs" />
+    <Compile Include="Hangout\SocializeTogether\RPR_SocializeTogether_HangoutLord.cs" />
+    <Compile Include="Hangout\SocializeTogether\RPR_SocializeTogether_HangoutWorker.cs" />
     <Compile Include="Hangout\RPR_HangoutDef.cs" />
     <Compile Include="Hangout\RPR_HangoutLog.cs" />
     <Compile Include="Hangout\RPR_HangoutLord.cs" />
     <Compile Include="Hangout\RPR_HangoutWorker.cs" />
+    <Compile Include="Hangout\SocializeTogether\RPR_SocializeTogether_LordToil.cs" />
+    <Compile Include="Hangout\SocializeTogether\RPR_SocializeTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
