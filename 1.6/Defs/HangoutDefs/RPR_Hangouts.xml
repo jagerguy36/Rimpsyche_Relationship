@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <JobDef>
+    <defName>RPR_DateSeated</defName>
+    <driverClass>RPR.RPR_JobDriver_DateSeated</driverClass>
+    <reportString>spending time with a friend.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_DateWander</defName>
+    <driverClass>RPR.RPR_JobDriver_DateWander</driverClass>
+    <reportString>spending time with a friend.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <DutyDef>
+    <defName>RPR_DateDuty</defName>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="RPR.RPR_Date_JobGiver" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+</Defs>

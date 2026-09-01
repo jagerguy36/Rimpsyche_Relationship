@@ -7,7 +7,15 @@ using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship.Hangout.SocializeTogether
 {
-    internal class RPR_SocializeTogether_LordToil: LordToil
+    public class RPR_SocializeTogether_LordToil : LordToil
     {
+        public override bool AllowSatisfyLongNeeds => false;
+        public override bool AllowSelfTend => false;
+
+        public override void UpdateAllDuties()
+        {
+            for (int i = 0; i < lord.ownedPawns.Count; i++)
+                lord.ownedPawns[i].mindState.duty = new PawnDuty(DefOfRPR.RPR_DateDuty);
+        }
     }
 }

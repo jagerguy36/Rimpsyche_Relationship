@@ -4,86 +4,115 @@ using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_SocializeTogether_HangoutLord: RPR_HangoutLord
+    public class RPR_SocializeTogether_HangoutLord : RPR_HangoutLord
     {
-        public enum DineMode { Undecided, Seated, Standing }
-        private DineMode mode = DineMode.Undecided;
-        private int dineStartTick = -1;
-        public DineMode Mode => mode;
+        private const int GatherTimeoutTicks = 2500;
 
-        public Building initChair;
-        public Building reciChair;
-        private bool initArrived = false;
-        private bool reciArrived = false;
-        public Thing Table => table;
-        private Thing table;
+        private RPR_DateKind kind;
+        private Thing spot;
+        private IntVec3 anchor = IntVec3.Invalid;
+        private int durationTicks = 2500;
 
+        private int createdTick = -1;
+        private int startTick = -1;
+        private bool initArrived, reciArrived;
+        private bool ending;
 
-        public IntVec3 Anchor => (table != null && table.Spawned) ? table.Position : fallbackSpot;
+        public RPR_DateKind Kind => kind;
+        public Thing Spot => spot;
+        public IntVec3 Anchor => (spot != null && spot.Spawned) ? spot.Position : anchor;
+        public bool Started => startTick >= 0;
         public Pawn Other(Pawn p) => (p == Initiator) ? Recipient : Initiator;
 
-        public RPR_SocializeTogether_HangoutLord()
-        {
-        }
-
-        public RPR_SocializeTogether_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
-        {
-            //durationTicks = Rand.RangeInclusive(5000, 15000);
-        }
         protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_HSocializeTogether;
-        protected override LordToil CreateMainLordToil()
-        {
-            //return new LordToil_SocializeTogether(Initiator, Recipient, initChair, reciChair, table);
-        }
-        protected override bool ShouldBeCalledOff()
-        {
-            return false;
-        }
-        public bool CheckDineStart()
-        {
-            if (dineStartTick >= 0) return true;
-            if (!AllArrived()) return false;
 
-            mode = (initChair != null && initChair.Spawned && reciChair != null && reciChair.Spawned)
-                ? DineMode.Seated
-                : DineMode.Standing;
-            dineStartTick = Find.TickManager.TicksGame;
-            return true;
-        }
-        public bool TryClaimChair(Pawn p, out Building chair)
+        public RPR_SocializeTogether_HangoutLord() { }
+
+        public RPR_SocializeTogether_HangoutLord(Pawn initiator, Pawn recipient,
+            RPR_DateKind kind, Thing spot, IntVec3 anchor) : base(initiator, recipient)
         {
-            chair = null;
-            if (table == null || !table.Spawned) return false;
-
-            Building mine = (p == Initiator) ? initChair : reciChair;
-            Building theirs = (p == Recipient) ? reciChair : initChair;
-
-            if (mine != null && mine.Spawned && p.CanReserve(mine)) { chair = mine; return true; }
-
-            foreach (IntVec3 cell in GenAdj.CellsAdjacentCardinal(table))
-            {
-                Building b = cell.GetEdifice(table.Map);
-                if (b == null || b.def.building?.isSittable != true) continue;
-                if (b == theirs) continue;
-                if (!p.CanReserve(b) || !p.CanReach(b, PathEndMode.OnCell, Danger.Deadly)) continue;
-
-                if (p == Initiator) initChair = b; else reciChair = b;
-                chair = b;
-                return true;
-            }
-            return false;
-        }
-        private bool AllArrived()
-        {
-            return initArrived && reciArrived;
+            this.kind = kind;
+            this.spot = spot;
+            this.anchor = anchor;
+            this.createdTick = Find.TickManager.TicksGame;
+            this.durationTicks = Rand.RangeInclusive(2000, 3500);
         }
 
-        public void Notify_Failed(Pawn p) => lord?.Notify_PawnLost(p, PawnLostCondition.Undefined);
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref kind, "kind", RPR_DateKind.Relax);
+            Scribe_Values.Look(ref anchor, "anchor", IntVec3.Invalid);
+            Scribe_Values.Look(ref durationTicks, "durationTicks", 2500);
+            Scribe_Values.Look(ref createdTick, "createdTick", -1);
+            Scribe_Values.Look(ref startTick, "startTick", -1);
+            Scribe_Values.Look(ref initArrived, "initArrived", false);
+            Scribe_Values.Look(ref reciArrived, "reciArrived", false);
+            Scribe_Values.Look(ref ending, "ending", false);
+            Scribe_References.Look(ref spot, "spot");
+        }
+
+        protected override LordToil CreateMainLordToil() => new RPR_SocializeTogether_LordToil();
+
         public void Notify_Arrived(Pawn p)
         {
-            if(p == Initiator) initArrived = true;
-            else if(p == Recipient) reciArrived = true;
+            if (p == Initiator) initArrived = true;
+            else if (p == Recipient) reciArrived = true;
         }
 
+        /// Called every tick by both gather toils. First call that sees both present starts the clock.
+        public bool CheckDateStart()
+        {
+            if (startTick >= 0) return true;
+            if (!initArrived || !reciArrived) return false;
+            startTick = Find.TickManager.TicksGame;
+            return true;
+        }
+
+        /// Idempotent. Ends both date jobs and flags the lord for teardown next tick.
+        public void EndDate()
+        {
+            if (ending) return;
+            ending = true;
+
+            EndJobIfDate(Initiator);
+            EndJobIfDate(Recipient);
+        }
+
+        private static void EndJobIfDate(Pawn p)
+        {
+            if (p?.jobs?.curJob == null) return;
+            if (!IsDateJob(p.jobs.curJob.def)) return;
+            p.jobs.EndCurrentJob(JobCondition.InterruptForced);
+        }
+
+        public static bool IsDateJob(JobDef def) =>
+            def == DefOfRPR.RPR_DateSeated || def == DefOfRPR.RPR_DateWander;
+
+        protected override bool ShouldBeCalledOff()
+        {
+            if (ending) return true;
+            if (Initiator == null || Recipient == null) return true;
+            if (Initiator.Dead || Recipient.Dead) return true;
+            if (!Initiator.Spawned || !Recipient.Spawned) return true;
+            if (Initiator.Map != Recipient.Map) return true;
+            if (!Anchor.IsValid) return true;
+
+            int now = Find.TickManager.TicksGame;
+
+            // Someone never made it to the rendezvous.
+            if (!Started && createdTick >= 0 && now - createdTick > GatherTimeoutTicks) return true;
+
+            // Date ran its course. Both pawns end on the same tick.
+            if (Started && now - startTick >= durationTicks) return true;
+
+            // Poll for job loss instead of hooking finish actions — no re-entrancy.
+            if (!IsOnDate(Initiator) || !IsOnDate(Recipient)) return true;
+
+            return false;
+        }
+
+        private static bool IsOnDate(Pawn p) =>
+            p.jobs?.curJob != null && IsDateJob(p.jobs.curJob.def);
     }
 }
