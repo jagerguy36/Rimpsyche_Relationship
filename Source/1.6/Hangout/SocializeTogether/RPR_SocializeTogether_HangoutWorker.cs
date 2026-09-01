@@ -1,10 +1,15 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 using Verse;
+using Verse.AI;
 using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    public enum RPR_DateKind { Dine, Drink, Relax, Wander }
+
     public class RPR_SocializeTogether_HangoutWorker : RPR_HangoutWorker
     {
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
@@ -17,7 +22,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!RelationUtility.CanDoActivitiesNow(initiator, recipient)) return false;
             if (initiator.Faction == null) return false;
 
-            foreach (RPR_DateKind kind in KindsInPreferenceOrder(initiator, recipient))
+            foreach (RPR_DateKind kind in RPR_DateUtility.KindsInPreferenceOrder(initiator, recipient))
             {
                 if (TryStartDate(initiator, recipient, kind)) return true;
             }
@@ -27,50 +32,58 @@ namespace Maux36.RimPsyche.Relationship
         private static bool TryStartDate(Pawn initiator, Pawn recipient, RPR_DateKind kind)
         {
             bool seated = kind != RPR_DateKind.Wander;
-            bool needsTable = kind == RPR_DateKind.Dine;
+            bool needsTable = (kind == RPR_DateKind.Dine || kind == RPR_DateKind.Drink);
+            RPR_DateSeat seatA = default, seatB = default;
+            if (needsTable)
+            {
+                Thing chair1 = null, chair2 = null;
+                Thing table = FindDiningTableSpots(initiator, recipient, out chair1, out chair2);
+                if (table == null) return false;
+
+                // Items are optional per pawn: a teetotaler simply doesn't drink.
+                Thing itemA = null, itemB = null;
+                int countA = 0, countB = 0;
+                if (kind == RPR_DateKind.Dine)
+                {
+                    RPR_DateUtility.TryFindMeal(initiator, out itemA, out countA);
+                    RPR_DateUtility.TryFindMeal(recipient, out itemB, out countB);
+                    if (itemA == null && itemB == null) return false;   // pointless dinner date
+                    if (itemA != null && itemA == itemB && itemA.stackCount < countA + countB)
+                    {
+                        itemB = null; countB = 0;                       // don't fight over one stack
+                    }
+                }
+                else if (kind == RPR_DateKind.Drink)
+                {
+                    RPR_DateUtility.TryFindDrink(initiator, chair1.Position, out itemA, out countA);
+                    RPR_DateUtility.TryFindDrink(recipient, chair2.Position, out itemB, out countB);
+                    if (itemA == null && itemB == null) return false;
+                    if (itemA != null && itemA == itemB && itemA.stackCount < countA + countB)
+                    {
+                        itemB = null; countB = 0;
+                    }
+                }
+                if (itemA != null && itemB != null)
+                {
+                    Job jobA = RPR_DateUtility.MakeSeatedJob(spot, seatA, itemA, countA);
+                    Job jobB = RPR_DateUtility.MakeSeatedJob(spot, seatA, itemA, countA);
+                }
+            }
 
             Thing spot = RPR_DateUtility.FindGatherSpot(initiator, recipient, needsTable);
-            if (needsTable && spot == null) return false;          // no table, try another kind
+            if (needsTable && spot == null) return false;
 
             IntVec3 anchor = RPR_DateUtility.FindAnchor(initiator, recipient, spot);
             if (!anchor.IsValid) return false;
-
-            RPR_DateSeat seatA = default, seatB = default;
+            //TODO: no sitting on the ground.
             if (seated)
             {
-                if (!RPR_DateUtility.TryFindSeat(initiator, spot, anchor,
-                        null, IntVec3.Invalid, out seatA)) return false;
-                if (!RPR_DateUtility.TryFindSeat(recipient, spot, anchor,
-                        seatA.chair, seatA.cell, out seatB)) return false;
-            }
-
-            // Items are optional per pawn: a teetotaler simply doesn't drink.
-            Thing itemA = null, itemB = null;
-            int countA = 0, countB = 0;
-            if (kind == RPR_DateKind.Dine)
-            {
-                RPR_DateUtility.TryFindMeal(initiator, out itemA, out countA);
-                RPR_DateUtility.TryFindMeal(recipient, out itemB, out countB);
-                if (itemA == null && itemB == null) return false;   // pointless dinner date
-                if (itemA != null && itemA == itemB && itemA.stackCount < countA + countB)
-                {
-                    itemB = null; countB = 0;                       // don't fight over one stack
-                }
-            }
-            else if (kind == RPR_DateKind.Drink)
-            {
-                RPR_DateUtility.TryFindDrink(initiator, anchor, out itemA, out countA);
-                RPR_DateUtility.TryFindDrink(recipient, anchor, out itemB, out countB);
-                if (itemA == null && itemB == null) return false;
-                if (itemA != null && itemA == itemB && itemA.stackCount < countA + countB)
-                {
-                    itemB = null; countB = 0;
-                }
+                if (!RPR_DateUtility.TryFindSeat(initiator, spot, anchor, null, IntVec3.Invalid, out seatA)) return false;
+                if (!RPR_DateUtility.TryFindSeat(recipient, spot, anchor, seatA.chair, seatA.cell, out seatB)) return false;
             }
 
             var lordJob = new RPR_SocializeTogether_HangoutLord(initiator, recipient, kind, spot, anchor);
-            Lord lord = LordMaker.MakeNewLord(initiator.Faction, lordJob, initiator.Map,
-                new List<Pawn> { initiator, recipient });
+            Lord lord = LordMaker.MakeNewLord(initiator.Faction, lordJob, initiator.Map, new List<Pawn> { initiator, recipient });
             if (lord == null) return false;
             lord.CurLordToil?.UpdateAllDuties();
 
@@ -89,51 +102,102 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         private const float MaxTableSearchDist = 40f;
-
-        private static Thing FindDiningTable(Pawn initiator, Pawn recipient)
+        private static Thing FindDiningTableSpots(Pawn initiator, Pawn recipient, out Thing chair1, out Thing chair2)
         {
-            Map map = a.Map;
-            IntVec3 mid = new IntVec3((initiator.Position.x + recipient.Position.x) / 2, 0,
-                                    (initiator.Position.z + recipient.Position.z) / 2);
+            chair1 = null;
+            chair2 = null;
+            Map map = initiator.Map;
+            IntVec3 mid = new IntVec3((initiator.Position.x + recipient.Position.x) / 2, 0, (initiator.Position.z + recipient.Position.z) / 2);
 
             Thing best = null;
             float bestScore = float.MaxValue;
-
-            List<Thing> candidates = map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial);
+            
+            //List<Thing> candidates = map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial); //Think about tables not assigned as gather spot.
+            var candidates = map.gatherSpotLister.activeSpots;
             for (int i = 0; i < candidates.Count; i++)
             {
-                Thing t = candidates[i];
+                Thing t = candidates[i].parent;
                 if (t.def.surfaceType != SurfaceType.Eat) continue;
 
                 float score = t.Position.DistanceToSquared(mid);
                 if (score >= bestScore) continue;
-                if (t.Position.DistanceToSquared(a.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
-                if (t.Position.DistanceToSquared(b.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
-                if (t.IsForbidden(a) || t.IsForbidden(b)) continue;
-                if (!a.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
-                if (!b.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
-                if (CountUsableChairs(t, a, b) < 2) continue;
-
+                if (t.Position.DistanceToSquared(initiator.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
+                if (t.Position.DistanceToSquared(recipient.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
+                if (t.IsForbidden(initiator) || t.IsForbidden(recipient)) continue;
+                if (!initiator.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
+                if (!recipient.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
+                if (!TryFindTwoChairBesideTable(t, initiator, recipient, out var temp_chair1, out var temp_chair2)) continue;
                 best = t;
+                chair1 = temp_chair1;
+                chair2 = temp_chair2;
                 bestScore = score;
             }
             return best;
         }
-
-        private static int CountUsableChairs(Thing table, Pawn a, Pawn b)
+        private static bool TryFindTwoChairBesideTable(Thing table, Pawn a, Pawn b, out Thing chair1, out Thing chair2)
         {
-            int n = 0;
+            chair1 = null;
+            chair2 = null;
             foreach (IntVec3 cell in GenAdj.CellsAdjacentCardinal(table))
             {
-                Building chair = cell.GetEdifice(table.Map);
-                if (chair == null || chair.def.building?.isSittable != true) continue;
-                if (!a.CanReserve(chair) && !b.CanReserve(chair)) continue;
-                n++;
+                Building edifice = cell.GetEdifice(table.Map);
+                if (edifice == null) continue;
+                CompAssignableToPawn_Throne compAssignableToPawn_Throne = edifice.TryGetComp<CompAssignableToPawn_Throne>();
+                if (compAssignableToPawn_Throne != null || !edifice.def.building.isSittable || edifice.Fogged()) continue;
+                if (chair1 == null && CanPawnUseChair(edifice, a))
+                {
+                    chair1 = edifice;
+                }
+                else if (chair2 == null && CanPawnUseChair(edifice, b))
+                {
+                    chair2 = edifice;
+                }
+                if (chair1 != null & chair2 != null)
+                {
+                    return true;
+                }
             }
-            return n;
+            chair1 = null;
+            chair2 = null;
+            return false;
+        }
+        private static bool CanPawnUseChair(Thing chair, Pawn a)
+        {
+            if (chair.IsForbidden(a) || !Toils_Ingest.TryFindFreeSittingSpotOnThing(chair, a, out var _) || chair.Position.VacuumConcernTo(a))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        public static Thing FindGatherSpot(Pawn a, Pawn b, bool needsTable)
+        {
+            var spots = a.Map.gatherSpotLister.activeSpots;
+            if (spots.NullOrEmpty()) return null;
+
+            IntVec3 mid = MidCell(a, b);
+            Thing best = null;
+            float bestDist = float.MaxValue;
+
+            for (int i = 0; i < spots.Count; i++)
+            {
+                Thing t = spots[i].parent;
+                if (needsTable && t.def.surfaceType != SurfaceType.Eat) continue;
+
+                float d = t.Position.DistanceToSquared(mid);
+                if (d >= bestDist) continue;
+                if (t.IsForbidden(a) || t.IsForbidden(b) || t.Fogged()) continue;
+                if (!t.IsSociallyProper(a) || !t.IsSociallyProper(b)) continue;
+                if (!t.IsPoliticallyProper(a) || !t.IsPoliticallyProper(b)) continue;
+                if (t.Position.VacuumConcernTo(a) || t.Position.VacuumConcernTo(b)) continue;
+                if (!a.CanReach(t, PathEndMode.Touch, Danger.None)) continue;
+                if (!b.CanReach(t, PathEndMode.Touch, Danger.None)) continue;
+
+                best = t; bestDist = d;
+            }
+            return best;
         }
     }
-    public enum RPR_DateKind { Dine, Drink, Relax, Wander }
 
     public struct RPR_DateSeat
     {
@@ -233,7 +297,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (needsTable && t.def.surfaceType != SurfaceType.Eat) continue;
 
                 float d = t.Position.DistanceToSquared(mid);
-                if (d >= bestDist) continue;                          // cheap rejects first
+                if (d >= bestDist) continue;
                 if (t.IsForbidden(a) || t.IsForbidden(b) || t.Fogged()) continue;
                 if (!t.IsSociallyProper(a) || !t.IsSociallyProper(b)) continue;
                 if (!t.IsPoliticallyProper(a) || !t.IsPoliticallyProper(b)) continue;
@@ -373,12 +437,9 @@ namespace Maux36.RimPsyche.Relationship
 
         // ---------- job construction ----------
 
-        public static Job MakeSeatedJob(Thing spot, RPR_DateSeat seat, Thing item, int count)
+        public static Job MakeSeatedJob(Thing table, Thing chair, Thing item, int count)
         {
-            Job job = JobMaker.MakeJob(DefOfRPR.RPR_DateSeated,
-                spot != null && spot.Spawned ? (LocalTargetInfo)spot : LocalTargetInfo.Invalid,
-                seat.AsTarget,
-                item != null ? (LocalTargetInfo)item : LocalTargetInfo.Invalid);
+            Job job = JobMaker.MakeJob(DefOfRPR.RPR_DateSeated, item, chair, table);
             job.count = count;
             return job;
         }

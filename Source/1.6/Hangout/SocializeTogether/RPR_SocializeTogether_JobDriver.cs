@@ -1,5 +1,7 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -89,8 +91,8 @@ namespace Maux36.RimPsyche.Relationship
 
     public class RPR_JobDriver_DateSeated : RPR_JobDriver_Date
     {
+        private const TargetIndex ItemInd = TargetIndex.A;
         private const TargetIndex SeatInd = TargetIndex.B;
-        private const TargetIndex ItemInd = TargetIndex.C;
 
         private bool HasChair => job.GetTarget(SeatInd).HasThing;
         private bool HasItem  => job.GetTarget(ItemInd).HasThing;

@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -22,6 +23,11 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_FlirtedWith;
 
         public static RPR_HangoutDef RPR_HSocializeTogether;
+
+        public static DutyDef RPR_DateDuty;
+
+        public static JobDef RPR_DateWander;
+        public static JobDef RPR_DateSeated;
 
         static DefOfRPR()
         {

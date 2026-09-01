@@ -168,7 +168,7 @@ namespace Maux36.RimPsyche.Relationship
 
                 if (roll <= 0f)
                 {
-                    hangout.Worker.ExecuteNow(initiator, recipient);
+                    hangout.Worker.TryExecute(initiator, recipient);
                     return true;
                 }
             }

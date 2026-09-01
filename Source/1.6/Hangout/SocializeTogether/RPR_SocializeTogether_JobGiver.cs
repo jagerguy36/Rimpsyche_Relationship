@@ -3,7 +3,7 @@ using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
-namespace Maux36.RimPsyche.Relationship.Hangout.SocializeTogether
+namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_Date_JobGiver : ThinkNode_JobGiver
     {
