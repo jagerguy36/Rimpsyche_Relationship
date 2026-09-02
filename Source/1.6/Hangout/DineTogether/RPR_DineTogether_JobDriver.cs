@@ -14,8 +14,8 @@ namespace Maux36.RimPsyche.Relationship
         protected const int ChitchatInterval = 320;
         protected const float ArrivalRadius = 5f;
 
-        protected RPR_SocializeTogether_HangoutLord LordJob =>
-            pawn.GetLord()?.LordJob as RPR_SocializeTogether_HangoutLord;
+        protected RPR_DineTogether_HangoutLord LordJob =>
+            pawn.GetLord()?.LordJob as RPR_DineTogether_HangoutLord;
 
         protected IntVec3 SpotCell
         {

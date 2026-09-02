@@ -4,36 +4,25 @@ using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_SocializeTogether_HangoutLord : RPR_HangoutLord
+    public class RPR_DineTogether_HangoutLord : RPR_HangoutLord
     {
         private const int GatherTimeoutTicks = 2500;
 
-        private RPR_DateKind kind;
-        private Thing spot;
-        private IntVec3 anchor = IntVec3.Invalid;
         private int durationTicks = 2500;
-
         private int createdTick = -1;
         private int startTick = -1;
-        private bool initArrived, reciArrived;
+        private bool initArrived;
+        private bool reciArrived;
         private bool ending;
-
-        public RPR_DateKind Kind => kind;
-        public Thing Spot => spot;
-        public IntVec3 Anchor => (spot != null && spot.Spawned) ? spot.Position : anchor;
         public bool Started => startTick >= 0;
         public Pawn Other(Pawn p) => (p == Initiator) ? Recipient : Initiator;
 
-        protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_HSocializeTogether;
+        protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_DineTogether;
 
-        public RPR_SocializeTogether_HangoutLord() { }
+        public RPR_DineTogether_HangoutLord() { }
 
-        public RPR_SocializeTogether_HangoutLord(Pawn initiator, Pawn recipient,
-            RPR_DateKind kind, Thing spot, IntVec3 anchor) : base(initiator, recipient)
+        public RPR_DineTogether_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
         {
-            this.kind = kind;
-            this.spot = spot;
-            this.anchor = anchor;
             this.createdTick = Find.TickManager.TicksGame;
             this.durationTicks = Rand.RangeInclusive(2000, 3500);
         }
@@ -41,18 +30,15 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref kind, "kind", RPR_DateKind.Relax);
-            Scribe_Values.Look(ref anchor, "anchor", IntVec3.Invalid);
             Scribe_Values.Look(ref durationTicks, "durationTicks", 2500);
             Scribe_Values.Look(ref createdTick, "createdTick", -1);
             Scribe_Values.Look(ref startTick, "startTick", -1);
             Scribe_Values.Look(ref initArrived, "initArrived", false);
             Scribe_Values.Look(ref reciArrived, "reciArrived", false);
             Scribe_Values.Look(ref ending, "ending", false);
-            Scribe_References.Look(ref spot, "spot");
         }
 
-        protected override LordToil CreateMainLordToil() => new RPR_SocializeTogether_LordToil();
+        protected override LordToil CreateMainLordToil() => new RPR_DineTogether_LordToil();
 
         public void Notify_Arrived(Pawn p)
         {
@@ -74,7 +60,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (ending) return;
             ending = true;
-
             EndJobIfDate(Initiator);
             EndJobIfDate(Recipient);
         }
@@ -86,8 +71,7 @@ namespace Maux36.RimPsyche.Relationship
             p.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
 
-        public static bool IsDateJob(JobDef def) =>
-            def == DefOfRPR.RPR_DateSeated || def == DefOfRPR.RPR_DateWander;
+        public static bool IsDateJob(JobDef def) => def == DefOfRPR.RPR_DateSeated || def == DefOfRPR.RPR_DateWander;
 
         protected override bool ShouldBeCalledOff()
         {
@@ -96,11 +80,10 @@ namespace Maux36.RimPsyche.Relationship
             if (Initiator.Dead || Recipient.Dead) return true;
             if (!Initiator.Spawned || !Recipient.Spawned) return true;
             if (Initiator.Map != Recipient.Map) return true;
-            if (!Anchor.IsValid) return true;
 
             int now = Find.TickManager.TicksGame;
 
-            // Someone never made it to the rendezvous.
+            // Someone never made it to the rendezvous in time.
             if (!Started && createdTick >= 0 && now - createdTick > GatherTimeoutTicks) return true;
 
             // Date ran its course. Both pawns end on the same tick.
@@ -112,7 +95,6 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
 
-        private static bool IsOnDate(Pawn p) =>
-            p.jobs?.curJob != null && IsDateJob(p.jobs.curJob.def);
+        private static bool IsOnDate(Pawn p) => p.jobs?.curJob != null && IsDateJob(p.jobs.curJob.def);
     }
 }

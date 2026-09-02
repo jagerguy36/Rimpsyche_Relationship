@@ -8,7 +8,7 @@ using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_SocializeTogether_LordToil : LordToil
+    public class RPR_DineTogether_LordToil : LordToil
     {
         public override bool AllowSatisfyLongNeeds => false;
         public override bool AllowSelfTend => false;

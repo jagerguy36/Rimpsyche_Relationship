@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -83,25 +84,31 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
+            if (initiator == null || recipient == null || initiator == recipient) return false;
+            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
             if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
         }
-        private const float pain_threshold = 0.1f;
+        private const float PainThreshold = 0.3f;
+        private const float BleedThreshold = 0.1f;
         public static bool PawnHealthyEnough(Pawn pawn)
         {
             if (pawn == null) return false;
             if (pawn.Dead) return false;
             if (pawn.Downed) return false;
             if (pawn.Suspended) return false;
-            if (pawn?.health?.hediffSet?.BleedRateTotal > 0.0f) return false;
-            if (pawn.health.hediffSet.PainTotal >= pain_threshold) return false;
+            if (pawn.IsBurning()) return false;
+            if (pawn.health?.State != PawnHealthState.Mobile) return false;
+            if (pawn.health.hediffSet.BleedRateTotal > BleedThreshold) return false;
+            if (pawn.health.hediffSet.PainTotal >= PainThreshold) return false;
             if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
             return true;
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
+            if (pawn.Drafted || pawn.InMentalState) return false;
             if (pawn.jobs?.curJob is Job curJob)
             {
                 if (curJob.playerForced || !RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;

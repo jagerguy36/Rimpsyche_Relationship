@@ -22,7 +22,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith;
 
-        public static RPR_HangoutDef RPR_HSocializeTogether;
+        public static RPR_HangoutDef RPR_DineTogether;
 
         public static DutyDef RPR_DateDuty;
 
