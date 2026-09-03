@@ -22,42 +22,80 @@ namespace Maux36.RimPsyche.Relationship
             if (TryStartDate(initiator, recipient)) return true;
             return false;
         }
-
-        private static bool TryStartDate(Pawn initiator, Pawn recipient)
+        private static bool TryStartDate(Pawn a, Pawn b)
         {
-            Thing table = FindDiningTableSpots(initiator, recipient, out Thing chair1, out Thing chair2);
-            if (table != null)
+            Thing table = FindDiningTableSpots(a, b, out IntVec3 spot1, out IntVec3 spot2);
+            if (table == null) return false;
+
+            var candidates = new List<RPR_DateKind> { RPR_DateKind.Dine, RPR_DateKind.Drink }
+                .Where(k => DateKindWeight(k, a, b) > 0f).ToList();
+
+            while (candidates.Count > 0)
             {
-                Thing itemA = null, itemB = null;
-                int countA = 0, countB = 0;
-                if (PrefersFoodOverDrinkForDate(initiator, recipient))
-                {
-                    RPR_DateUtility.TryFindMeal(initiator, out itemA, out countA);
-                    RPR_DateUtility.TryFindMeal(recipient, out itemB, out countB);
-                    if (itemA == null && itemB == null) return false;   // pointless dinner date
-                    if (itemA != null && itemA == itemB && itemA.stackCount < countA + countB)
-                    {
-                        itemB = null; countB = 0;                       // don't fight over one stack
-                    }
-                }
-                else
-                {
-                    TryFindDrink(initiator, chair1.Position, out itemA, out countA);
-                    TryFindDrink(recipient, chair2.Position, out itemB, out countB, itemA.def, countA);
-                }
-                if (itemA != null && itemB != null)
-                {
-                    Job jobA = RPR_DateUtility.MakeSeatedJob(chair1, itemA, countA);
-                    Job jobB = RPR_DateUtility.MakeSeatedJob(chair2, itemA, countA);
-                    initiator.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
-                    recipient.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
-                    var lordJob = new RPR_DineTogether_HangoutLord(initiator, recipient);
-                    Lord lord = LordMaker.MakeNewLord(initiator.Faction, lordJob, initiator.Map, new List<Pawn> { initiator, recipient });
-                    if (lord == null) return false;
-                    lord.CurLordToil?.UpdateAllDuties();
-                }
+                RPR_DateKind kind = candidates.RandomElementByWeight(k => DateKindWeight(k, a, b));
+                if (TryStartDateOfKind(a, b, kind, table, spot1, spot2)) return true;
+                candidates.Remove(kind);
             }
             return false;
+        }
+        public enum RPR_DateKind { Dine, Drink }
+
+        /// 0 means the pair will not do this kind at all. Higher = preferred.
+        private static float DateKindWeight(RPR_DateKind kind, Pawn a, Pawn b)
+        {
+            switch (kind)
+            {
+                case RPR_DateKind.Dine:
+                {
+                    bool hungry = (a.needs?.food?.CurLevelPercentage ?? 1f) < 0.55f
+                            || (b.needs?.food?.CurLevelPercentage ?? 1f) < 0.55f;
+                    return hungry ? 8f : 2f;
+                }
+                case RPR_DateKind.Drink:
+                    if (!CouldNurse(a) || !CouldNurse(b)) return 0f;   // hard veto
+                    return 3f;
+                default:
+                    return 0f;
+            }
+        }
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, RPR_DateKind kind, Thing table, IntVec3 spot1, IntVec3 spot2)
+        {
+            Thing itemA, itemB;
+            int countA, countB;
+            switch (kind)
+            {
+                case RPR_DateKind.Dine:
+                    if (!TryFindMealsForBoth(a, b, out itemA, out countA, out itemB, out countB))
+                        return false;
+                    break;
+                case RPR_DateKind.Drink:
+                    if (!TryFindDrinksForBoth(a, b, spot1, spot2, out itemA, out countA, out itemB, out countB))
+                        return false;
+                    break;
+                default:
+                    return false;
+            }
+
+            var lordJob = new RPR_DineTogether_HangoutLord(a, b);
+            Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
+            if (lord == null) return false;
+            lord.CurLordToil?.UpdateAllDuties();
+
+            Job jobA = MakeSeatedJob(spot1, itemA, countA);
+            Job jobB = MakeSeatedJob(spot2, itemB, countB);
+
+            // Recipient first — TryExecute runs inside the initiator's interaction tick.
+            b.jobs.StartJob(jobB, JobCondition.InterruptForced, null,
+                resumeCurJobAfterwards: false, cancelBusyStances: true);
+            a.jobs.StartJob(jobA, JobCondition.InterruptForced, null,
+                resumeCurJobAfterwards: false, cancelBusyStances: true);
+            return true;
+        }
+        public static Job MakeSeatedJob(IntVec3 spot, Thing item, int count)
+        {
+            Job job = JobMaker.MakeJob(DefOfRPR.RPR_DateSeated, item, spot);
+            job.count = count;
+            return job;
         }
 
         private const float MaxTableSearchDist = 40f;
@@ -131,13 +169,41 @@ namespace Maux36.RimPsyche.Relationship
             bool bothDrinkers = CouldNurse(initiator) && CouldNurse(recipient);
             return true;
         }
+        public static bool TryFindDrinksForBoth(Pawn a, Pawn b, IntVec3 centerA, IntVec3 centerB,
+            out Thing drinkA, out int countA, out Thing drinkB, out int countB)
+        {
+            drinkA = drinkB = null;
+            countA = countB = 0;
+
+            if (!TryFindDrink(a, centerA, out drinkA, out countA)) return false;
+
+            Job scratch = JobMaker.MakeJob(JobDefOf.Ingest, drinkA);
+            bool held = false;
+            try
+            {
+                // maxPawns 1 / stackCount -1 matches JobDriver_SocialRelax.
+                held = a.Map.reservationManager.Reserve(a, scratch, drinkA,
+                    maxPawns: 1, stackCount: -1, errorOnFailed: false);
+
+                if (!TryFindDrink(b, centerB, out drinkB, out countB))
+                {
+                    drinkB = null; countB = 0;
+                }
+            }
+            finally
+            {
+                if (held) a.Map.reservationManager.Release(drinkA, a, scratch);
+            }
+
+            return drinkB != null || Fail(ref drinkA, ref countA);
+        }
 
         private static bool CouldNurse(Pawn p) => p.drugs != null && !p.IsTeetotaler() && p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation);
 
         // Lifted from JoyGiver_SocialRelax.TryFindIngestibleToNurse.
         private const float MaxItemDist = 40f;
         private static readonly List<ThingDef> nurseableDrugs = new List<ThingDef>();
-        public static bool TryFindDrink(Pawn ingester, IntVec3 center, out Thing drink, out int count, Thing otherPawnChoice = null, int otherPawnCount = 0)
+        public static bool TryFindDrink(Pawn ingester, IntVec3 center, out Thing drink, out int count)
         {
             drink = null; count = 0;
             if (ingester.IsTeetotaler()) return false;
@@ -157,17 +223,49 @@ namespace Maux36.RimPsyche.Relationship
                 if (list.Count == 0) continue;
                 drink = GenClosest.ClosestThing_Global_Reachable(center, ingester.Map, list,
                     PathEndMode.OnCell, TraverseParms.For(ingester), MaxItemDist,
-                    t => ingester.CanReserve(t) && !t.Fogged() && !t.IsForbidden(ingester) && t.stackCount - (t == otherThing ? otherCount : 0) >= 1);
+                    t => ingester.CanReserve(t) && !t.Fogged() && !t.IsForbidden(ingester) && t.stackCount >= 1);
 
                 if (drink != null)
                 {
-                    int taken = (drink == otherThing) ? otherCount : 0;
-                    count = Mathf.Min(drink.stackCount - taken, drink.def.ingestible.defaultNumToIngestAtOnce);
+                    count = Mathf.Min(drink.stackCount, drink.def.ingestible.defaultNumToIngestAtOnce);
                     return true;
                 }
             }
             drink = null;
             return false;
+        }
+        private const int FoodMaxPawns = 10;   // matches JobDriver_Ingest and FoodUtility
+        private static bool Fail(ref Thing food, ref int count)
+        {
+            food = null; count = 0; return false;
+        }
+        /// Holds A's share under a throwaway job while B searches
+        /// The reservation below belongs to no pawn's job tracker — only the finally block
+        /// releases it. Do not add an early return inside the try.
+        public static bool TryFindMealsForBoth(Pawn a, Pawn b, out Thing foodA, out int countA, out Thing foodB, out int countB)
+        {
+            foodA = foodB = null;
+            countA = countB = 0;
+
+            if (!TryFindMeal(a, out foodA, out countA)) return false;
+            if (countA <= 0) return Fail(ref foodA, ref countA);
+
+            Job scratch = JobMaker.MakeJob(JobDefOf.Ingest, foodA);
+            bool held = false;
+            try
+            {
+                held = a.Map.reservationManager.Reserve(a, scratch, foodA, maxPawns: FoodMaxPawns, stackCount: amountA, errorOnFailed: false);
+                if (!TryFindMeal(b, out foodB, out countB))
+                {
+                    foodB = null; countB = 0;
+                }
+            }
+            finally
+            {
+                if (held) a.Map.reservationManager.Release(foodA, a, scratch);
+            }
+
+            return foodB != null || Fail(ref foodA, ref countA);
         }
         public static bool TryFindMeal(Pawn pawn, out Thing food, out int count)
         {
@@ -180,6 +278,7 @@ namespace Maux36.RimPsyche.Relationship
             food = FoodUtility.BestFoodSourceOnMap(pawn, pawn, desperate, out ThingDef foodDef,
                 allowDrug: false, // drinking is its own date kind
                 allowCorpse: false,
+                calculateWantedStackCount: true, //Only allow full counted stack food. This rids of the need to check for GetMaxAmountToPickup during TryFindMealsForBoth
                 allowDispenserFull: false, // dispensers reserve maxPawns 1; both pawns can't use one
                 allowDispenserEmpty: false);
             if (food == null) return false;
