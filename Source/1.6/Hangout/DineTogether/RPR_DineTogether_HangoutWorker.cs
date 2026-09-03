@@ -61,10 +61,9 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         private const float MaxTableSearchDist = 40f;
-        private static Thing FindDiningTableSpots(Pawn initiator, Pawn recipient, out Thing chair1, out Thing chair2)
+        private static Thing FindDiningTableSpots(Pawn initiator, Pawn recipient, out Intvec3 spot1, out Intvec3 spot2)
         {
-            chair1 = null;
-            chair2 = null;
+            spot1 = spot2 = IntVec3.Invalid;
             Map map = initiator.Map;
             IntVec3 mid = new IntVec3((initiator.Position.x + recipient.Position.x) / 2, 0, (initiator.Position.z + recipient.Position.z) / 2);
 
@@ -85,48 +84,46 @@ namespace Maux36.RimPsyche.Relationship
                 if (t.IsForbidden(initiator) || t.IsForbidden(recipient)) continue;
                 if (!initiator.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
                 if (!recipient.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
-                if (!TryFindTwoChairBesideTable(t, initiator, recipient, out var temp_chair1, out var temp_chair2)) continue;
+                if (!TryFindTwoSeatsBesideTable(t, initiator, recipient, out var temp_pos1, out var temp_pos2)) continue;
                 best = t;
-                chair1 = temp_chair1;
-                chair2 = temp_chair2;
+                spot1 = temp_chair1;
+                spot2 = temp_chair2;
                 bestScore = score;
             }
             return best;
         }
-        private static bool TryFindTwoChairBesideTable(Thing table, Pawn a, Pawn b, out Thing chair1, out Thing chair2)
+        private static bool TryFindTwoSeatsBesideTable(Thing table, Pawn a, Pawn b, out IntVec3 cell1, out IntVec3 cell2)
         {
-            chair1 = null;
-            chair2 = null;
+            cell1 = cell2 = IntVec3.Invalid;
+            Building edifice1 = null;
+
             foreach (IntVec3 cell in GenAdj.CellsAdjacentCardinal(table))
             {
                 Building edifice = cell.GetEdifice(table.Map);
                 if (edifice == null) continue;
-                CompAssignableToPawn_Throne compAssignableToPawn_Throne = edifice.TryGetComp<CompAssignableToPawn_Throne>();
-                if (compAssignableToPawn_Throne != null || !edifice.def.building.isSittable || edifice.Fogged()) continue;
-                if (chair1 == null && CanPawnUseChair(edifice, a))
+                if (!edifice.def.building.isSittable || edifice.Fogged()) continue;
+                if (edifice.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+
+                if (!cell1.IsValid)
                 {
-                    chair1 = edifice;
+                    if (!a.CanReserveSittableOrSpot(cell)) continue;
+                    if (cell.VacuumConcernTo(a)) continue;
+                    if (!a.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
+
+                    cell1 = cell;
+                    edifice1 = edifice;
+                    continue;
                 }
-                else if (chair2 == null && CanPawnUseChair(edifice, b))
-                {
-                    chair2 = edifice;
-                }
-                if (chair1 != null & chair2 != null)
-                {
-                    return true;
-                }
+                if (edifice == edifice1 && !edifice.def.building.multiSittable) continue;
+                if (!b.CanReserveSittableOrSpot(cell)) continue;
+                if (cell.VacuumConcernTo(b)) continue;
+                if (!b.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
+                cell2 = cell;
+                return true;
             }
-            chair1 = null;
-            chair2 = null;
+
+            cell1 = cell2 = IntVec3.Invalid;
             return false;
-        }
-        private static bool CanPawnUseChair(Thing chair, Pawn a)
-        {
-            if (chair.IsForbidden(a) || !Toils_Ingest.TryFindFreeSittingSpotOnThing(chair, a, out var _) || chair.Position.VacuumConcernTo(a))
-            {
-                return false;
-            }
-            return true;
         }
         private static bool PrefersFoodOverDrinkForDate(Pawn initiator, Pawn recipient)
         {
@@ -140,7 +137,7 @@ namespace Maux36.RimPsyche.Relationship
         // Lifted from JoyGiver_SocialRelax.TryFindIngestibleToNurse.
         private const float MaxItemDist = 40f;
         private static readonly List<ThingDef> nurseableDrugs = new List<ThingDef>();
-        public static bool TryFindDrink(Pawn ingester, IntVec3 center, out Thing drink, out int count, ThingDef otherPawnChoice = null, int otherPawnCount = 0)
+        public static bool TryFindDrink(Pawn ingester, IntVec3 center, out Thing drink, out int count, Thing otherPawnChoice = null, int otherPawnCount = 0)
         {
             drink = null; count = 0;
             if (ingester.IsTeetotaler()) return false;
@@ -158,22 +155,38 @@ namespace Maux36.RimPsyche.Relationship
             {
                 List<Thing> list = ingester.Map.listerThings.ThingsOfDef(nurseableDrugs[j]);
                 if (list.Count == 0) continue;
-                int minNeeded = 0;
-                if (nurseableDrugs[j] == otherPawnChoice)
-                    minNeeded = otherPawnCount;
-
                 drink = GenClosest.ClosestThing_Global_Reachable(center, ingester.Map, list,
                     PathEndMode.OnCell, TraverseParms.For(ingester), MaxItemDist,
-                    t => ingester.CanReserve(t) && !t.Fogged() && !t.IsForbidden(ingester) && t.stackCount > otherPawnCount);
+                    t => ingester.CanReserve(t) && !t.Fogged() && !t.IsForbidden(ingester) && t.stackCount - (t == otherThing ? otherCount : 0) >= 1);
 
                 if (drink != null)
                 {
-                    count = Mathf.Min(drink.stackCount - otherPawnCount, drink.def.ingestible.defaultNumToIngestAtOnce);
+                    int taken = (drink == otherThing) ? otherCount : 0;
+                    count = Mathf.Min(drink.stackCount - taken, drink.def.ingestible.defaultNumToIngestAtOnce);
                     return true;
                 }
             }
             drink = null;
             return false;
+        }
+        public static bool TryFindMeal(Pawn pawn, out Thing food, out int count)
+        {
+            food = null; count = 0;
+            Need_Food need = pawn.needs?.food;
+            if (need == null) return false;
+
+            bool desperate = need.CurCategory == HungerCategory.Starving;
+
+            food = FoodUtility.BestFoodSourceOnMap(pawn, pawn, desperate, out ThingDef foodDef,
+                allowDrug: false, // drinking is its own date kind
+                allowCorpse: false,
+                allowDispenserFull: false, // dispensers reserve maxPawns 1; both pawns can't use one
+                allowDispenserEmpty: false);
+            if (food == null) return false;
+
+            count = FoodUtility.WillIngestStackCountOf(pawn, foodDef,
+                FoodUtility.GetNutrition(pawn, food, foodDef));
+            return count > 0 || Fail(ref food);
         }
 
     }
