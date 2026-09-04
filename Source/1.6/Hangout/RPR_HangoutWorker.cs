@@ -11,11 +11,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 1f;
         }
-
-        protected virtual bool CanDoThisNow(Pawn initiator, Pawn recipient)
-        {
-            return true;
-        }
         //EntryPoint
         public virtual bool TryExecute(Pawn initiator, Pawn recipient)
         {

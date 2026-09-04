@@ -18,9 +18,7 @@ namespace Maux36.RimPsyche.Relationship
         public TaleDef TaleDef => HangoutDef?.taleDef;
 
 
-        protected RPR_HangoutLord()
-        {
-        }
+        protected RPR_HangoutLord() {}
 
         protected RPR_HangoutLord(Pawn initiator, Pawn recipient)
         {
@@ -31,11 +29,16 @@ namespace Maux36.RimPsyche.Relationship
         protected abstract LordToil CreateMainLordToil();
         protected virtual bool ShouldBeCalledOff()
         {
+            if (Initiator == null || Recipient == null) return true;
+            if (Initiator.Dead || Recipient.Dead) return true;
+            if (!Initiator.Spawned || !Recipient.Spawned) return true;
+            if (Initiator.Map != Recipient.Map) return true;
             return false;
         }
+        protected abstract bool DateFinished();
         protected virtual void ApplyOutcome(LordToil toil)
         {
-            RecordHangout();
+            //RecordHangout();
         }
         protected virtual void RecordHangout()
         {
@@ -64,8 +67,17 @@ namespace Maux36.RimPsyche.Relationship
             transition.AddTrigger(new Trigger_PawnLost());
             transition.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
+                Messages.Message("Date has been called off", MessageTypeDefOf.NeutralEvent);
+            }));
+            stateGraph.AddTransition(transition);
+            Transition transition2 = new Transition(lordToil, lordToil_End);
+            transition2.AddTrigger(new Trigger_TickCondition(DateFinished));
+            transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
+            {
+                //Messages.Message("Date finished.", MessageTypeDefOf.NeutralEvent);
                 ApplyOutcome(lordToil);
             }));
+            stateGraph.AddTransition(transition2);
             return stateGraph;
         }
 

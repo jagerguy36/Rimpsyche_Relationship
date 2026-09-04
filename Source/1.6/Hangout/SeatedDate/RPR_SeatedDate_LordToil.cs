@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Verse.AI;
+﻿using Verse.AI;
 using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_DineTogether_LordToil : LordToil
+    public class RPR_SeatedDate_LordToil : LordToil
     {
         public override bool AllowSatisfyLongNeeds => false;
         public override bool AllowSelfTend => false;
@@ -16,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship
         public override void UpdateAllDuties()
         {
             for (int i = 0; i < lord.ownedPawns.Count; i++)
-                lord.ownedPawns[i].mindState.duty = new PawnDuty(DefOfRPR.RPR_DateDuty);
+                lord.ownedPawns[i].mindState.duty = new PawnDuty(DefOfRPR.RPR_SeatedDateDuty);
         }
     }
 }

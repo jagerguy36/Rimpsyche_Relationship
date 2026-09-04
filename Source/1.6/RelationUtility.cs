@@ -82,39 +82,6 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
-        public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
-        {
-            if (initiator == null || recipient == null || initiator == recipient) return false;
-            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
-            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
-            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
-            if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
-            return true;
-        }
-        private const float PainThreshold = 0.3f;
-        private const float BleedThreshold = 0.1f;
-        public static bool PawnHealthyEnough(Pawn pawn)
-        {
-            if (pawn == null) return false;
-            if (pawn.Dead) return false;
-            if (pawn.Downed) return false;
-            if (pawn.Suspended) return false;
-            if (pawn.IsBurning()) return false;
-            if (pawn.health?.State != PawnHealthState.Mobile) return false;
-            if (pawn.health.hediffSet.BleedRateTotal > BleedThreshold) return false;
-            if (pawn.health.hediffSet.PainTotal >= PainThreshold) return false;
-            if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
-            return true;
-        }
-        public static bool PawnCanBeInterrupted(Pawn pawn)
-        {
-            if (pawn.Drafted || pawn.InMentalState) return false;
-            if (pawn.jobs?.curJob is Job curJob)
-            {
-                if (curJob.playerForced || !RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
-            }
-            return true;
-        }
         public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount, bool GetSuccesChance = false)
         {
             //Sweet Score
@@ -148,6 +115,43 @@ namespace Maux36.RimPsyche.Relationship
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return (sweetScore, steamyScore, sweetSuccessChance, steamySuccessChance);
         }
+        public static bool CanDoActivities(Pawn initiator, Pawn recipient)
+        {
+            if (initiator == null || recipient == null || initiator == recipient) return false;
+            if (initiator.Faction?.IsPlayer != true || recipient.Faction?.IsPlayer != true) return false;
+            return true;
+        }
+        public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
+        {
+            if (!CanDoActivities(initiator, recipient)) return false;
+            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
+            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
+            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
+            if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
+            return true;
+        }
+        public static bool PawnCanBeInterrupted(Pawn pawn)
+        {
+            if (pawn.Drafted || pawn.InMentalState) return false;
+            if (pawn.jobs?.curJob is Job curJob)
+            {
+                if (curJob.playerForced || !RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
+            }
+            return true;
+        }
+        private const float PainThreshold = 0.3f;
+        private const float BleedThreshold = 0.1f;
+        public static bool PawnHealthyEnough(Pawn pawn)
+        {
+            if (pawn == null) return false;
+            if (pawn.Dead || pawn.Dead || pawn.Suspended) return false;
+            if (pawn.IsBurning()) return false;
+            if (pawn.health?.State != PawnHealthState.Mobile) return false;
+            if (pawn.health.hediffSet.BleedRateTotal > BleedThreshold) return false;
+            if (pawn.health.hediffSet.PainTotal >= PainThreshold) return false;
+            if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
+            return true;
+        }
         public static bool TryExecuteHangout(Pawn initiator, Pawn recipient)
         {
             var hangouts = DefDatabase<RPR_HangoutDef>.AllDefsListForReading;
@@ -158,28 +162,20 @@ namespace Maux36.RimPsyche.Relationship
             {
                 totalWeight += Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
             }
-
-            if (totalWeight <= 0f)
-                return false;
+            if (totalWeight <= 0f) return false;
 
             float roll = Rand.Range(0f, totalWeight);
-
             foreach (var hangout in hangouts)
             {
                 float weight = Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
-
-                if (weight <= 0f)
-                    continue;
-
+                if (weight <= 0f)  continue;
                 roll -= weight;
-
                 if (roll <= 0f)
                 {
                     hangout.Worker.TryExecute(initiator, recipient);
                     return true;
                 }
             }
-
             return false;
         }
 
