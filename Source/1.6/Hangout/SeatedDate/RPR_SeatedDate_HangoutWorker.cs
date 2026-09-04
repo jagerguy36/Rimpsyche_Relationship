@@ -1,7 +1,5 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -106,26 +104,30 @@ namespace Maux36.RimPsyche.Relationship
             Thing itemB = null;
             int countA = 0;
             int countB = 0;
+            string activityName;
             JobDef jobDef = DefOfRPR.RPR_RelaxTogether;
             switch (kind)
             {
                 case RPR_SeatedDateKind.Relax:
+                    activityName = "RelaxDate";
                     break;
                 case RPR_SeatedDateKind.Dine:
                     if (!TryFindMealsForBoth(a, b, out itemA, out countA, out itemB, out countB))
                         return false;
+                    activityName = "DineDate";
                     jobDef = DefOfRPR.RPR_DineTogether;
                     break;
                 case RPR_SeatedDateKind.Drink:
                     if (!TryFindDrinksForBoth(a, b, chair1.Position, chair2.Position, out itemA, out countA, out itemB, out countB))
                         return false;
+                    activityName = "DrinkDate";
                     jobDef = DefOfRPR.RPR_DrinkTogether;
                     break;
                 default:
                     return false;
             }
             Log.Message($"Trying to assign lord with {kind.ToStringSafe()}.");
-            var lordJob = new RPR_SeatedDate_HangoutLord(a, b);
+            var lordJob = new RPR_SeatedDate_HangoutLord(a, b, activityName);
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;
             Log.Message($"LordAssigned.");

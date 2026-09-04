@@ -2,7 +2,17 @@
 <Defs>
   <Maux36.RimPsyche.Relationship.RPR_HangoutDef>
     <defName>RPR_SeatedDateHangout</defName>
+    <label>Hangout</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_SeatedDate_HangoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction(ACTIVITY==RelaxDate)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a relaxing date.</li>
+        <li>r_interaction(ACTIVITY==DineDate)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a relaxing date over a meal.</li>
+        <li>r_interaction(ACTIVITY==DrinkDate)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a relaxing date over drinks.</li>
+        <li>r_interaction(ACTIVITY==default)->Had a hangout.</li>
+      </rulesStrings>
+    </logRulesInitiator>
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
 
   <JobDef>

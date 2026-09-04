@@ -15,6 +15,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public Pawn Recipient;
 
+        private string activityName;
+
         protected List<RulePackDef> extraSentencePacks;
         protected string InitiatorName
         {
@@ -43,12 +45,19 @@ namespace Maux36.RimPsyche.Relationship
         public LogEntry_RPR_HangoutLog()
         {
         }
-
         public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient)
         {
             hangoutDef = def;
             Initiator = initiator;
             Recipient = recipient;
+        }
+        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride)
+        {
+            hangoutDef = def;
+            Initiator = initiator;
+            Recipient = recipient;
+            if (logNameOverride != null)
+                activityName = logNameOverride;
         }
 
         public override bool Concerns(Thing t)
@@ -120,7 +129,7 @@ namespace Maux36.RimPsyche.Relationship
             Rand.PushState();
             Rand.Seed = logID;
             GrammarRequest request = base.GenerateGrammarRequest();
-            request.Constants.Add("ACTIVITY", hangoutDef.defName);
+            request.Constants.Add("ACTIVITY", activityName ?? "default");
             string text;
             if (pov == Initiator)
             {
@@ -169,6 +178,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Defs.Look(ref hangoutDef, "hangoutDef");
             Scribe_References.Look(ref Initiator, "initiator", saveDestroyedThings: true);
             Scribe_References.Look(ref Recipient, "recipient", saveDestroyedThings: true);
+            Scribe_Values.Look(ref activityName, "activityName", null);
             Scribe_Collections.Look(ref extraSentencePacks, "extras", LookMode.Undefined);
         }
         public override string ToString()

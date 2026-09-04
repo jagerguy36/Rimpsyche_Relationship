@@ -25,10 +25,11 @@ namespace Maux36.RimPsyche.Relationship
 
         public RPR_SeatedDate_HangoutLord() { }
 
-        public RPR_SeatedDate_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
+        public RPR_SeatedDate_HangoutLord(Pawn initiator, Pawn recipient, string actName) : base(initiator, recipient)
         {
-            this.createdTick = Find.TickManager.TicksGame;
-            this.durationTicks = Rand.RangeInclusive(2000, 3500);
+            createdTick = Find.TickManager.TicksGame;
+            durationTicks = Rand.RangeInclusive(2000, 3500);
+            logNameOverride = actName;
         }
 
         public override void ExposeData()

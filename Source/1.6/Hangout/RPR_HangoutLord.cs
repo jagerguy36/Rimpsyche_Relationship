@@ -11,6 +11,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public Pawn Recipient;
 
+        public string logNameOverride;
+
         public int StartInteractionTick;
 
         protected virtual RPR_HangoutDef HangoutDef => null;
@@ -38,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
         protected abstract bool DateFinished();
         protected virtual void ApplyOutcome(LordToil toil)
         {
-            //RecordHangout();
+            RecordHangout();
         }
         protected virtual void RecordHangout()
         {
@@ -48,7 +50,8 @@ namespace Maux36.RimPsyche.Relationship
             }
             if (HangoutDef != null)
             {
-                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, Initiator, Recipient);
+                Log.Message($"Logging hangout with override: {logNameOverride}");
+                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, Initiator, Recipient, logNameOverride);
                 Find.PlayLog.Add(entry);
             }
         }
