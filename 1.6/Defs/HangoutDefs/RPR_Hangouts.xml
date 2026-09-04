@@ -43,10 +43,10 @@
   </JobDef>
 
   <DutyDef>
-    <defName>RPR_SeatedDateDuty</defName>
+    <defName>RPR_HangoutDuty</defName>
     <thinkNode Class="ThinkNode_Priority">
       <subNodes>
-        <li Class="Maux36.RimPsyche.Relationship.RPR_SeatedDate_JobGiver" />
+        <li Class="Maux36.RimPsyche.Relationship.RPR_Hangout_JobGiver" />
       </subNodes>
     </thinkNode>
   </DutyDef>

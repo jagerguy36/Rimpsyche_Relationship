@@ -29,6 +29,7 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         protected abstract LordToil CreateMainLordToil();
+        public abstract void EndDate();
         protected virtual bool ShouldBeCalledOff()
         {
             if (Initiator == null || Recipient == null) return true;

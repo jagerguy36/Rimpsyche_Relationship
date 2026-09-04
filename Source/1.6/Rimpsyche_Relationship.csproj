@@ -65,9 +65,10 @@
     <Compile Include="Database\RelationshipFormula.cs" />
     <Compile Include="DefOfRPR.cs" />
     <Compile Include="Hangout\MingleTogether\Old_RPR_DineTogether_JobDriver.cs" />
+    <Compile Include="Hangout\RPR_Hangout_JobGiver.cs" />
+    <Compile Include="Hangout\RPR_Hangout_LordToil.cs" />
     <Compile Include="Hangout\SeatedDate\JobDrivers\RPR_DrinkTogether_JobDriver.cs" />
     <Compile Include="Hangout\SeatedDate\JobDrivers\RPR_RelaxTogether_JobDriver.cs" />
-    <Compile Include="Hangout\SeatedDate\RPR_SeatedDate_JobGiver.cs" />
     <Compile Include="Hangout\SeatedDate\RPR_SeatedDate_HangoutLord.cs" />
     <Compile Include="Hangout\SeatedDate\RPR_SeatedDate_HangoutWorker.cs" />
     <Compile Include="Hangout\MingleTogether\RPR_MingleTogether_JobDriver.cs" />
@@ -76,7 +77,6 @@
     <Compile Include="Hangout\RPR_HangoutLog.cs" />
     <Compile Include="Hangout\RPR_HangoutLord.cs" />
     <Compile Include="Hangout\RPR_HangoutWorker.cs" />
-    <Compile Include="Hangout\SeatedDate\RPR_SeatedDate_LordToil.cs" />
     <Compile Include="Hangout\SeatedDate\JobDrivers\RPR_DineTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />

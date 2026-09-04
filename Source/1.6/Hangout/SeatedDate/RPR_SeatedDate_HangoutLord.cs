@@ -45,7 +45,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref ending, "ending", false);
         }
 
-        protected override LordToil CreateMainLordToil() => new RPR_SeatedDate_LordToil();
+        protected override LordToil CreateMainLordToil() => new RPR_Hangout_LordToil();
 
         public void Notify_Arrived(Pawn p)
         {
@@ -75,7 +75,7 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         /// Idempotent. Ends both date jobs and flags the lord for teardown next tick.
-        public void EndDate()
+        public override void EndDate()
         {
             Log.Message("EndDate called");
             if (ending) return;
