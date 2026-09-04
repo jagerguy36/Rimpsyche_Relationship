@@ -8,7 +8,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RPR_SeatedDate_HangoutLord : RPR_HangoutLord
     {
         private const int GatherTimeoutTicks = 2500;
-        private static readonly HashSet<JobDef> SeatedDateDefs = [DefOfRPR.RPR_DineTogether, DefOfRPR.RPR_DrinkTogether, DefOfRPR.RPR_RelaxTogether, DefOfRPR.RPR_DateWander];
+        private static readonly HashSet<JobDef> SeatedDateDefs = [DefOfRPR.RPR_DineTogether, DefOfRPR.RPR_DrinkTogether, DefOfRPR.RPR_RelaxTogether];
 
         private int durationTicks = 2500;
         private int createdTick = -1;

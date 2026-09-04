@@ -29,7 +29,6 @@ namespace Maux36.RimPsyche.Relationship
         public static JobDef RPR_DineTogether;
         public static JobDef RPR_DrinkTogether;
         public static JobDef RPR_RelaxTogether;
-        public static JobDef RPR_DateWander;
 
         public static TraitDef Gourmand;
 

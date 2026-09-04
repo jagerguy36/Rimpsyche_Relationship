@@ -42,15 +42,6 @@
     <suspendable>false</suspendable>
   </JobDef>
 
-  <JobDef>
-    <defName>RPR_DateWander</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_DineTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
-    <joyKind>Social</joyKind>
-    <casualInterruptible>false</casualInterruptible>
-    <suspendable>false</suspendable>
-  </JobDef>
-
   <DutyDef>
     <defName>RPR_SeatedDateDuty</defName>
     <thinkNode Class="ThinkNode_Priority">
