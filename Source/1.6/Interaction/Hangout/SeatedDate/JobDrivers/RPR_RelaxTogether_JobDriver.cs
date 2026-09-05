@@ -5,7 +5,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_RelaxTogether_JobDriver : RPR_JobDriver_Date
+    public class RPR_RelaxTogether_JobDriver : RPR_HangoutJobDriver
     {
         private const TargetIndex TableInd = TargetIndex.A;
         private const TargetIndex ChairInd = TargetIndex.B;

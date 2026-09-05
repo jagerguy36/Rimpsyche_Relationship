@@ -53,7 +53,7 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         /// Idempotent. Ends both date jobs and flags the lord for teardown next tick.
-        public override void EndDate()
+        public override void EndInteraction()
         {
             Log.Message("EndDate called");
             if (ending) return;

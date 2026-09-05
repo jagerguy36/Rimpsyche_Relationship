@@ -5,7 +5,7 @@ using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public abstract class RPR_JobDriver_Date : JobDriver
+    public abstract class RPR_HangoutJobDriver : JobDriver
     {
         protected const int ChitchatInterval = 320;
         protected const float ArrivalRadius = 5f;

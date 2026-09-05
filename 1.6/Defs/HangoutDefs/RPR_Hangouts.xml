@@ -52,10 +52,10 @@
   </JobDef>
 
   <DutyDef>
-    <defName>RPR_HangoutDuty</defName>
+    <defName>RPR_InteractionDuty</defName>
     <thinkNode Class="ThinkNode_Priority">
       <subNodes>
-        <li Class="Maux36.RimPsyche.Relationship.RPR_Hangout_JobGiver" />
+        <li Class="Maux36.RimPsyche.Relationship.RPR_Interaction_JobGiver" />
       </subNodes>
     </thinkNode>
   </DutyDef>
