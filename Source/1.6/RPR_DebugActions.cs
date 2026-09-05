@@ -135,23 +135,17 @@ namespace Maux36.RimPsyche.Relationship
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
         public static void TestDineDate(Pawn initiator)
         {
-            DebugTools.curTool = new DebugTool(
-                "Select recipient",
+            DebugTools.curTool = new DebugTool( "Select recipient",
                 delegate
                 {
                     IntVec3 cell = UI.MouseCell();
-
-                    if (!cell.InBounds(Find.CurrentMap))
-                        return;
-
+                    if (!cell.InBounds(Find.CurrentMap)) return;
                     foreach (Thing thing in Find.CurrentMap.thingGrid.ThingsAt(cell))
                     {
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (RelationUtility.CanDoActivitiesNow(initiator, recipient))
-                                RPR_SeatedDate_HangoutWorker.DebugStart(initiator, recipient);
-                            else
+                            if (!DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, false))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }

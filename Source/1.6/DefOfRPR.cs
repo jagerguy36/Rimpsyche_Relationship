@@ -25,6 +25,7 @@ namespace Maux36.RimPsyche.Relationship
         public static RPR_HangoutDef RPR_SeatedDateHangout;
 
         public static DutyDef RPR_HangoutDuty;
+        public static DutyDef RPR_MakeoutDuty;
 
         public static JobDef RPR_DineTogether;
         public static JobDef RPR_DrinkTogether;

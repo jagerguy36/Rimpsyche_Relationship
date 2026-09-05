@@ -14,28 +14,23 @@ namespace Maux36.RimPsyche.Relationship
             return 1f;
         }
 
-        public override bool TryExecute(Pawn initiator, Pawn recipient)
+        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false)
         {
             if (!RelationUtility.CanDoActivitiesNow(initiator, recipient)) return false;
-            if (initiator.Faction == null) return false;
-            if (TryStartDate(initiator, recipient)) return true;
+            if (TryStartDate(initiator, recipient, isRomantic)) return true;
             return false;
         }
-        public static bool DebugStart(Pawn a, Pawn b)
-        {
-            return TryStartDate(a, b);
-        }
-        private static bool TryStartDate(Pawn a, Pawn b)
+        private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
+        private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
         {
             Thing table = FindDiningTableChairs(a, b, out Thing chair1, out Thing chair2);
             if (table == null) return false;
+            // Incacpable of carrying stuff means only relax date is possible
             if (!a.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) || !b.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))
-            {
-                return TryStartDateOfKind(a, b, RPR_SeatedDateKind.Relax, table, chair1, chair2);
-            }
+                return TryStartDateOfKind(a, b, isRomantic, RPR_SeatedDateKind.Relax, table, chair1, chair2);
 
-            // Cache both the kind and its weight to avoid recalculation
-            List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
+            // Weight calculation
+            candidates.Clear();
             float dineWeight = DateKindWeight(RPR_SeatedDateKind.Dine, a, b);
             if (dineWeight > 0f) candidates.Add((RPR_SeatedDateKind.Dine, dineWeight));
             float drinkWeight = DateKindWeight(RPR_SeatedDateKind.Drink, a, b);
@@ -46,11 +41,9 @@ namespace Maux36.RimPsyche.Relationship
             while (candidates.Count > 0)
             {
                 var chosen = candidates.RandomElementByWeight(x => x.weight);
-                Log.Message($"Trying to assign date kind: {chosen.kind.ToStringSafe()}");
-                if (TryStartDateOfKind(a, b, chosen.kind, table, chair1, chair2)) return true;
+                if (TryStartDateOfKind(a, b, isRomantic, chosen.kind, table, chair1, chair2)) return true;
                 candidates.Remove(chosen);
             }
-
             return false;
         }
         /// 0 means the pair will not do this kind at all. Higher = preferred.
@@ -98,7 +91,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 1f;
         }
-        private static bool TryStartDateOfKind(Pawn a, Pawn b, RPR_SeatedDateKind kind, Thing table, Thing chair1, Thing chair2)
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, bool isRomantic, RPR_SeatedDateKind kind, Thing table, Thing chair1, Thing chair2)
         {
             Thing itemA = null;
             Thing itemB = null;
@@ -109,30 +102,28 @@ namespace Maux36.RimPsyche.Relationship
             switch (kind)
             {
                 case RPR_SeatedDateKind.Relax:
-                    activityName = "RelaxDate";
+                    activityName = "Relax";
                     break;
                 case RPR_SeatedDateKind.Dine:
                     if (!TryFindMealsForBoth(a, b, out itemA, out countA, out itemB, out countB))
                         return false;
-                    activityName = "DineDate";
+                    activityName = "Dine";
                     jobDef = DefOfRPR.RPR_DineTogether;
                     break;
                 case RPR_SeatedDateKind.Drink:
                     if (!TryFindDrinksForBoth(a, b, chair1.Position, chair2.Position, out itemA, out countA, out itemB, out countB))
                         return false;
-                    activityName = "DrinkDate";
+                    activityName = "Drink";
                     jobDef = DefOfRPR.RPR_DrinkTogether;
                     break;
                 default:
                     return false;
             }
-            Log.Message($"Trying to assign lord with {kind.ToStringSafe()}.");
             var lordJob = new RPR_SeatedDate_HangoutLord(a, b, activityName);
+            lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;
-            Log.Message($"LordAssigned.");
             lord.CurLordToil?.UpdateAllDuties();
-            Log.Message($"Duty Updated.");
 
             Job jobA = MakeSeatedJob(jobDef, table, chair1, itemA, countA);
             Job jobB = MakeSeatedJob(jobDef, table, chair2, itemB, countB);
@@ -142,7 +133,6 @@ namespace Maux36.RimPsyche.Relationship
                 resumeCurJobAfterwards: false, cancelBusyStances: true);
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null,
                 resumeCurJobAfterwards: false, cancelBusyStances: true);
-            Log.Message($"Job Started.");
             return true;
         }
         public static Job MakeSeatedJob(JobDef def, Thing table, Thing chair, Thing ingestible, int count)

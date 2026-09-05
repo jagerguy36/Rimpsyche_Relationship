@@ -152,30 +152,26 @@ namespace Maux36.RimPsyche.Relationship
             if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
             return true;
         }
-        public static bool TryExecuteHangout(Pawn initiator, Pawn recipient)
+        private static readonly List<(RPR_HangoutDef def, float weight)> candidates = new();
+        public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {
-            var hangouts = DefDatabase<RPR_HangoutDef>.AllDefsListForReading;
-
-            float totalWeight = 0f;
-
-            foreach (var hangout in hangouts)
-            {
-                totalWeight += Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
-            }
-            if (totalWeight <= 0f) return false;
-
-            float roll = Rand.Range(0f, totalWeight);
-            foreach (var hangout in hangouts)
+            candidates.Clear();
+            foreach (var hangout in DefDatabase<RPR_HangoutDef>.AllDefsListForReading)
             {
                 float weight = Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
-                if (weight <= 0f)  continue;
-                roll -= weight;
-                if (roll <= 0f)
+                if (weight > 0f) candidates.Add((hangout, weight));
+            }
+            while (candidates.Count > 0)
+            {
+                var chosen = candidates.RandomElementByWeight(x => x.weight);
+                if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
                 {
-                    hangout.Worker.TryExecute(initiator, recipient);
+                    candidates.Clear();
                     return true;
                 }
+                candidates.Remove(chosen);
             }
+            candidates.Clear();
             return false;
         }
 

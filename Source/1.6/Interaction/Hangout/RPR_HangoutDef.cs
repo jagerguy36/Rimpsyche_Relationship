@@ -11,7 +11,10 @@ namespace Maux36.RimPsyche.Relationship
         public Type workerClass = typeof(RPR_HangoutWorker);
 
         [NoTranslate]
-        private string symbol;
+        public readonly string symbol;
+
+        [NoTranslate]
+        public readonly string romSymbol;
 
         public TaleDef taleDef;
 
@@ -44,6 +47,19 @@ namespace Maux36.RimPsyche.Relationship
                     symbolTex = ContentFinder<Texture2D>.Get(symbol);
                 }
                 return symbolTex;
+            }
+        }
+        [Unsaved(false)]
+        private Texture2D romSymbolTex;
+        public Texture2D RomSymbol
+        {
+            get
+            {
+                if (romSymbolTex == null)
+                {
+                    romSymbolTex = ContentFinder<Texture2D>.Get(romSymbol);
+                }
+                return romSymbolTex;
             }
         }
     }

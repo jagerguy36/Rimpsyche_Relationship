@@ -1,5 +1,4 @@
-﻿using RimWorld;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
@@ -16,6 +15,8 @@ namespace Maux36.RimPsyche.Relationship
         public Pawn Recipient;
 
         private string activityName;
+
+        private bool isRomantic = false;
 
         protected List<RulePackDef> extraSentencePacks;
         protected string InitiatorName
@@ -51,13 +52,15 @@ namespace Maux36.RimPsyche.Relationship
             Initiator = initiator;
             Recipient = recipient;
         }
-        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride)
+        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, bool isRomantic, List<RulePackDef> extraSentencePacks = null)
         {
+            Log.Message($"log entry created with : logNameOverride={logNameOverride}, isRomantic={isRomantic}");
             hangoutDef = def;
             Initiator = initiator;
             Recipient = recipient;
-            if (logNameOverride != null)
-                activityName = logNameOverride;
+            activityName = logNameOverride;
+            this.isRomantic = isRomantic;
+            this.extraSentencePacks = extraSentencePacks;
         }
 
         public override bool Concerns(Thing t)
@@ -130,6 +133,7 @@ namespace Maux36.RimPsyche.Relationship
             Rand.Seed = logID;
             GrammarRequest request = base.GenerateGrammarRequest();
             request.Constants.Add("ACTIVITY", activityName ?? "default");
+            request.Constants.Add("ROMANTIC", isRomantic ? "true" : "false");
             string text;
             if (pov == Initiator)
             {
@@ -178,6 +182,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Defs.Look(ref hangoutDef, "hangoutDef");
             Scribe_References.Look(ref Initiator, "initiator", saveDestroyedThings: true);
             Scribe_References.Look(ref Recipient, "recipient", saveDestroyedThings: true);
+            Scribe_Values.Look(ref isRomantic, "isRomantic", false);
             Scribe_Values.Look(ref activityName, "activityName", null);
             Scribe_Collections.Look(ref extraSentencePacks, "extras", LookMode.Undefined);
         }
