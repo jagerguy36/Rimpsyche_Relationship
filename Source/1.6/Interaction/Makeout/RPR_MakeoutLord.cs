@@ -1,7 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
 using Verse;
-using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -9,10 +8,10 @@ namespace Maux36.RimPsyche.Relationship
     {
         protected virtual RPR_MakeoutDef MakeoutDef => null;
         public TaleDef TaleDef => MakeoutDef?.taleDef;
+        public bool drawNude = false;
         protected RPR_MakeoutLord() : base() { }
-
         protected RPR_MakeoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient) { }
-        protected override void RecordHangout(List<RulePackDef> extraSentencePacks = null)
+        protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
             if (TaleDef != null)
             {
@@ -20,7 +19,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             if (MakeoutDef != null)
             {
-                Log.Message($"Logging hangout with override: {logNameOverride}");
+                Log.Message($"Logging makeout with override: {logNameOverride}");
                 LogEntry_RPR_MakeoutLog entry = new LogEntry_RPR_MakeoutLog(MakeoutDef, Initiator, Recipient, logNameOverride, isRomantic, extraSentencePacks);
                 Find.PlayLog.Add(entry);
             }

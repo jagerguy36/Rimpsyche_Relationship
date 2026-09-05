@@ -152,6 +152,15 @@ namespace Maux36.RimPsyche.Relationship
             if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
             return true;
         }
+        public static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
+        {
+            if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;
+            return true;
+        }
+        public static bool PawnCanLoveNow(Pawn pawn)
+        {
+            return true;
+        }
         private static readonly List<(RPR_HangoutDef def, float weight)> candidates = new();
         public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {

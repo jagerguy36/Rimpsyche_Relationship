@@ -1,0 +1,192 @@
+﻿using RimWorld;
+using System.Collections.Generic;
+using System.Linq;
+using Verse;
+using Verse.AI;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    public static class MakeoutUtility
+    {
+
+        private const int sightDistance = 13; //Interaction HorDistance is 6, witnessed distance is 12, flee all pawn flee distance is 23
+        private const int runDistanceMax = 50; //How far the pawn will move
+        private const int maxDistSquared = (sightDistance + runDistanceMax) * (sightDistance + runDistanceMax);
+        private const int sightDistSquared = sightDistance * sightDistance;
+        private static readonly HashSet<int> tmpInvIds = [];
+        public static IntVec3 FindHookupLocation(Pawn pawn, Pawn partner, out Building_Bed bed, out int pawnSpot, out int partnerSpot)
+        {
+            bed = null;
+            pawnSpot = -1;
+            partnerSpot = -1;
+            IntVec3 position = pawn.Position;
+            IntVec3 bestCell = IntVec3.Invalid;
+            FloatRange temperatureA = pawn.ComfortableTemperatureRange();
+            FloatRange temperatureB = partner.ComfortableTemperatureRange();
+            List<Pawn> all_pawns = ScanPotentialObservers(pawn, partner, maxDistSquared);
+
+            // Find best candidate
+            int bestScore = -100;
+            var pawnBed = pawn.ownership.OwnedBed;
+            var partnerBed = pawn.ownership.OwnedBed;
+            int pawnBedSpot = 0;
+            int partnerBedSpot = 0;
+            if (pawnBed != null)
+            {
+                IntVec3 bedPosition = pawnBed.Position;
+                float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
+                if (distToBed <= runDistanceMax * runDistanceMax
+                    && CanBothReach(bedPosition, pawn, partner)
+                    && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
+                {
+                    pawnBedSpot = AvailableSpots(pawnBed, out pawnSpot, out partnerSpot);
+                    if (pawnBedSpot == 2)
+                    {
+                        bed = pawnBed;
+                        return bedPosition;
+                    }
+                }
+            }
+            if (partnerBed != null)
+            {
+                IntVec3 bedPosition = partnerBed.Position;
+                float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
+                if (distToBed <= runDistanceMax * runDistanceMax
+                    && CanBothReach(bedPosition, pawn, partner)
+                    && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
+                {
+                    partnerBedSpot = AvailableSpots(partnerBed, out pawnSpot, out partnerSpot);
+                    if (partnerBedSpot == 2)
+                    {
+                        bed = pawnBed;
+                        return bedPosition;
+                    }
+                }
+            }
+            if (pawnBedSpot > 0)
+            {
+                bed = null;
+                pawnSpot = -1;
+                partnerSpot = -1;
+                return bed.Position;
+            }
+            else if (partnerBedSpot > 0)
+            {
+                bed = null;
+                pawnSpot = -1;
+                partnerSpot = -1;
+                return bed.Position;
+            }
+            for (int i = 0; i < 20; i++)
+            {
+                IntVec3 candidate = position + IntVec3.FromVector3(Vector3Utility.HorizontalVectorFromAngle(Rand.Range(0, 360)) * Rand.RangeInclusive(1, runDistanceMax));
+                var map = pawn.Map;
+
+                if (!candidate.Standable(map)) continue;
+                if (!pawn.Map.pawnDestinationReservationManager.CanReserve(candidate, pawn)) continue;
+                var pawnDanger = candidate.GetDangerFor(pawn, map);
+                var partnerDanger = candidate.GetDangerFor(partner, map);
+                if (pawnDanger == Danger.Deadly || partnerDanger == Danger.Deadly) continue;
+                if (candidate.ContainsTrap(map)) continue;
+                if (candidate.ContainsStaticFire(map)) continue;
+                if (candidate.GetTerrain(map).dangerous) continue;
+
+                int score = 0;
+                bool might_be_seen = MightBeSeen(all_pawns, candidate, pawn, sightDistSquared);
+
+                if (might_be_seen) continue;
+                var candTemp = candidate.GetTemperature(map);
+                if (candTemp > temperatureA.min && candTemp < temperatureA.max && candTemp > temperatureB.min && candTemp < temperatureB.max)
+                    score += 20;
+                else
+                    score -= 20;
+                if (pawnDanger == Danger.Some || partnerDanger == Danger.Some)
+                    score -= 25;
+                else if (pawnDanger == Danger.None && partnerDanger == Danger.None)
+                    score += 5;
+                if (candidate.GetTerrain(map) == TerrainDefOf.WaterShallow ||
+                    candidate.GetTerrain(map) == TerrainDefOf.WaterMovingShallow ||
+                    candidate.GetTerrain(map) == TerrainDefOf.WaterOceanShallow)
+                    score -= 20;
+                Room room = candidate.GetRoom(map);
+                var roomOwners = room.Owners.ToHashSet();
+                if (!roomOwners.Any())
+                    score += 10;
+                else if (roomOwners.Contains(pawn) || roomOwners.Contains(partner))
+                    score += 50;
+                if (room.IsDoorway)
+                    score -= 50;
+                if (room.Role == RoomRoleDefOf.Bedroom)
+                    score += 10;
+                if (score > bestScore && pawn.CanReach(candidate, PathEndMode.OnCell, Danger.Some) && partner.CanReach(candidate, PathEndMode.OnCell, Danger.Some))
+                {
+                    bestScore = score;
+                    bestCell = candidate;
+                    if (score >= 50)
+                    {
+                        return bestCell;
+                    }
+                }
+            }
+            return bestCell;
+        }
+        public static int AvailableSpots(Building_Bed bed, out int pawnSpot, out int partnerSpot) //0 or 1 or 2
+        {
+            int AvailableSpots = 0;
+            pawnSpot = -1;
+            partnerSpot = -1;
+            for (int i = 0; i < bed.SleepingSlotsCount; i++)
+            {
+                if (bed.GetCurOccupant(i) == null)
+                {
+                    AvailableSpots++;
+                    if (pawnSpot != -1) pawnSpot = i;
+                    else { partnerSpot = i; break;}
+                }
+                else return 0;
+            }
+            return AvailableSpots;
+        }
+        public static bool CanBothReach(IntVec3 position, Pawn pawn, Pawn partner)
+        {
+            return (pawn.CanReach(position, PathEndMode.OnCell, Danger.Some) && partner.CanReach(position, PathEndMode.OnCell, Danger.Some));
+        }
+        public static List<Pawn> ScanPotentialObservers(Pawn pawn, Pawn partner, int distSquared = sightDistSquared) //For finding suitable hiding location
+        {
+            List<Pawn> all_pawns = new();
+            tmpInvIds.Clear();
+            tmpInvIds.Add(pawn.thingIDNumber);
+            tmpInvIds.Add(partner.thingIDNumber);
+            Region region = pawn.GetRegion();
+            if (region == null)
+            {
+                return all_pawns;
+            }
+            var pawnPos = pawn.Position;
+            RegionTraverser.BreadthFirstTraverse(region, (Region from, Region to) => (to.extentsClose.ClosestDistSquaredTo(pawnPos) <= distSquared), delegate (Region reg)
+            {
+                List<Thing> list = reg.ListerThings.ThingsInGroup(ThingRequestGroup.Pawn);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (tmpInvIds.Add(list[i].thingIDNumber)
+                        && list[i] is Pawn otherPawn
+                        && (otherPawn.RaceProps.Humanlike)
+                        && otherPawn.Awake()
+                    )
+                    {
+                        all_pawns.Add(otherPawn);
+                    }
+                }
+                return false;
+            }, 99999);
+            return all_pawns;
+        }
+        public static bool MightBeSeen(List<Pawn> otherPawns, IntVec3 cell, Pawn pawn, int distSquared = sightDistSquared) //Used with ScanObservers()
+        {
+            return otherPawns.Any(x
+                    => x.Position.DistanceToSquared(cell) < distSquared
+                    && GenSight.LineOfSight(x.Position, cell, pawn.Map)
+                    );
+        }
+    }
+}

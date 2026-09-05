@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Relationship.RPR_MakeoutDef>
+    <defName>RPR_Hookup</defName>
+    <label>Hookup</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_Hookup_MakeoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hooked up.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </Maux36.RimPsyche.Relationship.RPR_MakeoutDef>
+
+  <JobDef>
+    <defName>RPR_Necking</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_Necking</driverClass>
+    <reportString>hooking up.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_Quickie</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_DrinkTogether_JobDriver</driverClass>
+    <reportString>spending time with a friend.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_BedQuickie</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
+    <reportString>spending time with a friend.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_Lovin</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
+    <reportString>spending time with a friend.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+</Defs>

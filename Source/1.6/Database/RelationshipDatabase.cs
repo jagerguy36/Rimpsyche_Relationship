@@ -10,6 +10,8 @@ namespace Maux36.RimPsyche.Relationship
     public class RelationshipDatabase
     {
         public static HashSet<int> InterruptibleJobHashSet = new();
+        public static HashSet<JobDef> HookupJobDefs = new();
+        public static HashSet<ushort> HookupJobHashes = new();
         static RelationshipDatabase()
         {
             Initialize();
@@ -23,6 +25,14 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     InterruptibleJobHashSet.Add(jobdef.shortHash);
                 }
+            }
+            HookupJobDefs.Add(DefOfRPR.RPR_Necking);
+            HookupJobDefs.Add(DefOfRPR.RPR_Quickie);
+            HookupJobDefs.Add(DefOfRPR.RPR_BedQuickie);
+            HookupJobDefs.Add(DefOfRPR.RPR_Lovin);
+            foreach (var jobdef in HookupJobDefs)
+            {
+                HookupJobHashes.Add(jobdef.shortHash);
             }
         }
     }

@@ -43,7 +43,7 @@ namespace Maux36.RimPsyche.Relationship
             yield return MakeGatherToil(chairSeatCell);
             yield return MakeMillAroundToil(chairSeatCell);
             yield return Toils_Goto.GotoCell(chairSeatCell, PathEndMode.OnCell);
-            yield return MakeSitDownAndWait(chairSeatCell);
+            yield return GetReadyAndWait(chairSeatCell);
             yield return Toils_General.DoAtomic(delegate
             {
                 dineStarted = true;

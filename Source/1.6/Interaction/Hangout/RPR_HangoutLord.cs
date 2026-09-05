@@ -1,7 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
 using Verse;
-using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -10,9 +9,8 @@ namespace Maux36.RimPsyche.Relationship
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
         protected RPR_HangoutLord() : base() { }
-
         protected RPR_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient) { }
-        protected override void RecordHangout(List<RulePackDef> extraSentencePacks = null)
+        protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
             if (TaleDef != null)
             {

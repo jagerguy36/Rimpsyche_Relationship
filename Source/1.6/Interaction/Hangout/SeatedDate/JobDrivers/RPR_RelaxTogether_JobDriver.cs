@@ -34,18 +34,10 @@ namespace Maux36.RimPsyche.Relationship
             this.EndOnDespawnedOrNull(TableInd);
             this.EndOnDespawnedOrNull(ChairInd);
             this.AddEndCondition(() => (LordJob == null) ? JobCondition.Incompletable : JobCondition.Ongoing);
-            yield return Toils_General.DoAtomic(delegate
-            {
-                Log.Message("Toil 1");
-            });
             yield return MakeGatherToil(chairSeatCell);
-            yield return Toils_General.DoAtomic(delegate
-            {
-                Log.Message("Toil 2");
-            });
             yield return MakeMillAroundToil(chairSeatCell);
             yield return Toils_Goto.GotoCell(chairSeatCell, PathEndMode.OnCell);
-            yield return MakeSitDownAndWait(chairSeatCell);
+            yield return GetReadyAndWait(chairSeatCell);
             yield return MakeSocializeToil(IntVec3.Invalid);
             yield return Toils_General.Wait(1);
         }

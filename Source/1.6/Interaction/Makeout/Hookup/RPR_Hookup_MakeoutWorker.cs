@@ -1,0 +1,70 @@
+﻿using RimWorld;
+using System.Collections.Generic;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    public class RPR_Hookup_MakeoutWorker : RPR_MakeoutWorker
+    {
+        public override float SelectionWeight(Pawn initiator, Pawn recipient)
+        {
+            return 1f;
+        }
+
+        public override bool TryExecute(Pawn initiator, Pawn recipient)
+        {
+            if (!RelationUtility.CanDoActivitiesNow(initiator, recipient)) return false;
+            if (TryStartHookup(initiator, recipient)) return true;
+            return false;
+        }
+        private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
+        private static bool TryStartHookup(Pawn a, Pawn b)
+        {
+            IntVec3 position = MakeoutUtility.FindHookupLocation(a, b, out Building_Bed bed, out int pawnSpot, out int partnerSpot);
+            if (!position.IsValid) return false;
+            return TryStartDateOfKind(a, b, position, bed, pawnSpot, partnerSpot);
+        }
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot)
+        {
+            string activityName = "Makeout";
+            JobDef jobDef = DefOfRPR.RPR_Necking;
+            //if (bed != null)
+            //{
+            //    activityName = "Lovin";
+            //    jobDef = DefOfRPR.RPR_Lovin;
+            //}
+            //else if (RimpsycheRelationshipSettings.EnableHookupNudity)
+            //{
+            //    activityName = "Lovin";
+            //    jobDef = DefOfRPR.RPR_Quickie;
+            //}
+
+
+            var lordJob = new RPR_Hookup_MakeoutLord(a, b, activityName);
+            Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
+            if (lord == null) return false;
+            lord.CurLordToil?.UpdateAllDuties();
+            Job jobA;
+            Job jobB;
+            if (bed != null)
+            {
+                jobA = JobMaker.MakeJob(jobDef, b, bed, bed.GetSleepingSlotPos(pawnSpot));
+                jobB = JobMaker.MakeJob(jobDef, a, bed, bed.GetSleepingSlotPos(partnerSpot));
+            }
+            else
+            {
+                jobA = JobMaker.MakeJob(jobDef, b, position);
+                jobB = JobMaker.MakeJob(jobDef, a, position);
+            }
+
+            // Recipient first — TryExecute runs inside the initiator's interaction tick.
+            a.jobs.StartJob(jobA, JobCondition.InterruptForced, null,
+                resumeCurJobAfterwards: false, cancelBusyStances: true);
+            b.jobs.StartJob(jobB, JobCondition.InterruptForced, null,
+                resumeCurJobAfterwards: false, cancelBusyStances: true);
+            return true;
+        }
+    }
+}

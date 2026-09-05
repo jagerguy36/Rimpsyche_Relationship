@@ -23,12 +23,18 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_FlirtedWith;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
+        public static RPR_MakeoutDef RPR_Hookup;
 
         public static DutyDef RPR_InteractionDuty;
 
         public static JobDef RPR_DineTogether;
         public static JobDef RPR_DrinkTogether;
         public static JobDef RPR_RelaxTogether;
+
+        public static JobDef RPR_Necking; //Quicke without nudity
+        public static JobDef RPR_Quickie; //Quicke
+        public static JobDef RPR_BedQuickie; //1 spot Bed
+        public static JobDef RPR_Lovin; //2 spot Bed
 
         public static TraitDef Gourmand;
 

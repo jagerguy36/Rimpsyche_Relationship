@@ -64,6 +64,7 @@
     <Compile Include="Database\RelationshipDatabase.cs" />
     <Compile Include="Database\RelationshipFormula.cs" />
     <Compile Include="DefOfRPR.cs" />
+    <Compile Include="HarmonyPatches\PawnRenderer_GetDrawParms.cs" />
     <Compile Include="Interaction\Hangout\MingleTogether\Old_RPR_DineTogether_JobDriver.cs" />
     <Compile Include="Interaction\Hangout\SeatedDate\JobDrivers\RPR_DrinkTogether_JobDriver.cs" />
     <Compile Include="Interaction\Hangout\SeatedDate\JobDrivers\RPR_RelaxTogether_JobDriver.cs" />
@@ -78,6 +79,11 @@
     <Compile Include="Interaction\Hangout\SeatedDate\JobDrivers\RPR_DineTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="Interaction\Makeout\Hookup\JobDrivers\RPR_Hookup_Necking.cs" />
+    <Compile Include="Interaction\Makeout\Hookup\RPR_Hookup_MakeoutLord.cs" />
+    <Compile Include="Interaction\Makeout\Hookup\RPR_Hookup_MakeoutWorker.cs" />
+    <Compile Include="Interaction\Makeout\MakeoutUtility.cs" />
+    <Compile Include="Interaction\Makeout\RPR_MakeoutJobDriver.cs" />
     <Compile Include="Interaction\Makeout\RPR_MakeoutLog.cs" />
     <Compile Include="Interaction\Makeout\RPR_MakeoutWorker.cs" />
     <Compile Include="Interaction\Makeout\RPR_MakeoutDef.cs" />
@@ -87,6 +93,7 @@
     <Compile Include="Interaction\RPR_InteractionWorker_MakeOfficial.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_RomanceAttempt.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Smitten.cs" />
+    <Compile Include="Interaction\RPR_Interaction_JobDriver.cs" />
     <Compile Include="Interaction\RPR_Interaction_JobGiver.cs" />
     <Compile Include="Interaction\RPR_Interaction_LordToil.cs" />
     <Compile Include="RelationDB.cs" />
@@ -98,6 +105,7 @@
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovefriend.cs" />
     <Compile Include="RimpsycheRelationship.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RimpsycheRelationshipSettings.cs" />
     <Compile Include="RPR_DebugActions.cs" />
     <Compile Include="Thought\Thought_MemorySocial_Crush.cs" />
   </ItemGroup>
@@ -119,5 +127,6 @@
   <Import Project="packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets" Condition="Exists('packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets')" />
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
+	<Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
   </ItemGroup>
 </Project>
