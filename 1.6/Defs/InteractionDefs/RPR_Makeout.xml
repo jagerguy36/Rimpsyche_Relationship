@@ -23,8 +23,8 @@
 
   <JobDef>
     <defName>RPR_Quickie</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_DrinkTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_Necking</driverClass>
+    <reportString>shooking up.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
@@ -32,17 +32,17 @@
 
   <JobDef>
     <defName>RPR_BedQuickie</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_Necking</driverClass>
+    <reportString>hooking up.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
   </JobDef>
 
   <JobDef>
-    <defName>RPR_Lovin</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <defName>RPR_BedLovin</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_BedLovin</driverClass>
+    <reportString>hooking up.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>

@@ -29,7 +29,7 @@ namespace Maux36.RimPsyche.Relationship
             HookupJobDefs.Add(DefOfRPR.RPR_Necking);
             HookupJobDefs.Add(DefOfRPR.RPR_Quickie);
             HookupJobDefs.Add(DefOfRPR.RPR_BedQuickie);
-            HookupJobDefs.Add(DefOfRPR.RPR_Lovin);
+            HookupJobDefs.Add(DefOfRPR.RPR_BedLovin);
             foreach (var jobdef in HookupJobDefs)
             {
                 HookupJobHashes.Add(jobdef.shortHash);

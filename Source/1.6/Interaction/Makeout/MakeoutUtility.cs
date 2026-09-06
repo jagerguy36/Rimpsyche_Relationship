@@ -8,6 +8,16 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class MakeoutUtility
     {
+        private static readonly HashSet<ThingDef> allbedDefs;
+        static MakeoutUtility()
+        {
+            allbedDefs = (from d in DefDatabase<ThingDef>.AllDefs where (
+                          d.IsBed &&
+                          d.building.bed_humanlike &&
+                          d.building.bed_maxBodySize >= LifeStageDefOf.HumanlikeChild.bodySizeFactor &&
+                          d != ThingDefOf.DeathrestCasket)
+                          select d).ToHashSet();
+        }
 
         private const int sightDistance = 13; //Interaction HorDistance is 6, witnessed distance is 12, flee all pawn flee distance is 23
         private const int runDistanceMax = 50; //How far the pawn will move
@@ -19,6 +29,8 @@ namespace Maux36.RimPsyche.Relationship
             bed = null;
             pawnSpot = -1;
             partnerSpot = -1;
+            int tempPawnSpot = -1;
+            int tempPartnerSpot = -1;
             IntVec3 position = pawn.Position;
             IntVec3 bestCell = IntVec3.Invalid;
             FloatRange temperatureA = pawn.ComfortableTemperatureRange();
@@ -28,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
             // Find best candidate
             int bestScore = -100;
             var pawnBed = pawn.ownership.OwnedBed;
-            var partnerBed = pawn.ownership.OwnedBed;
+            var partnerBed = partner.ownership.OwnedBed;
             int pawnBedSpot = 0;
             int partnerBedSpot = 0;
             if (pawnBed != null)
@@ -39,10 +51,12 @@ namespace Maux36.RimPsyche.Relationship
                     && CanBothReach(bedPosition, pawn, partner)
                     && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
                 {
-                    pawnBedSpot = AvailableSpots(pawnBed, out pawnSpot, out partnerSpot);
+                    pawnBedSpot = AvailableSpots(pawnBed, out tempPawnSpot, out tempPartnerSpot);
                     if (pawnBedSpot == 2)
                     {
                         bed = pawnBed;
+                        pawnSpot = tempPawnSpot;
+                        partnerSpot = tempPartnerSpot;
                         return bedPosition;
                     }
                 }
@@ -55,10 +69,12 @@ namespace Maux36.RimPsyche.Relationship
                     && CanBothReach(bedPosition, pawn, partner)
                     && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
                 {
-                    partnerBedSpot = AvailableSpots(partnerBed, out pawnSpot, out partnerSpot);
+                    partnerBedSpot = AvailableSpots(partnerBed, out tempPawnSpot, out tempPartnerSpot);
                     if (partnerBedSpot == 2)
                     {
-                        bed = pawnBed;
+                        bed = partnerBed;
+                        pawnSpot = tempPawnSpot;
+                        partnerSpot = tempPartnerSpot;
                         return bedPosition;
                     }
                 }
@@ -68,15 +84,53 @@ namespace Maux36.RimPsyche.Relationship
                 bed = null;
                 pawnSpot = -1;
                 partnerSpot = -1;
-                return bed.Position;
+                return pawnBed.Position;
             }
             else if (partnerBedSpot > 0)
             {
                 bed = null;
                 pawnSpot = -1;
                 partnerSpot = -1;
-                return bed.Position;
+                return partnerBed.Position;
             }
+            //Unowned Bed
+            int commonBedSpot = 0;
+            var tempBed = (Building_Bed)GenClosest.ClosestThingReachable(position, pawn.Map, ThingRequest.ForGroup(ThingRequestGroup.Bed), PathEndMode.OnCell, TraverseParms.For(pawn), 50f,
+                b =>
+                {
+                    if (b is not Building_Bed commonBed)
+                        return false;
+                    if (!allbedDefs.Contains(commonBed.def) || !commonBed.ForColonists || commonBed.Medical)
+                        return false;
+                    if (!CanBothReach(commonBed.Position, pawn, partner) || MightBeSeen(all_pawns, commonBed.Position, pawn, sightDistSquared))
+                        return false;
+                    commonBedSpot = AvailableSpots(commonBed, out tempPawnSpot, out tempPartnerSpot);
+                    if (commonBedSpot > 0)
+                    {
+                        return true;
+                    }
+                    return false;
+                });
+
+            if (tempBed != null)
+            {
+                if (commonBedSpot == 2)
+                {
+                    bed = tempBed;
+                    pawnSpot = tempPawnSpot;
+                    partnerSpot = tempPartnerSpot;
+                    return bed.Position;
+                }
+                else if (commonBedSpot == 1)
+                {
+                    IntVec3 bedPosition = bed.Position;
+                    bed = null;
+                    pawnSpot = -1;
+                    partnerSpot = -1;
+                    return bedPosition;
+                }
+            }
+            //Spots
             for (int i = 0; i < 20; i++)
             {
                 IntVec3 candidate = position + IntVec3.FromVector3(Vector3Utility.HorizontalVectorFromAngle(Rand.Range(0, 360)) * Rand.RangeInclusive(1, runDistanceMax));
@@ -140,8 +194,8 @@ namespace Maux36.RimPsyche.Relationship
                 if (bed.GetCurOccupant(i) == null)
                 {
                     AvailableSpots++;
-                    if (pawnSpot != -1) pawnSpot = i;
-                    else { partnerSpot = i; break;}
+                    if (pawnSpot == -1) pawnSpot = i;
+                    else { partnerSpot = i; break; }
                 }
                 else return 0;
             }

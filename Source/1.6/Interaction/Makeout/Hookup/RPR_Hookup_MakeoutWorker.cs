@@ -30,18 +30,16 @@ namespace Maux36.RimPsyche.Relationship
         {
             string activityName = "Makeout";
             JobDef jobDef = DefOfRPR.RPR_Necking;
-            //if (bed != null)
-            //{
-            //    activityName = "Lovin";
-            //    jobDef = DefOfRPR.RPR_Lovin;
-            //}
-            //else if (RimpsycheRelationshipSettings.EnableHookupNudity)
-            //{
-            //    activityName = "Lovin";
-            //    jobDef = DefOfRPR.RPR_Quickie;
-            //}
-
-
+            if (bed != null)
+            {
+                activityName = "Lovin";
+                jobDef = DefOfRPR.RPR_BedLovin;
+            }
+            else if (RimpsycheRelationshipSettings.EnableHookupNudity)
+            {
+                activityName = "Lovin";
+                jobDef = DefOfRPR.RPR_Quickie;
+            }
             var lordJob = new RPR_Hookup_MakeoutLord(a, b, activityName);
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;

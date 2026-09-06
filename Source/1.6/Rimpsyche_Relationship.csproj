@@ -79,6 +79,7 @@
     <Compile Include="Interaction\Hangout\SeatedDate\JobDrivers\RPR_DineTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="Interaction\Makeout\Hookup\JobDrivers\RPR_Hookup_BedLovin.cs" />
     <Compile Include="Interaction\Makeout\Hookup\JobDrivers\RPR_Hookup_Necking.cs" />
     <Compile Include="Interaction\Makeout\Hookup\RPR_Hookup_MakeoutLord.cs" />
     <Compile Include="Interaction\Makeout\Hookup\RPR_Hookup_MakeoutWorker.cs" />
@@ -127,6 +128,6 @@
   <Import Project="packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets" Condition="Exists('packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets')" />
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
-	<Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
+    <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
   </ItemGroup>
 </Project>

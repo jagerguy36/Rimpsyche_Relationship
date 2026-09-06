@@ -33,7 +33,7 @@ namespace Maux36.RimPsyche.Relationship
                 FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 //Nude Condition
                 //if (pawn.GetLord()?.LordJob is RPR_MakeoutLord makeoutLord)
-                //    makeoutLord.drawNude = true;
+                //    makeoutLord.isExplicit = true;
             };
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
             lovin.tickAction = delegate

@@ -39,7 +39,6 @@ namespace Maux36.RimPsyche.Relationship
             yield return Toils_Goto.GotoCell(chairSeatCell, PathEndMode.OnCell);
             yield return GetReadyAndWait(chairSeatCell);
             yield return MakeSocializeToil(IntVec3.Invalid);
-            yield return Toils_General.Wait(1);
         }
         public override void ExposeData()
         {

@@ -53,7 +53,6 @@ namespace Maux36.RimPsyche.Relationship
                 .FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
             yield return Toils_Ingest.FinalizeIngest(pawn, IngestibleInd);
             yield return MakeSocializeToil(IntVec3.Invalid);
-            yield return Toils_General.Wait(1);
         }
 
         public override bool ModifyCarriedThingDrawPos(ref Vector3 drawPos, ref bool flip)

@@ -1,4 +1,5 @@
 ﻿using Verse;
+using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -16,6 +17,18 @@ namespace Maux36.RimPsyche.Relationship
             foreach(var jobDef in RelationshipDatabase.HookupJobDefs)
             {
                 OwnJobDefs.Add(jobDef);
+            }
+        }
+        protected override void ApplyOutcome(LordToil toil)
+        {
+            base.ApplyOutcome(toil);
+            if(isExplicit)
+            {
+                Log.Message("Applying outcome for successful sex");
+            }
+            else
+            {
+                Log.Message("Applying outcome for successful makeout");
             }
         }
     }
