@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     public abstract class RPR_InteractionLord : LordJob
     {
         protected const int GatherTimeoutTicks = 2500;
-        protected static readonly HashSet<JobDef> OwnJobDefs = [];
+        public static readonly HashSet<JobDef> OwnJobDefs = [];
 
         protected int createdTick = -1;
         public Pawn Initiator;

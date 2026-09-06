@@ -17,21 +17,18 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
-            //Check for relationship.
-            //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
-            //Criteria controllable in the setting
             //Q: Is this really the right way to go about this? Maybe patch RelationsTrackerTickInterval instead
+            RelationUtility.CleanUpRelationships(initiator);
+            RelationUtility.CleanUpRelationships(recipient);
 
+            //Base flirt chance
             float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            if (RomanceSelectionChance == 0f) return 0f;
-
-            var initSexuality = initPsyche.Sexuality;
-
+            if (RomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
             var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, RomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
             //Relationship based chance factor
             float relationMult = 1f;
-            if (initSexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
+            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
             {
                 if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
@@ -47,12 +44,14 @@ namespace Maux36.RimPsyche.Relationship
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
 
+            //Romance Scores
             (float sweetScore, float steamyScore, _, _) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
 
             if (steamyScore <= sweetScore)
             {
                 //Sweet
-                //TODO: more sophiscated criteria
+                //TODO: more sophiscated criteria.
+                //Or just run conversation instead in this case.
                 if (convoCount < 4)
                     return 0f;
             }
@@ -63,7 +62,8 @@ namespace Maux36.RimPsyche.Relationship
                     return 0f;
                 //Vanilla criteria: minLovinTick
                 //RJW/Intimacy crietria: willing to engage in their system.
-                //TODO: Externalize this for RJW/Intimacy harmony patch
+                //TODO: Externalize this for RJW/Intimacy harmony patch.
+                //Maybe let them run the steamy flirt itself for opinion, just gate hookup?
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet:{sweetScore}, steamy: {steamyScore} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
 
@@ -175,12 +175,11 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     var flirtedThoughtDef = DefOfRPR.RPR_FlirtedWith;
                     Thought_MemorySocial flirtedThought = null;
-                    if (flirtRand < 0.5f * sweetSuccessChance)
+                    if (flirtRand < 0.5f * sweetSuccessChance && RelationUtility.CanEverDoActivities(initiator, recipient))
                     {
-                        if (RelationUtility.CanDoActivitiesNow(initiator, recipient)) //Can do hangout job now
+                        if (RelationUtility.CanDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
                         {
                             Log.Message("can do hangout now");
-                            //Ask to hang out
                             //Log accordingly
                             //extra sentence: they decided to spend some extra time together
                         }
@@ -265,7 +264,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (flirtRand < 0.5f * steamySuccessChance)
                         {
                             float reciNeedFactor = GetNeedFactor(initiator);
-                            if (reciNeedFactor > 0.2f && RelationUtility.CanDoActivitiesNow(initiator, recipient))
+                            if (reciNeedFactor > 0.2f && RelationUtility.CanEverDoActivitiesNow(initiator, recipient))
                             {
                                 Log.Message("can do hookup now");
                             }

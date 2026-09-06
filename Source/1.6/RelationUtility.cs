@@ -115,7 +115,7 @@ namespace Maux36.RimPsyche.Relationship
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return (sweetScore, steamyScore, sweetSuccessChance, steamySuccessChance);
         }
-        public static bool CanDoActivities(Pawn initiator, Pawn recipient)
+        public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
         {
             if (initiator == null || recipient == null || initiator == recipient) return false;
             if (initiator.Faction?.IsPlayer != true || recipient.Faction?.IsPlayer != true) return false;
@@ -123,7 +123,15 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
-            if (!CanDoActivities(initiator, recipient)) return false;
+            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
+            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
+            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
+            if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
+            return true;
+        }
+        public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
+        {
+            if (!CanEverDoActivities(initiator, recipient)) return false;
             if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
             if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
@@ -199,6 +207,14 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
             return false;
+        }
+        //TODO
+        public static void CleanUpRelationships(Pawn pawn)
+        {
+            //Check for relationship.
+            //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
+            //Criteria controllable in the setting
+            return;
         }
         public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)
         {

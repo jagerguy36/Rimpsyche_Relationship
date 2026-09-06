@@ -33,8 +33,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public static JobDef RPR_Necking; //Quicke without nudity
         public static JobDef RPR_Quickie; //Quicke
-        public static JobDef RPR_BedQuickie; //1 spot Bed
-        public static JobDef RPR_BedLovin; //2 spot Bed
+        public static JobDef RPR_BedLovin; //In Bed
 
         public static TraitDef Gourmand;
 

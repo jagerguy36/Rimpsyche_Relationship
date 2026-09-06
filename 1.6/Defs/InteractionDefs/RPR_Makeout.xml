@@ -29,16 +29,6 @@
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
   </JobDef>
-
-  <JobDef>
-    <defName>RPR_BedQuickie</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_Necking</driverClass>
-    <reportString>hooking up.</reportString>
-    <joyKind>Social</joyKind>
-    <casualInterruptible>false</casualInterruptible>
-    <suspendable>false</suspendable>
-  </JobDef>
-
   <JobDef>
     <defName>RPR_BedLovin</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_Hookup_BedLovin</driverClass>
