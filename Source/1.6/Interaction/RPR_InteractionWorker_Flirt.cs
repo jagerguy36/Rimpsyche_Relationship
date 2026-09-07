@@ -151,19 +151,22 @@ namespace Maux36.RimPsyche.Relationship
                         if (RelationUtility.CanDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
                         {
                             Log.Message("hangout started");
-                            //Log accordingly
-                            //extra sentence: they decided to spend some extra time together
+                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
                         }
                         else
                         {
                             Log.Message("give raincheck hangout");
                             //If this raincheck happened because there was no table, give message too.
                             //Give raincheck. Rainchecked pawn's next interaction chance gets adjusted to favor this interaction if Can do hangout job now, and interacted calculation is skipped to the hangout.
+                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
                         }
+                    }
+                    else
+                    {
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                     }
                     //Flirted successfully
                     GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith, 1f);
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
                     Log.Message("Sweet Success case");
