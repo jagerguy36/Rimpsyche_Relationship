@@ -23,6 +23,8 @@ namespace Maux36.RimPsyche.Relationship
         // Adjust Selection Weight so that its opinion factor becomes max at 50
         public static float AdjustSelectionWeightMaxOpinion(float targetMax, float SelectionWeight, float opinion)
         {
+            // SelectionWeight = OpinionFactor * OtherRomanceFactors
+            // OpinionFactor = (opinion-5f)/95f
             // Filtering out SelectionWeight == 0f means opinion is at least 5.
             if (opinion < targetMax)
                 return SelectionWeight * 95f / (targetMax - 5f);
