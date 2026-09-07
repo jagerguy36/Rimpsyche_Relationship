@@ -18,6 +18,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedBad;
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangout;
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangoutLater;
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith;

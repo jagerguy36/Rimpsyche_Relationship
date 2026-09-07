@@ -1,5 +1,6 @@
 ﻿using LudeonTK;
 using RimWorld;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
@@ -216,10 +217,11 @@ namespace Maux36.RimPsyche.Relationship
             var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(def.ThoughtClass);
             letDownThought.def = def;
             letDownThought.Init();
-            if (factore != 1f)
+            if (factor != 1f)
             {
+                Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
                 letDownThought.opinionOffset *=factor;
-                letDownThought.durationDays *= factor
+                letDownThought.durationTicksOverride = (int)(letDownThought.def.durationDays * 60000f * factor);
                 letDownThought.moodOffset = (int)(letDownThought.moodOffset * factor);
             }
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
