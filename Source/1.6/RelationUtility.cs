@@ -211,6 +211,19 @@ namespace Maux36.RimPsyche.Relationship
             makeoutCandidates.Clear();
             return false;
         }
+        public static void GiveMemorySocial(Pawn rejected, Pawn rejecter, ThoughtDef def, float factor = 1f)
+        {
+            var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(def.ThoughtClass);
+            letDownThought.def = def;
+            letDownThought.Init();
+            if (factore != 1f)
+            {
+                letDownThought.opinionOffset *=factor;
+                letDownThought.durationDays *= factor
+                letDownThought.moodOffset = (int)(letDownThought.moodOffset * factor);
+            }
+            rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
+        }
 
 
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = false)

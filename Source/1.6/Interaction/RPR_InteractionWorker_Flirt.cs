@@ -43,29 +43,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (crushId == recipient.thingIDNumber) crushFactor = 1.3f; //More likely to flirt with the crush
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
-
-            // //Romance Scores
-            // (float sweetScore, float steamyScore, _, _) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
-
-            // if (steamyScore <= sweetScore)
-            // {
-            //     //Sweet
-            //     //TODO: more sophiscated criteria.
-            //     //Or just run conversation instead in this case.
-            //     if (convoCount < 4)
-            //         return 0f;
-            // }
-            // else
-            // {
-            //     //ALL: pawn should be willing to attempt romance to other pawn, which passes automatically.
-            //     if (GetNeedFactor(initiator) < 0.2f)
-            //         return 0f;
-            //     //Vanilla criteria: minLovinTick
-            //     //RJW/Intimacy crietria: willing to engage in their system.
-            //     //TODO: Externalize this for RJW/Intimacy harmony patch.
-            //     //Maybe let them run the steamy flirt itself for opinion, just gate hookup?
-            // }
-            // Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet:{sweetScore}, steamy: {steamyScore} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet:{sweetScore}, steamy: {steamyScore} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
 
             return initFlirtSelectionChance * relationMult * crushFactor;
         }
@@ -164,13 +142,7 @@ namespace Maux36.RimPsyche.Relationship
                     // }
 
                     //Gentle Let Down
-                    var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
-                    var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
-                    letDownThought.def = rebuffedDef;
-                    letDownThought.Init();
-                    letDownThought.opinionOffset *= 0.5f;
-                    letDownThought.moodOffset = (int)(letDownThought.moodOffset * 0.5f);
-                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
+                    GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 0.5f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -197,10 +169,7 @@ namespace Maux36.RimPsyche.Relationship
                         }
                     }
                     //Flirted successfully
-                    flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedThoughtDef.ThoughtClass);
-                    flirtedThought.def = flirtedThoughtDef;
-                    flirtedThought.Init();
-                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
+                    GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith, 1f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -229,11 +198,7 @@ namespace Maux36.RimPsyche.Relationship
                     // }
 
                     //Rebuff (Vanilla Style)
-                    var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
-                    var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
-                    letDownThought.def = rebuffedDef;
-                    letDownThought.Init();
-                    initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
+                    GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 1f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -253,13 +218,7 @@ namespace Maux36.RimPsyche.Relationship
                         // }
 
                         //Gentle Let Down
-                        var rebuffedDef = ThoughtDefOf.RebuffedMyRomanceAttempt;
-                        var letDownThought = (Thought_MemorySocial)Activator.CreateInstance(rebuffedDef.ThoughtClass);
-                        letDownThought.def = rebuffedDef;
-                        letDownThought.Init();
-                        letDownThought.opinionOffset *= 0.5f;
-                        letDownThought.moodOffset = (int)(letDownThought.moodOffset * 0.5f);
-                        initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, recipient);
+                        GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 0.5f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
@@ -284,11 +243,7 @@ namespace Maux36.RimPsyche.Relationship
                             }
                         }
                         //Flirted successfully
-                        var flirtedDef = DefOfRPR.RPR_FlirtedWith;
-                        var flirtedThought = (Thought_MemorySocial)Activator.CreateInstance(flirtedDef.ThoughtClass);
-                        flirtedThought.def = flirtedDef;
-                        flirtedThought.Init();
-                        initiator.needs?.mood?.thoughts?.memories?.TryGainMemory(flirtedThought, recipient);
+                        GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith, 1f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
