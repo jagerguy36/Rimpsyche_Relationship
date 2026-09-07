@@ -82,7 +82,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
-        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount, bool GetSuccesChance = false)
+        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount)
         {
             //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -96,8 +96,6 @@ namespace Maux36.RimPsyche.Relationship
             float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
             //Need should also affect this, so that desperate pawns prefer steamy
             float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
-
-            if (!GetSuccesChance) return (sweetScore, steamyScore, 0f, 0f);
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -169,28 +167,51 @@ namespace Maux36.RimPsyche.Relationship
         {
             return true;
         }
-        private static readonly List<(RPR_HangoutDef def, float weight)> candidates = new();
+        private static readonly List<(RPR_HangoutDef def, float weight)> hangoutCandidates = new();
         public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {
-            candidates.Clear();
+            hangoutCandidates.Clear();
             foreach (var hangout in DefDatabase<RPR_HangoutDef>.AllDefsListForReading)
             {
                 float weight = Mathf.Max(0f, hangout.Worker.SelectionWeight(initiator, recipient));
-                if (weight > 0f) candidates.Add((hangout, weight));
+                if (weight > 0f) hangoutCandidates.Add((hangout, weight));
             }
-            while (candidates.Count > 0)
+            while (hangoutCandidates.Count > 0)
             {
-                var chosen = candidates.RandomElementByWeight(x => x.weight);
+                var chosen = hangoutCandidates.RandomElementByWeight(x => x.weight);
                 if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
                 {
-                    candidates.Clear();
+                    hangoutCandidates.Clear();
                     return true;
                 }
-                candidates.Remove(chosen);
+                hangoutCandidates.Remove(chosen);
             }
-            candidates.Clear();
+            hangoutCandidates.Clear();
             return false;
         }
+        private static readonly List<(RPR_MakeoutDef def, float weight)> makeoutCandidates = new();
+        public static bool TryExecuteMakeout(Pawn initiator, Pawn recipient)
+        {
+            makeoutCandidates.Clear();
+            foreach (var makeout in DefDatabase<RPR_MakeoutDef>.AllDefsListForReading)
+            {
+                float weight = Mathf.Max(0f, makeout.Worker.SelectionWeight(initiator, recipient));
+                if (weight > 0f) makeoutCandidates.Add((makeout, weight));
+            }
+            while (makeoutCandidates.Count > 0)
+            {
+                var chosen = makeoutCandidates.RandomElementByWeight(x => x.weight);
+                if (chosen.def.Worker.TryExecute(initiator, recipient))
+                {
+                    makeoutCandidates.Clear();
+                    return true;
+                }
+                makeoutCandidates.Remove(chosen);
+            }
+            makeoutCandidates.Clear();
+            return false;
+        }
+
 
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = false)
         {

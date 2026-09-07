@@ -44,28 +44,28 @@ namespace Maux36.RimPsyche.Relationship
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
 
-            //Romance Scores
-            (float sweetScore, float steamyScore, _, _) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
+            // //Romance Scores
+            // (float sweetScore, float steamyScore, _, _) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
 
-            if (steamyScore <= sweetScore)
-            {
-                //Sweet
-                //TODO: more sophiscated criteria.
-                //Or just run conversation instead in this case.
-                if (convoCount < 4)
-                    return 0f;
-            }
-            else
-            {
-                //ALL: pawn should be willing to attempt romance to other pawn, which passes automatically.
-                if (GetNeedFactor(initiator) < 0.2f)
-                    return 0f;
-                //Vanilla criteria: minLovinTick
-                //RJW/Intimacy crietria: willing to engage in their system.
-                //TODO: Externalize this for RJW/Intimacy harmony patch.
-                //Maybe let them run the steamy flirt itself for opinion, just gate hookup?
-            }
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet:{sweetScore}, steamy: {steamyScore} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
+            // if (steamyScore <= sweetScore)
+            // {
+            //     //Sweet
+            //     //TODO: more sophiscated criteria.
+            //     //Or just run conversation instead in this case.
+            //     if (convoCount < 4)
+            //         return 0f;
+            // }
+            // else
+            // {
+            //     //ALL: pawn should be willing to attempt romance to other pawn, which passes automatically.
+            //     if (GetNeedFactor(initiator) < 0.2f)
+            //         return 0f;
+            //     //Vanilla criteria: minLovinTick
+            //     //RJW/Intimacy crietria: willing to engage in their system.
+            //     //TODO: Externalize this for RJW/Intimacy harmony patch.
+            //     //Maybe let them run the steamy flirt itself for opinion, just gate hookup?
+            // }
+            // Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet:{sweetScore}, steamy: {steamyScore} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
 
             return initFlirtSelectionChance * relationMult * crushFactor;
         }
@@ -101,7 +101,7 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             PlayLogEntry_Interaction entry;
 
-            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount, true);
+            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
 
             float flirtRand = Rand.Value;
 
@@ -147,6 +147,12 @@ namespace Maux36.RimPsyche.Relationship
             //Case No relationship or LoveBuddy
             if (steamyScore <= sweetScore)
             {
+                if (convoCount < 4)
+                {
+                    Log.Message("They are not familiar enough to do sweet-flirt. Do conversation instead.")
+                    DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets)
+                    return;
+                }
                 if (flirtRand > sweetSuccessChance) //Fail
                 {
                     //HardShutdown
@@ -179,13 +185,14 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         if (RelationUtility.CanDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
                         {
-                            Log.Message("can do hangout now");
+                            Log.Message("hangout started");
                             //Log accordingly
                             //extra sentence: they decided to spend some extra time together
                         }
                         else
                         {
                             Log.Message("give raincheck hangout");
+                            //If this raincheck happened because there was no table, give message too.
                             //Give raincheck. Rainchecked pawn's next interaction chance gets adjusted to favor this interaction if Can do hangout job now, and interacted calculation is skipped to the hangout.
                         }
                     }
@@ -263,10 +270,13 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         if (flirtRand < 0.5f * steamySuccessChance)
                         {
-                            float reciNeedFactor = GetNeedFactor(initiator);
-                            if (reciNeedFactor > 0.2f && RelationUtility.CanEverDoActivitiesNow(initiator, recipient))
+                            float initNeedFactor = GetNeedFactor(initiator);
+                            float reciNeedFactor = GetNeedFactor(recipient);
+                            if (initNeedFactor > 0.2f && reciNeedFactor > 0.2f && RelationUtility.CanEverDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteMakeout(initiator, recipient))
                             {
-                                Log.Message("can do hookup now");
+                                Log.Message("makeout started");
+                                //Log accordingly
+                                //extra sentence: they decided to spend some extra time together
                             }
                             else
                             {
