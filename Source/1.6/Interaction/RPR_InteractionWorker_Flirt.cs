@@ -6,6 +6,24 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
+
+    //=======Note on Sweet/Steamy=======
+
+    //[1] General Principle
+    //Convo score 5 is the baseline, 8 is the standard, 10 is ideal.
+
+    //[2] Sweet Inclined pawns with rejection
+    //Combined factors can nudge sweet~steamy to become *0.51 ~ [1] ~ *1.917.
+    //-> With 5 steamyScore, convoScore has to be > 2.55 ~ [5] ~ 9.583 to allow sweet.
+    //!!ConvoScore smaller than 4 always fails sweet (Unless there is already a relationship between them).
+    //--> Sweet inclined pawns may still attempt sweeet and get rejected.
+
+    //[3] Steamy Inclined pawns will attempt steamy even when convo avg 8
+    //With 0 relationship, the sweetScore standard 8 falls short in extremely steamy case.
+    //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
+
+    //=============================
+
     //Interaction only for x, SH, LB, D as LF+ gets flagged by LovePartnerRelationExists check in RandomSelectionWeight.
     //LF+ shuld get their own version of Flirt(SweetTalk) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
@@ -48,24 +66,6 @@ namespace Maux36.RimPsyche.Relationship
             return initFlirtSelectionChance * relationMult * crushFactor;
         }
 
-
-
-        //=======Note on Sweet/Steamy=======
-
-        //[1] General Principle
-        //Convo score 5 is the baseline, 8 is the standard, 10 is ideal.
-
-        //[2] Sweet Inclined pawns with rejection
-        //Combined factors can nudge sweet~steamy to become *0.51 ~ [1] ~ *1.917.
-        //-> With 5 steamyScore, convoScore has to be > 2.55 ~ [5] ~ 9.583 to allow sweet.
-        //!!ConvoScore smaller than 4 always fails sweet (Unless there is already a relationship between them).
-        //--> Sweet inclined pawns may still attempt sweeet and get rejected.
-
-        //[3] Steamy Inclined pawns will attempt steamy even when convo avg 8
-        //With 0 relationship, the sweetScore standard 8 falls short in extremely steamy case.
-        //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
-
-        //=================================
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
             //The default log will be suppressed with transpiler.
@@ -133,14 +133,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 if (flirtRand > sweetSuccessChance) //Fail
                 {
-                    //HardShutdown
-                    // If this has gone on for multiple times, see if they should do hard shutdown
-                    // {
-                    //     // Give: "Shut me down" opinion (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten opinion.
-                    //     // Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
-                    //     return;
-                    // }
-
+                    //HardShutdown??
                     //Gentle Let Down
                     GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 0.5f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
@@ -283,3 +276,10 @@ namespace Maux36.RimPsyche.Relationship
         }
     }
 }
+//Hard shutdown:
+// If some attempt has gone on for multiple times and failed, see if they should do hard shutdown
+// {
+//     // Give: "Shut me down" opinion (harsh for a few days, lower to -3~-5, last about a year). Prevents getting smitten opinion.
+//     // Log accordingly (Init tried to make a move, reci made it clear reci had no interest in init, shutting init down completely.)
+//     return;
+// }
