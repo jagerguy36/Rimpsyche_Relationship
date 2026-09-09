@@ -52,5 +52,16 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
+        public static RimpsycheFormula RPR_HangoutChatFactor = new(
+            "RPR_HangoutChatFactor",
+            (tracker) =>
+            {
+                float sociability = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //-1~1
+                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
+                float talkativeness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Talkativeness); //-1~1
+                return 1f - 0.4f * sociability - 0.1f * passion - 0.2f * talkativeness;
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
     }
 }

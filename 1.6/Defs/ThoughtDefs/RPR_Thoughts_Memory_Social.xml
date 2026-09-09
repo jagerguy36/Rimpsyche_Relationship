@@ -17,17 +17,129 @@
   </ThoughtDef>
 
   <ThoughtDef>
-    <defName>RPR_FlirtedWith</defName>
+    <defName>RPR_FlirtedWith_Initiator</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>5</durationDays>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>accepted my flirt</label>
+        <baseOpinionOffset>8</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedWith_InitiatorMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_InitiatorMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <stages>
       <li>
-        <label>flirted with</label>
-        <baseOpinionOffset>5</baseOpinionOffset>
+        <label>successful flirt with {0}</label>
+        <description>I flirted with someone, and it went well. That was exciting.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_Recipient</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>flirted with me</label>
+        <baseOpinionOffset>6</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedWith_RecipientMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_RecipientMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>pleasant flirt from {0}</label>
+        <description>Someone flirted with me, and I enjoyed it. It felt nice to be noticed.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_Initiator</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>rejected my flirt</label>
+        <baseOpinionOffset>-6</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedFailed_InitiatorMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_InitiatorMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>flirt rejected by {0}</label>
+        <description>I flirted with someone, but they weren't interested. That's embarrassing.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_Recipient</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>made an unwanted flirt</label>
+        <baseOpinionOffset>-3</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RRPR_FlirtedFailed_RecipientMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RRPR_FlirtedFailed_RecipientMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>unwanted flirt from {0}</label>
+        <description>Someone flirted with me, but I wasn't interested. That was awkward.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
       </li>
     </stages>
   </ThoughtDef>

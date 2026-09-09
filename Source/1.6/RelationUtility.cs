@@ -221,11 +221,11 @@ namespace Maux36.RimPsyche.Relationship
             letDownThought.Init();
             if (factor != 1f)
             {
-                Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
                 letDownThought.opinionOffset *=factor;
                 letDownThought.durationTicksOverride = (int)(letDownThought.def.durationDays * 60000f * factor);
                 letDownThought.moodOffset = (int)(letDownThought.moodOffset * factor);
             }
+            Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
 

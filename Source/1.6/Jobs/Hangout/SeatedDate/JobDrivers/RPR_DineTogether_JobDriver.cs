@@ -84,6 +84,9 @@ namespace Maux36.RimPsyche.Relationship
                         thing.Map.physicalInteractionReservationManager.Reserve(chewer, actor.CurJob, thing);
                     }
                 }
+                var compPsyche = pawn.compPsyche();
+                if (compPsyche?.Enabled == true)
+                    chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
             };
             toil.tickIntervalAction = delegate (int delta)
             {
@@ -102,8 +105,11 @@ namespace Maux36.RimPsyche.Relationship
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                if (toil.actor.IsHashIntervalTick(ChitchatInterval, delta))
-                    toil.actor.interactions.TryInteractWith(partner, DefOfRimpsyche.Rimpsyche_StartConversation);
+                if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
+                {
+                    Log.Message($"{pawn.LabelShort} called MTB with chatIntervalTicks: {chatIntervalTicks}");
+                    pawn.interactions.TryInteractWith(partner, DefOfRimpsyche.Rimpsyche_StartConversation);
+                }
                 toil.actor.GainComfortFromCellIfPossible(delta);
             };
             toil.WithProgressBar(ingestibleInd, delegate

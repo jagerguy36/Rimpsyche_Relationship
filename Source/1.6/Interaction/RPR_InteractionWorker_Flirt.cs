@@ -58,7 +58,7 @@ namespace Maux36.RimPsyche.Relationship
             int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);
             if (crushId != -1)
             {
-                if (crushId == recipient.thingIDNumber) crushFactor = 1.3f; //More likely to flirt with the crush
+                if (crushId == recipient.thingIDNumber) crushFactor = 1.75f; //More likely to flirt with the crush
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
@@ -125,6 +125,7 @@ namespace Maux36.RimPsyche.Relationship
             //Case No relationship or LoveBuddy
             if (steamyScore <= sweetScore)
             {
+                Log.Message($"Chose sweet. flirtRand: {flirtRand}. sweetSuccessChance: {sweetSuccessChance}");
                 if (convoCount < 4)
                 {
                     Log.Message("They are not familiar enough to do sweet-flirt. Do conversation instead.");
@@ -135,8 +136,8 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     //HardShutdown??
                     //Gentle Let Down
-                    RelationUtility.GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 0.5f);
-                    //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtFail, 0.5f);
+                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -145,7 +146,6 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else //Success
                 {
-                    var flirtedThoughtDef = DefOfRPR.RPR_FlirtedWith;
                     if (flirtRand < 0.5f * sweetSuccessChance && RelationUtility.CanEverDoActivities(initiator, recipient))
                     {
                         if (RelationUtility.CanDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
@@ -166,7 +166,8 @@ namespace Maux36.RimPsyche.Relationship
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                     }
                     //Flirted successfully
-                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith, 1f);
+                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                     //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtSuccess, 0.5f);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -195,8 +196,8 @@ namespace Maux36.RimPsyche.Relationship
                     // }
 
                     //Rebuff (Vanilla Style)
-                    RelationUtility.GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 1f);
-                    //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtFail, 1f);
+                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
+                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -216,8 +217,8 @@ namespace Maux36.RimPsyche.Relationship
                         // }
 
                         //Gentle Let Down
-                        RelationUtility.GiveMemorySocial(initiator, recipient, ThoughtDefOf.RebuffedMyRomanceAttempt, 0.5f);
-                        //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtFail, 0.5f);
+                        RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                        RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
@@ -242,8 +243,8 @@ namespace Maux36.RimPsyche.Relationship
                             }
                         }
                         //Flirted successfully
-                        RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith, 1f);
-                        //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtSuccess, 0.5f);
+                        RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                        RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);

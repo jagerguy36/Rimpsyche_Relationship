@@ -46,23 +46,13 @@ namespace Maux36.RimPsyche.Relationship
             };
             yield return layDown;
             Toil lovin = ToilMaker.MakeToil("Lovin");
-            lovin.initAction = delegate
-            {
-                FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
-                //Nude Condition
-                //if (pawn.GetLord()?.LordJob is RPR_MakeoutLord makeoutLord)
-                //    makeoutLord.drawNude = true;
-            };
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
-            lovin.tickAction = delegate
+            layDown.tickIntervalAction = delegate (int delta)
             {
-                if (pawn.IsHashIntervalTick(100))
+                if (pawn.IsHashIntervalTick(100, delta))
                 {
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
-            };
-            layDown.tickIntervalAction = delegate (int delta)
-            {
                 pawn.GainComfortFromCellIfPossible(delta);
             };
             yield return lovin;

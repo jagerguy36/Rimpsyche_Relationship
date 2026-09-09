@@ -30,7 +30,6 @@ namespace Maux36.RimPsyche.Relationship
             Toil lovin = ToilMaker.MakeToil("Lovin");
             lovin.initAction = delegate
             {
-                FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 //Nude Condition
                 //if (pawn.GetLord()?.LordJob is RPR_MakeoutLord makeoutLord)
                 //    makeoutLord.isExplicit = true;
