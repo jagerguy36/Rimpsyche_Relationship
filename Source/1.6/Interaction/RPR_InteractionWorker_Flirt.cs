@@ -139,7 +139,7 @@ namespace Maux36.RimPsyche.Relationship
                     RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
                     RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
                     Log.Message("Sweet Fail case");
                     return;
@@ -169,7 +169,7 @@ namespace Maux36.RimPsyche.Relationship
                     RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
                     RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                     //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtSuccess, 0.5f);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
                     Log.Message("Sweet Success case");
                     return;
@@ -199,7 +199,7 @@ namespace Maux36.RimPsyche.Relationship
                     RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
                     RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
                     Log.Message("Steamy Fail case 1");
                     return;
@@ -220,12 +220,12 @@ namespace Maux36.RimPsyche.Relationship
                         RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
                         RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
+                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
                         Log.Message("Steamy Fail case 2");
                         return;
                     }
-                    else
+                    else //Flirted successfully
                     {
                         if (flirtRand < 0.5f * steamySuccessChance)
                         {
@@ -234,19 +234,23 @@ namespace Maux36.RimPsyche.Relationship
                             if (initNeedFactor > 0.2f && reciNeedFactor > 0.2f && RelationUtility.CanEverDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteMakeout(initiator, recipient))
                             {
                                 Log.Message("makeout started");
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
                                 //Log accordingly
                                 //extra sentence: they decided to spend some extra time together
                             }
                             else
                             {
                                 Log.Message("give raincheck hookup");
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookupLater);
                             }
                         }
-                        //Flirted successfully
+                        else
+                        {
+                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
+                        }
                         RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
                         RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Flirt, initiator, recipient, extraSentencePacks);
+                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
                         Log.Message("Steamy Success case");
                         return;
@@ -256,7 +260,6 @@ namespace Maux36.RimPsyche.Relationship
 
                 //if baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
                 //should use opinionFactor so that opinion higher than 45 can boost SRC lower than minRelAttraction.
-                //If Steamy success chance above success threshold -> Ask to make out/hookup
                 //Young pawns can only engage in make-out, not hook-up|quickLove.
                 //(use LovinAgeFactor to determine if they can do anything more than makeout)
                 //If in-beetween: get flirted successful mood

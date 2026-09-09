@@ -30,13 +30,35 @@
   </InteractionDef>
 
   <InteractionDef>
-    <defName>RPR_RomanticInteraction_Flirt</defName>
-    <label>flirt</label>
+    <defName>RPR_RomanticInteraction_SweetFlirt</defName>
+    <label>sweet flirt</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
-        <li>r_logentry->[INITIATOR_nameDef] flirted with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted warmly with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted affectionately with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted gently with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted sweetly with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted playfully with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted in an affectionate way with [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_SteamyFlirt</defName>
+    <label>steamy flirt</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] flirted boldly with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted suggestively with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted intimately with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted passionately with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted in a daring way with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] flirted quite openly with [RECIPIENT_nameDef].</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
@@ -45,7 +67,10 @@
     <defName>Sentence_RimpsycheRelationshipFlirtedGood</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[RECIPIENT_nameDef] reacted positively.</li>
+        <li>sent->[RECIPIENT_nameDef] received the flirt well.</li>
+        <li>sent->[RECIPIENT_nameDef] welcomed the attention.</li>
+        <li>sent->The flirt was well received.</li>
+        <li>sent->The flirt was a success.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -54,7 +79,9 @@
     <defName>Sentence_RimpsycheRelationshipFlirtedHangout</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[RECIPIENT_nameDef] reacted positively and they decied to spend some time together.</li>
+        <li>sent->The flirt went so well that they decided to spend some time together.</li>
+        <li>sent->The flirt was a great success, and they decided to spend some time together.</li>
+        <li>sent->They decided to spend some time together after flirting.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -63,7 +90,33 @@
     <defName>Sentence_RimpsycheRelationshipFlirtedHangoutLater</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[RECIPIENT_nameDef] reacted positively and they decied to spend some time together later.</li>
+        <li>sent->The flirt went well, and they decided to spend some time together later.</li>
+        <li>sent->The flirt was a success, and they made plans to spend some time together later.</li>
+        <li>sent->They agreed to spend some time together later.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedHookup</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->The flirt went so well that they decided to hook up.</li>
+        <li>sent->The flirt was a great success, and they decided to slip away together.</li>
+        <li>sent->Things escalated quickly, and they decided to hook up.</li>
+        <li>sent->The flirting quickly turned into something more intimate.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedHookupLater</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->The flirt went well, and they decided to hook up later.</li>
+        <li>sent->The flirt was a success, and they made plans for a hookup later.</li>
+        <li>sent->They agreed to hook up later.</li>
+        <li>sent->The flirting ended with plans for a hookup later.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -72,7 +125,10 @@
     <defName>Sentence_RimpsycheRelationshipFlirtedBad</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[RECIPIENT_nameDef] reacted negatively.</li>
+        <li>sent->[RECIPIENT_nameDef] did not welcome the attention.</li>
+        <li>sent->[RECIPIENT_nameDef] rejected the flirt.</li>
+        <li>sent->The flirt was not well received.</li>
+        <li>sent->The flirt was unsuccessful.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>

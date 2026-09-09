@@ -11,15 +11,17 @@
         <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>
         <li>r_interaction(ROMANTIC==false)->[friendly_log]</li>
 
-        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hanged out together.</li>
-        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hanged out together over a meal.</li>
-        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hanged out together over drinks.</li>
-        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hanged out together.</li>
+        <!-- Friendly -->
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
+        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal together.</li>
+        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
 
-        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a relaxing date.</li>
-        <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over a meal.</li>
-        <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over drinks.</li>
-        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+        <!-- Romantic -->
+        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some quiet time together.</li>
+        <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
+        <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink on a date.</li>
+        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
       </rulesStrings>
     </logRulesInitiator>
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
@@ -27,7 +29,7 @@
   <JobDef>
     <defName>RPR_DineTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_DineTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <reportString>sharing a meal.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
@@ -36,7 +38,7 @@
   <JobDef>
     <defName>RPR_DrinkTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_DrinkTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <reportString>sharing a drink.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
@@ -45,7 +47,7 @@
   <JobDef>
     <defName>RPR_RelaxTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
-    <reportString>spending time with a friend.</reportString>
+    <reportString>spending time together.</reportString>
     <joyKind>Social</joyKind>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>

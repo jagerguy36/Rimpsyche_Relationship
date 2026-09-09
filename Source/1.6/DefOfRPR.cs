@@ -14,12 +14,15 @@ namespace Maux36.RimPsyche.Relationship
         public static PawnRelationDef RPR_ExLovefriend;
 
         public static InteractionDef RPR_RomanticInteraction_StartFlirt;
-        public static InteractionDef RPR_RomanticInteraction_Flirt;
+        public static InteractionDef RPR_RomanticInteraction_SweetFlirt;
+        public static InteractionDef RPR_RomanticInteraction_SteamyFlirt;
 
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedBad;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangout;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangoutLater;
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookup;
+        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookupLater;
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith_Initiator;
