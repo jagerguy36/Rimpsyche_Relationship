@@ -1,0 +1,38 @@
+using HarmonyLib;
+using RimWorld;
+using System.Collections.Generic;
+using System.Reflection.Emit;
+using Verse;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    [HarmonyPatch(typeof(InteractionWorker_RomanceAttempt), "BreakLoverAndFianceRelations")]
+    public static class BreakLoverAndFianceRelations_Patch
+    {
+        public static void Prefix(Pawn pawn, out List<Pawn> __state)
+        {
+            __state = null;
+            for (int guard = 200; guard > 0; guard--)
+            {
+                if (new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
+                    return;
+
+                Pawn partner = LovePartnerRelationUtility.ExistingLeastLikedPawnWithRelation(pawn, (DirectPawnRelation r) => r.def == DefOfRPR.RPR_LoveFriend);
+                if (partner == null) return;
+
+                pawn.relations.RemoveDirectRelation(DefOfRPR.RPR_LoveFriend, partner);
+                pawn.relations.AddDirectRelation(DefOfRPR.RPR_ExLoveFriend, partner);
+
+                if (__state == null) __state = new List<Pawn>();
+                __state.Add(partner);
+            }
+        }
+
+        public static void Postfix(ref List<Pawn> oldLoversAndFiances, List<Pawn> __state)
+        {
+            if (__state == null) return;
+            if (oldLoversAndFiances != null) __state.AddRange(oldLoversAndFiances);
+            oldLoversAndFiances = __state;
+        }
+    }
+}
