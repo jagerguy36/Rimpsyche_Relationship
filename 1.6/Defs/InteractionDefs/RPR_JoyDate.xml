@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+    <defName>RPR_JoyDateHangout</defName>
+    <label>Hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_JoyDate_HangoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Hangout</symbol>
+    <romSymbol>Things/Mote/SpeechSymbols/Romance</romSymbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>
+        <li>r_interaction(ROMANTIC==false)->[friendly_log]</li>
+
+        <!-- Friendly -->
+        <li>friendly_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
+
+        <!-- Romantic -->
+        <li>romantic_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+
+  <JobDef>
+    <defName>RPR_GameOfUrTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
+    <reportString>playing game of ur together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.0015</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_ChessTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
+    <reportString>playing chess together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.002</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_BilliardsTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_BilliardsTogether_JobDriver</driverClass>
+    <reportString>playing billiards together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.004</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+</Defs>

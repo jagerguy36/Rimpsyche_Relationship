@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void Initialize()
         {
+            PregnancyUtility.BeingFatherWeightPerRelation.Add(DefOfRPR.RPR_Lovefriend, 0.15f);
+            PregnancyUtility.BeingFatherWeightPerRelation.Add(DefOfRPR.RPR_ExLovefriend, 0.05f);
             foreach (var jobDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_InterruptibleJobs")?.strings)
             {
                 var jobdef = DefDatabase<JobDef>.GetNamed(jobDefName, false);

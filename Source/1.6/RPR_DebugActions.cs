@@ -52,6 +52,29 @@ namespace Maux36.RimPsyche.Relationship
                                          where x != pawn && x.compPsyche()?.Enabled == true
                                          select x, list.ToArray());
         }
+        [DebugAction("Rimpsyche", null, false, false, false, false, false, 0, false, actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
+        public static void DisplayDebugVariables(Pawn pawn)
+        {
+            var pawnPsyche = pawn.compPsyche();
+            if (pawnPsyche?.Enabled != true)
+                return;
+            List<TableDataGetter<Pawn>> list = new List<TableDataGetter<Pawn>>
+            {
+                new TableDataGetter<Pawn>("name", (Pawn p) => p.LabelCap),
+                new TableDataGetter<Pawn>("kind label", (Pawn p) => p.KindLabel),
+                new TableDataGetter<Pawn>("gender", (Pawn p) => p.gender.GetLabel()),
+                new TableDataGetter<Pawn>("my logger", (Pawn p) => TempLogger(pawn, p).ToString("F3")),
+                new TableDataGetter<Pawn>("their logger", (Pawn p) => TempLogger(p, pawn).ToString("F3")),
+            };
+            DebugTables.MakeTablesDialog(from x in pawn.Map.mapPawns.SpawnedPawnsInFaction(pawn.Faction)
+                                         where x != pawn && x.compPsyche()?.Enabled == true
+                                         select x, list.ToArray());
+        }
+        private static float TempLogger(Pawn initiator, Pawn recipient)
+        {
+            float score = DefOfRPR.Breakup.Worker.RandomSelectionWeight(initiator, recipient);
+            return score;
+        }
         public static string RelationshipApproach(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -146,6 +169,27 @@ namespace Maux36.RimPsyche.Relationship
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
                             if (!DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, false))
+                                Log.Message($"Can't do activities now.");
+                            return;
+                        }
+                    }
+                }
+            );
+        }
+        [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
+        public static void TestJoyDate(Pawn initiator)
+        {
+            DebugTools.curTool = new DebugTool("Select recipient",
+                delegate
+                {
+                    IntVec3 cell = UI.MouseCell();
+                    if (!cell.InBounds(Find.CurrentMap)) return;
+                    foreach (Thing thing in Find.CurrentMap.thingGrid.ThingsAt(cell))
+                    {
+                        if (thing is Pawn recipient && recipient != initiator)
+                        {
+                            Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
+                            if (!DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, false))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }

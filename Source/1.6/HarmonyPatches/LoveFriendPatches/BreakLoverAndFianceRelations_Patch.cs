@@ -17,11 +17,11 @@ namespace Maux36.RimPsyche.Relationship
                 if (new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
                     return;
 
-                Pawn partner = LovePartnerRelationUtility.ExistingLeastLikedPawnWithRelation(pawn, (DirectPawnRelation r) => r.def == DefOfRPR.RPR_LoveFriend);
+                Pawn partner = LovePartnerRelationUtility.ExistingLeastLikedPawnWithRelation(pawn, (DirectPawnRelation r) => r.def == DefOfRPR.RPR_Lovefriend);
                 if (partner == null) return;
 
-                pawn.relations.RemoveDirectRelation(DefOfRPR.RPR_LoveFriend, partner);
-                pawn.relations.AddDirectRelation(DefOfRPR.RPR_ExLoveFriend, partner);
+                pawn.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, partner);
+                pawn.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, partner);
 
                 if (__state == null) __state = new List<Pawn>();
                 __state.Add(partner);

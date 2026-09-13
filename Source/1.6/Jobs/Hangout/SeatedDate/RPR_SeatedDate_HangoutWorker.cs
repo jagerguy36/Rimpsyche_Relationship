@@ -1,4 +1,5 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using Verse;
 using Verse.AI;
@@ -17,8 +18,7 @@ namespace Maux36.RimPsyche.Relationship
         public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false)
         {
             if (!RelationUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
-            if (TryStartDate(initiator, recipient, isRomantic)) return true;
-            return false;
+            return TryStartDate(initiator, recipient, isRomantic);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
         private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
