@@ -246,6 +246,13 @@ namespace Maux36.RimPsyche.Relationship
             }
             return false;
         }
+        public static bool MakeSweetHearts(Pawn initiator, Pawn recipient)
+        {
+
+            return false;
+        }
+
+
         //TODO
         public static void CleanUpRelationships(Pawn pawn)
         {

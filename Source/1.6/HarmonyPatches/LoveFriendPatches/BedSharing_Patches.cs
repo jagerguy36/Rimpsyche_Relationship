@@ -25,6 +25,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             return true;
         }
+        private static readonly List<DirectPawnRelation> tmpExistingLovePartners = new();
         public static List<DirectPawnRelation> ExistingShareBedPartners(Pawn pawn, bool allowDead = true)
         {
             tmpExistingLovePartners.Clear();
