@@ -23,5 +23,17 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(entry);
             }
         }
+        protected override void ApplyOutcome(LordToil toil)
+        {
+            base.ApplyOutcome(toil);
+            if(isRomantic)
+            {
+                Log.Message("Applying outcome for successful romantic hangout");
+            }
+            else
+            {
+                Log.Message("Applying outcome for successful hangout");
+            }
+        }
     }
 }
