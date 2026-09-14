@@ -17,6 +17,14 @@ namespace Maux36.RimPsyche.Relationship
             }
             return true;
         }
+        public static bool ShareBedPartnerRelationExists(Pawn first, Pawn second)
+        {
+            if (!first.relations.DirectRelationExists(PawnRelationDefOf.Lover, second) && !first.relations.DirectRelationExists(PawnRelationDefOf.Fiance, second))
+            {
+                return first.relations.DirectRelationExists(PawnRelationDefOf.Spouse, second);
+            }
+            return true;
+        }
         public static List<DirectPawnRelation> ExistingShareBedPartners(Pawn pawn, bool allowDead = true)
         {
             tmpExistingLovePartners.Clear();
@@ -43,8 +51,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             return num;
         }
-        //ExistingMostLikedShareBedPartnerRel
-        public static DirectPawnRelation ExistingMostLikedLovePartnerRel(Pawn p, bool allowDead)
+        public static DirectPawnRelation ExistingMostLikedShareBedPartnerRel(Pawn p, bool allowDead)
         {
             if (!p.RaceProps.IsFlesh)
             {
@@ -55,7 +62,7 @@ namespace Maux36.RimPsyche.Relationship
             List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
-                if ((allowDead || !directRelations[i].otherPawn.Dead) && IsLovePartnerRelation(directRelations[i].def))
+                if ((allowDead || !directRelations[i].otherPawn.Dead) && IsBedSharePartnerRelation(directRelations[i].def))
                 {
                     int num2 = p.relations.OpinionOf(directRelations[i].otherPawn);
                     if (directPawnRelation == null || num2 > num)
@@ -165,7 +172,7 @@ namespace Maux36.RimPsyche.Relationship
     public static class Patch_GetMostDislikedNonPartnerBedOwner
     {
         private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -192,7 +199,7 @@ namespace Maux36.RimPsyche.Relationship
     public static class Patch_CheckForDisturbedSleep
     {
         private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -218,7 +225,7 @@ namespace Maux36.RimPsyche.Relationship
     public static class Patch_ApplyBedRelatedEffects
     {
         private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -244,7 +251,7 @@ namespace Maux36.RimPsyche.Relationship
     public static class Patch_IsAnyOwnerLovePartnerOf
     {
         private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var codes = new List<CodeInstruction>(instructions);
