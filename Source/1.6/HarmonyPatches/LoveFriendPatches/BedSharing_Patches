@@ -1,0 +1,266 @@
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Maux36.RimPsyche.Relationship
+{
+    public static class LoveFriendUtility
+    {
+        public static bool IsBedSharePartnerRelation(PawnRelationDef relation)
+        {
+            if (relation != PawnRelationDefOf.Lover && relation != PawnRelationDefOf.Fiance)
+            {
+                return relation == PawnRelationDefOf.Spouse;
+            }
+            return true;
+        }
+        public static List<DirectPawnRelation> ExistingShareBedPartners(Pawn pawn, bool allowDead = true)
+        {
+            tmpExistingLovePartners.Clear();
+            List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if (IsBedSharePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed || allowDead))
+                {
+                    tmpExistingLovePartners.Add(directRelations[i]);
+                }
+            }
+            return tmpExistingLovePartners;
+        }
+        public static int ExistingShareBedPartnersCount(Pawn pawn, bool allowDead = true)
+        {
+            int num = 0;
+            List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if (IsBedSharePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed || allowDead))
+                {
+                    num++;
+                }
+            }
+            return num;
+        }
+        //ExistingMostLikedShareBedPartnerRel
+        public static DirectPawnRelation ExistingMostLikedLovePartnerRel(Pawn p, bool allowDead)
+        {
+            if (!p.RaceProps.IsFlesh)
+            {
+                return null;
+            }
+            DirectPawnRelation directPawnRelation = null;
+            int num = int.MinValue;
+            List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if ((allowDead || !directRelations[i].otherPawn.Dead) && IsLovePartnerRelation(directRelations[i].def))
+                {
+                    int num2 = p.relations.OpinionOf(directRelations[i].otherPawn);
+                    if (directPawnRelation == null || num2 > num)
+                    {
+                        directPawnRelation = directRelations[i];
+                        num = num2;
+                    }
+                }
+            }
+            return directPawnRelation;
+        }
+    }
+
+    // 1. ThoughtWorker_WantToSleepWithSpouseOrLover
+    [HarmonyPatch(typeof(ThoughtWorker_WantToSleepWithSpouseOrLover), "CurrentStateInternal")]
+    public static class Patch_WantToSleepWithSpouseOrLover
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingLovePartners));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingShareBedPartners));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+                    
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] ThoughtWorker_WantToSleepWithSpouseOrLover: no call to ExistingLovePartners found. Patch had no effect.");
+        }
+    }
+
+    // 2 + 3. Alert_NeedColonistBeds
+    [HarmonyPatch(typeof(Alert_NeedColonistBeds), nameof(Alert_NeedColonistBeds.AvailableColonistBeds))]
+    public static class Patch_Alert_NeedColonistBeds
+    {
+        private static readonly MethodInfo fromPartners = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingLovePartners));
+        private static readonly MethodInfo toPartners = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingShareBedPartners));
+
+        private static readonly MethodInfo fromCount = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingLovePartnersCount));
+        private static readonly MethodInfo toCount = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingShareBedPartnersCount));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swappedPartners = 0;
+            int swappedCount = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(fromPartners))
+                {
+                    codes[i].operand = toPartners;
+                    swappedPartners++;
+                }
+                else if (codes[i].Calls(fromCount))
+                {
+                    codes[i].operand = toCount;
+                    swappedCount++;
+                }
+                yield return codes[i];
+            }
+
+            if (swappedPartners == 0)
+                Log.Error("[Rimpsyche - Relationship] Alert_NeedColonistBeds: no call to ExistingLovePartners found. Patch had no effect.");
+            if (swappedCount == 0)
+                Log.Error("[Rimpsyche - Relationship] Alert_NeedColonistBeds: no call to ExistingLovePartnersCount found. Patch had no effect.");
+        }
+    }
+
+    // 4. RestUtility.FindBedFor
+    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.FindBedFor), new[] { typeof(Pawn), typeof(Pawn), typeof(bool), typeof(bool), typeof(GuestStatus?) })]
+    public static class Patch_FindBedFor
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingMostLikedLovePartnerRel));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingMostLikedShareBedPartnerRel));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] RestUtility.FindBedFor: no call to ExistingMostLikedLovePartnerRel found. Patch had no effect.");
+        }
+    }
+
+    // 5. LovePartnerRelationUtility.GetMostDislikedNonPartnerBedOwner
+    [HarmonyPatch(typeof(LovePartnerRelationUtility), "GetMostDislikedNonPartnerBedOwner")]
+    public static class Patch_GetMostDislikedNonPartnerBedOwner
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] GetMostDislikedNonPartnerBedOwner: no call to LovePartnerRelationExists found. Patch had no effect.");
+        }
+    }
+
+    // 6. Pawn.CheckForDisturbedSleep
+    [HarmonyPatch(typeof(Pawn), "CheckForDisturbedSleep")]
+    public static class Patch_CheckForDisturbedSleep
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] Pawn.CheckForDisturbedSleep: no call to LovePartnerRelationExists found. Patch had no effect.");
+        }
+    }
+
+    // 7. Toils_LayDown.ApplyBedRelatedEffects
+    [HarmonyPatch(typeof(Toils_LayDown), "ApplyBedRelatedEffects")]
+    public static class Patch_ApplyBedRelatedEffects
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] Toils_LayDown.ApplyBedRelatedEffects: no call to LovePartnerRelationExists found. Patch had no effect.");
+        }
+    }
+
+    // 8. RestUtility.IsAnyOwnerLovePartnerOf
+    [HarmonyPatch(typeof(RestUtility), "IsAnyOwnerLovePartnerOf")]
+    public static class Patch_IsAnyOwnerLovePartnerOf
+    {
+        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo to = AccessTools.Method(typeof(RelationUtility), nameof(RelationUtility.ShareBedPartnerRelationExists));
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(from))
+                {
+                    codes[i].operand = to;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] RestUtility.IsAnyOwnerLovePartnerOf: no call to LovePartnerRelationExists found. Patch had no effect.");
+        }
+    }
+}
