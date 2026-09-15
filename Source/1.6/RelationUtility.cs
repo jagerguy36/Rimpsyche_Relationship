@@ -252,6 +252,16 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
 
+        public static bool HasAvailablePartnerSlot(Pawn pawn)
+        {
+            return new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo();
+        }
+        public static float DevelopingRelationshpPressure(Pawn pawn)
+        {
+            return 0f;
+        }
+
+
 
         //TODO
         public static void CleanUpRelationships(Pawn pawn)
