@@ -100,9 +100,19 @@ namespace Maux36.RimPsyche.Relationship
             //Need should also affect this, so that desperate pawns prefer steamy
             float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
+            //Relationship
+            float relationMult = 1f;
+            if (reciPsyche.Sexuality.TryGetRomanticRelationDef(initiator, out var relationDef))
+            {
+                if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
+                else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
+                else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.2f;
+            }
+            relationMult *= DevelopingRelationshipPressureFactor(initiator, recipient);
+
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
-            float flirtedScore = 0f; //TODO: 0.1f * flirted opinion. Successful flirts helps via flirtScore.
+            float flirtedScore = GetFlirtScore(initiator, recipient);
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
@@ -114,7 +124,22 @@ namespace Maux36.RimPsyche.Relationship
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
-            return (sweetScore, steamyScore, sweetSuccessChance, steamySuccessChance);
+            return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
+        }
+        public const float HangoutBaseConstant = 0.8f;
+        public static float GetHangoutSuccessChance(Pawn initiator, Pawn recipient)
+        {
+            var initPsyche = initiator.compPsyche();
+            var reciPsyche = recipient.compPsyche();
+            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
+            //convoScore after Hangout
+            float convoScore = GetConvoScore(initiator, recipient, out _);
+            float flirtedScore = GetFlirtScore(initiator, recipient);
+            float baseChance = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f)));
+            //InitChance
+            float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
+            float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
+            return HangoutBaseConstant * initRelationship * reciRelationship * baseChance;
         }
         public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
         {
@@ -256,7 +281,10 @@ namespace Maux36.RimPsyche.Relationship
         {
             return new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo();
         }
-        public static float DevelopingRelationshpPressureFactor(Pawn first, Pawn second)
+        // Relationship Pressure.
+        // The initiator's pressure is applied during selection chance calculation, deter the interaction itself from firing
+        // The recipient's pressure is applied during success chance calculation, makes it unlikely to be successful
+        public static float DevelopingRelationshipPressureFactor(Pawn first, Pawn second)
         {
             var directRelations = first.relations.DirectRelations;
             HashSet<int> relationshipHashset = [DefOfRPR.RPR_Date.shortHash,DefOfRPR.RPR_Sweetheart.shortHash,DefOfRPR.RPR_Lovebuddy.shortHash];
@@ -266,13 +294,28 @@ namespace Maux36.RimPsyche.Relationship
                 DirectPawnRelation directPawnRelation = directRelations[i];
                 if (relationshipHashset.Contains(directPawnRelation.def.shortHash))
                 {
-                    if(directPawnRelation.otherPawn == second) return 1f;
-                    // else if(directPawnRelation.otherPawn == DefOfRPR.RPR_Date)
+                    if (directPawnRelation.otherPawn == second) return 1f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Date) factorBase += 1f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Sweetheart) factorBase += 0.5f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += 0.2f;
                 }
             }
-            return 0f;
+            return 1f / (1f + 3f  * factorBase);
         }
-
+        private static List<DirectPawnRelation> tmpExistingLovePartners = new List<DirectPawnRelation>();
+        public static List<DirectPawnRelation> ExistingLovePartners(Pawn pawn, bool allowDead = true)
+        {
+            tmpExistingLovePartners.Clear();
+            List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if (IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed || allowDead))
+                {
+                    tmpExistingLovePartners.Add(directRelations[i]);
+                }
+            }
+            return tmpExistingLovePartners;
+        }
 
 
         //TODO
@@ -300,6 +343,18 @@ namespace Maux36.RimPsyche.Relationship
             if (convoCount == 0)
                 return 0f;
             return convoOpinion * (0.5f + 0.05f * convoCount) / convoCount;
+        }
+        public static float GetFlirtScore(Pawn pawn, Pawn otherPawn)
+        {
+            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            float flirtedOpinion = 0f;
+            for (int i = 0; i < memories.Count; i++)
+            {
+                var mem = memories[i];
+                if (mem.otherPawn == otherPawn && RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
+                    flirtedOpinion += ms.opinionOffset;
+            }
+            return flirtedOpinion * 0.05f;
         }
         public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
         {

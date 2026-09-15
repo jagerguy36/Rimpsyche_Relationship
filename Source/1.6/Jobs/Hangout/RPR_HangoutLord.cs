@@ -27,13 +27,52 @@ namespace Maux36.RimPsyche.Relationship
         protected override void ApplyOutcome(LordToil toil)
         {
             base.ApplyOutcome(toil);
-            if(isRomantic)
+            Log.Message("Applying outcome for hangout");
+            // Add hangout thoughts to both
+
+            if (isRomantic && Rand.Value < 1)
             {
-                Log.Message("Applying outcome for successful romantic hangout");
+                Log.Message("Become Sweethearts or Dates");
+                List<DirectPawnRelation> directRelations;
+                //Check if there is no available spots. If so, all committed relationship gets cheated on *0.5 thoughts. Date gets *0.25 thoughts
+                if (new HistoryEvent(Initiator.GetHistoryEventForLoveRelationCountPlusOne(), Initiator.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
+                {
+                    directRelations = Initiator.relations.DirectRelations;
+                    for (int i = 0; i < directRelations.Count; i++)
+                    {
+                        if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                        {
+                            TryAddCheaterThought(directRelations[i].otherPawn, Initiator);
+                        }
+                    }
+                    //For all date relations, Try Add reduced Cheater thought
+                }
+                if (new HistoryEvent(Recipient.GetHistoryEventForLoveRelationCountPlusOne(), Recipient.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
+                {
+                    directRelations = Recipient.relations.DirectRelations;
+                    for (int i = 0; i < directRelations.Count; i++)
+                    {
+                        if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                        {
+                            TryAddCheaterThought(directRelations[i].otherPawn, Recipient);
+                        }
+                    }
+                    //For all date relations, Try Add reduced Cheater thought
+                }
+                //Add sweetheart relationship
+                Initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, Recipient);
+                Initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_ExLovefriend, Recipient);
+                Initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, Recipient);
+                //TaleRecorder.RecordTale(TaleDefOf.BecameLover, Initiator, Recipient);
+                //Send Letter
             }
-            else
+        }
+        private void TryAddCheaterThought(Pawn pawn, Pawn cheater)
+        {
+            if (!pawn.Dead && pawn.needs.mood != null)
             {
-                Log.Message("Applying outcome for successful hangout");
+                //TODO: Make a new cheated on thought or adjust it before gaining
+                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
             }
         }
     }

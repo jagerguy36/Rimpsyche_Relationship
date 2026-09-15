@@ -52,6 +52,7 @@ namespace Maux36.RimPsyche.Relationship
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
                 else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.2f;
             }
+            relationMult *= RelationUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
 
             //Crush based chance factor
             float crushFactor = 1f;

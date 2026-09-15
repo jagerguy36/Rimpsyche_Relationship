@@ -13,6 +13,7 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<int> InterruptibleJobHashSet = new();
         public static HashSet<JobDef> HookupJobDefs = new();
         public static HashSet<ushort> HookupJobHashes = new();
+        public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
         static RelationshipDatabase()
         {
             Initialize();
@@ -36,6 +37,8 @@ namespace Maux36.RimPsyche.Relationship
             {
                 HookupJobHashes.Add(jobdef.shortHash);
             }
+            FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
+            FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
         }
     }
 
