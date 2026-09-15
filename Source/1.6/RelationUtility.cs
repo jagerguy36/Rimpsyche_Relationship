@@ -256,8 +256,20 @@ namespace Maux36.RimPsyche.Relationship
         {
             return new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo();
         }
-        public static float DevelopingRelationshpPressure(Pawn pawn)
+        public static float DevelopingRelationshpPressureFactor(Pawn first, Pawn second)
         {
+            var directRelations = first.relations.DirectRelations;
+            HashSet<int> relationshipHashset = [DefOfRPR.RPR_Date.shortHash,DefOfRPR.RPR_Sweetheart.shortHash,DefOfRPR.RPR_Lovebuddy.shortHash];
+            float factorBase = 0f;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                DirectPawnRelation directPawnRelation = directRelations[i];
+                if (relationshipHashset.Contains(directPawnRelation.def.shortHash))
+                {
+                    if(directPawnRelation.otherPawn == second) return 1f;
+                    // else if(directPawnRelation.otherPawn == DefOfRPR.RPR_Date)
+                }
+            }
             return 0f;
         }
 
