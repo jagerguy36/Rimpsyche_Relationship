@@ -15,6 +15,8 @@ namespace Maux36.RimPsyche.Relationship
         protected int createdTick = -1;
         public Pawn Initiator;
         public Pawn Recipient;
+        public float InitScore = 0f;
+        public float ReciScore = 0f;
         protected int durationTicks = 2500;
         protected bool initArrived;
         protected bool reciArrived;
@@ -139,6 +141,8 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref createdTick, "createdTick", -1);
             Scribe_References.Look(ref Initiator, "initiator");
             Scribe_References.Look(ref Recipient, "recipient");
+            Scribe_Values.Look(ref InitScore, "initScore", 0f);
+            Scribe_Values.Look(ref ReciScore, "reciScore", 0f);
             Scribe_Values.Look(ref durationTicks, "durationTicks", 2500);
             Scribe_Values.Look(ref initArrived, "initArrived", false);
             Scribe_Values.Look(ref reciArrived, "reciArrived", false);

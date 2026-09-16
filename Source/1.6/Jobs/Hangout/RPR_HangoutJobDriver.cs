@@ -46,7 +46,7 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref chatIntervalTicks, "chatIntervalTicks", -1f);
+            Scribe_Values.Look(ref chatIntervalTicks, "chatIntervalTicks", 320f);
         }
     }
 }

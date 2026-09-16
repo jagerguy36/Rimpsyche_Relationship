@@ -126,7 +126,7 @@ namespace Maux36.RimPsyche.Relationship
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
         }
-        public const float HangoutBaseConstant = 0.8f;
+        public const float HangoutBaseConstant = 1f;
         public static float GetHangoutSuccessChance(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();

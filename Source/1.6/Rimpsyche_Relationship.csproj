@@ -114,7 +114,6 @@
     <Compile Include="RelationDB.cs" />
     <Compile Include="RelationUtility.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovebuddy.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_RPR_ExLovefriend.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Sweetheart.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Date.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovefriend.cs" />
