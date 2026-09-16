@@ -28,6 +28,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_FlirtedWith_Recipient;
         public static ThoughtDef RPR_FlirtedFailed_Initiator;
         public static ThoughtDef RPR_FlirtedFailed_Recipient;
+        public static ThoughtDef RPR_HadHangout;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
         public static RPR_HangoutDef RPR_JoyDateHangout;

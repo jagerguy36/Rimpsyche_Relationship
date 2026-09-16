@@ -64,6 +64,7 @@
     <Compile Include="Database\RelationshipDatabase.cs" />
     <Compile Include="Database\RelationshipFormula.cs" />
     <Compile Include="DefOfRPR.cs" />
+    <Compile Include="HarmonyPatches\ConversationHook.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_Breakup_RandomSelectionWeight_Patch.cs" />
@@ -142,5 +143,7 @@
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
     <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.GenerateRandomMinTicksToNextLovin" />
   </ItemGroup>
 </Project>

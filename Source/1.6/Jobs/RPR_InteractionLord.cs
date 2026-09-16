@@ -136,6 +136,22 @@ namespace Maux36.RimPsyche.Relationship
         protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
         protected abstract void AddJobs();
 
+        protected void TryAddCheaterThought(Pawn pawn, Pawn cheater)
+        {
+            if (!pawn.Dead && pawn.needs.mood != null)
+            {
+                //TODO: Make a new cheated on thought or adjust it before gaining
+                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
+            }
+        }
+        protected void TryAddDisappointedThought(Pawn pawn, Pawn cheater)
+        {
+            if (!pawn.Dead && pawn.needs.mood != null)
+            {
+                //TODO: Make a new cheated on thought or adjust it before gaining
+                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
+            }
+        }
         public override void ExposeData()
         {
             Scribe_Values.Look(ref createdTick, "createdTick", -1);
