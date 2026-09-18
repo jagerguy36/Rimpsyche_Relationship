@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <JobDef>
+    <defName>RPR_JoinInBed</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.JobDriver_RPR_JoinInBed</driverClass>
+    <reportString>joining in bed.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <neverShowWeapon>true</neverShowWeapon>
+  </JobDef>
+</Defs>

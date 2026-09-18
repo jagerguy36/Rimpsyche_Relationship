@@ -36,6 +36,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public static DutyDef RPR_InteractionDuty;
 
+        public static JobDef RPR_JoinInBed;
+
         //SeatedDate
         public static JobDef RPR_DineTogether;
         public static JobDef RPR_DrinkTogether;

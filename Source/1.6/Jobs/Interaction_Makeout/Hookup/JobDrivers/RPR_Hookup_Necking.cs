@@ -32,7 +32,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 //Nude Condition
                 //if (pawn.GetLord()?.LordJob is RPR_MakeoutLord makeoutLord)
-                //    makeoutLord.isExplicit = true;
+                //    makeoutLord.drawNude = true;
             };
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
             lovin.tickAction = delegate
@@ -42,6 +42,22 @@ namespace Maux36.RimPsyche.Relationship
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
             };
+            lovin.AddFinishAction(delegate
+            {
+                //TODO: Makeout Thought
+                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.GotSomeLovin);
+                if ((pawn.health != null && pawn.health.hediffSet != null && pawn.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)) || (Partner.health != null && Partner.health.hediffSet != null && Partner.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)))
+                {
+                    thought_Memory.moodPowerFactor = 1.5f;
+                }
+                pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
+                pawn.mindState.canLovinTick = Find.TickManager.TicksGame + GenerateRandomMinTicksToNextLovin(base.pawn);
+                //TODO: Tale
+                //Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.GotLovin, pawn.Named(HistoryEventArgsNames.Doer)));
+                //HistoryEventDef def = (pawn.relations.DirectRelationExists(PawnRelationDefOf.Spouse, Partner) ? HistoryEventDefOf.GotLovin_Spouse : HistoryEventDefOf.GotLovin_NonSpouse);
+                //Find.HistoryEventsManager.RecordEvent(new HistoryEvent(def, base.pawn.Named(HistoryEventArgsNames.Doer)));
+            });
+            lovin.socialMode = RandomSocialMode.Off;
             yield return lovin;
         }
     }

@@ -9,7 +9,6 @@ namespace Maux36.RimPsyche.Relationship
         public RPR_Hookup_MakeoutLord() : base() { }
         public RPR_Hookup_MakeoutLord(Pawn initiator, Pawn recipient, string actName) : base(initiator, recipient)
         {
-            durationTicks = Rand.RangeInclusive(1250, 2500);
             logNameOverride = actName;
         }
         protected override void AddJobs()
@@ -19,10 +18,10 @@ namespace Maux36.RimPsyche.Relationship
                 OwnJobDefs.Add(jobDef);
             }
         }
-        protected override void ApplyOutcome(LordToil toil)
+        public override void ApplyOutcome(LordToil toil, bool record = false)
         {
-            base.ApplyOutcome(toil);
-            if(isExplicit)
+            base.ApplyOutcome(toil, record);
+            if(drawNude)
             {
                 Log.Message("Applying outcome for successful sex");
             }

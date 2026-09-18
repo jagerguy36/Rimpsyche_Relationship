@@ -85,6 +85,31 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
+        public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
+        {
+            if (!p.RaceProps.IsFlesh)
+            {
+                return null;
+            }
+
+            DirectPawnRelation directPawnRelation = null;
+            int num = int.MinValue;
+            List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if ((allowDead || !directRelations[i].otherPawn.Dead) && (directRelations[i].def == DefOfRPR.RPR_Date || directRelations[i].def == DefOfRPR.RPR_Lovefriend))
+                {
+                    int num2 = p.relations.OpinionOf(directRelations[i].otherPawn);
+                    if (directPawnRelation == null || num2 > num)
+                    {
+                        directPawnRelation = directRelations[i];
+                        num = num2;
+                    }
+                }
+            }
+
+            return directPawnRelation;
+        }
         public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount)
         {
             //Sweet Score

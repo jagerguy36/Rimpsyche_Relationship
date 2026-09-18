@@ -11,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             public static void Postfix(PawnRenderer __instance, ref PawnDrawParms __result)
             {
-                var lord = __instance.pawn.lord?.LordJob as RPR_MakeoutLord;
+                var lord = __instance.pawn.lord?.LordJob as RPR_InteractionLord;
                 if (lord?.drawNude == true)
                 {
                     __result.flags &= ~PawnRenderFlags.Headgear;

@@ -1,4 +1,5 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using Verse;
 using Verse.AI.Group;
@@ -9,11 +10,16 @@ namespace Maux36.RimPsyche.Relationship
     {
         public int InitConvoCount = 0;
         public int ReciConvoCount = 0;
+        public bool isDate = false;
         public int TotalConvoCount => InitConvoCount + ReciConvoCount;
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
         protected RPR_HangoutLord() : base() { }
-        protected RPR_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient) { }
+        protected RPR_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
+        {
+            var initPsyche = initiator.compPsyche();
+            isDate = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Date);
+        }
 
         public override StateGraph CreateGraph()
         {
@@ -22,6 +28,7 @@ namespace Maux36.RimPsyche.Relationship
             stateGraph.AddToil(lordToil);
             LordToil_End lordToil_End = new LordToil_End();
             stateGraph.AddToil(lordToil_End);
+            //Fail
             Transition transition = new Transition(lordToil, lordToil_End);
             transition.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
             transition.AddTrigger(new Trigger_PawnKilled());
@@ -31,54 +38,78 @@ namespace Maux36.RimPsyche.Relationship
                 Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
             }));
             stateGraph.AddTransition(transition);
-
-            if (canMakeoutAfter)
+            //Success
+            if (!isDate)
+            {
+                Transition transition2 = new Transition(lordToil, lordToil_End);
+                transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
+                transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
+                {
+                    Log.Message("Date finished.");
+                    ApplyOutcome(lordToil);
+                }));
+                stateGraph.AddTransition(transition2);
+            }
+            else
             {
                 //Second Toil Path
                 LordToil lordToil2 = CreateMainLordToil();
                 stateGraph.AddToil(lordToil2);
-                Transition transition3 = new Transition(lordToil, lordToil2);
-                transition3.AddTrigger(new Trigger_TickCondition(() => InteractionFinished() && ShouldMakeout()));
-                transition3.AddPreAction(new TransitionAction_Custom((Action)delegate
+                Transition toSecondToil = new Transition(lordToil, lordToil2);
+                toSecondToil.AddTrigger(new Trigger_TickCondition(() => InteractionFinished()));
+                toSecondToil.AddPreAction(new TransitionAction_Custom((Action)delegate
                 {
-                    //Messages.Message("Date finished.", MessageTypeDefOf.NeutralEvent);
-                    ApplyOutcome(lordToil);
+                    ApplyOutcome(lordToil, false);
                 }));
-                transition3.AddPostAction(new TransitionAction_Custom((Action)delegate
+                toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
                 {
-                    StartMakeoutJobs();
+                    Log.Message("PostAction setting up hookup");
+                    CleanState();
+                    createdTick = Find.TickManager.TicksGame;
+                    durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick(Initiator, Recipient);
+                    foreach (var jobDef in RelationshipDatabase.HookupJobDefs)
+                    {
+                        OwnJobDefs.Add(jobDef);
+                    }
+                    if (!StartMakeoutJobs(Initiator, Recipient))
+                    {
+                        lord.GotoToil(lordToil_End);
+                    }
                 }));
-                stateGraph.AddTransition(transition3);
+                stateGraph.AddTransition(toSecondToil);
 
-                Transition transition4 = new Transition(lordToil2, lordToil_End);
-                transition4.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
-                transition4.AddTrigger(new Trigger_PawnKilled());
-                transition4.AddTrigger(new Trigger_PawnLost());
-                transition4.AddPreAction(new TransitionAction_Custom((Action)delegate
+                Transition secondToilFail = new Transition(lordToil2, lordToil_End);
+                secondToilFail.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
+                secondToilFail.AddTrigger(new Trigger_PawnKilled());
+                secondToilFail.AddTrigger(new Trigger_PawnLost());
+                secondToilFail.AddPreAction(new TransitionAction_Custom((Action)delegate
                 {
                     Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
                 }));
-                stateGraph.AddTransition(transition4);
+                stateGraph.AddTransition(secondToilFail);
 
-                Transition transition5 = new Transition(lordToil2, lordToil_End);
-                transition5.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-                transition5.AddPreAction(new TransitionAction_Custom((Action)delegate
+                Transition secondToilSuccess = new Transition(lordToil2, lordToil_End);
+                secondToilSuccess.AddTrigger(new Trigger_TickCondition(InteractionFinished));
+                secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
                 {
-                    //Messages.Message("Date finished.", MessageTypeDefOf.NeutralEvent);
-                    ApplyOutcome2(lordToil);
+                    Log.Message("Date with hookup finished.");
+                    RPR_MakeoutLord.ApplyRelationshipOutcome(Initiator, Recipient);
                 }));
-                stateGraph.AddTransition(transition5);
+                stateGraph.AddTransition(secondToilSuccess);
             }
-
-            Transition transition2 = new Transition(lordToil, lordToil_End);
-            transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-            transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
-            {
-                //Messages.Message("Date finished.", MessageTypeDefOf.NeutralEvent);
-                ApplyOutcome(lordToil);
-            }));
-            stateGraph.AddTransition(transition2);
             return stateGraph;
+        }
+        public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
+        {
+            if (!WantsToHookup(initiator, recipient)) return false;
+            return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, false);
+        }
+        //TODO: Get Needs factor
+        public bool WantsToHookup(Pawn initiator, Pawn recipient)
+        {
+            bool wantsit = Rand.Value > 0.5f;
+            Log.Message($"WantsToHookup: {wantsit}");
+            return wantsit;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
@@ -104,9 +135,9 @@ namespace Maux36.RimPsyche.Relationship
             if (meanScore < 8f) return 3;
             return 4;
         }
-        protected override void ApplyOutcome(LordToil toil)
+        public override void ApplyOutcome(LordToil toil, bool record = true)
         {
-            base.ApplyOutcome(toil);
+            base.ApplyOutcome(toil, record);
             Log.Message($"HangoutLord Applying outcome. InitScore:{InitScore} | ReciScore: {ReciScore} | TotalConvoCount:{TotalConvoCount}");
             int initStage = StageFor(InitScore, TotalConvoCount);
             Thought_Memory initThought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, initStage);
@@ -114,29 +145,27 @@ namespace Maux36.RimPsyche.Relationship
             int reciStage = StageFor(ReciScore, TotalConvoCount);
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, reciStage);
             Recipient.needs.mood.thoughts.memories.TryGainMemory(reciTthought, Initiator);
-            float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
 
+            var initPsyche = Initiator.compPsyche();
+            if(initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef != DefOfRPR.RPR_Lovebuddy)
+                return;
+
+            //Only no relationship / lovebuddies come to check success
+            float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
             if (3f <= meanScore && isRomantic && Rand.Value < RelationUtility.GetHangoutSuccessChance(Initiator, Recipient))
             {
                 //Add sweetheart or date relationship
                 Log.Message("Become Sweethearts or Dates");
-                Initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, Recipient);
-                var relationToAdd = DefOfRPR.RPR_Sweetheart;
-                bool isEntryPoint = true;
-                var initPsyche = Initiator.compPsyche();
-                if (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Lovebuddy)
+
+                if (relationDef == DefOfRPR.RPR_Lovebuddy)
                 {
-                    relationToAdd = DefOfRPR.RPR_Date;
-                    isEntryPoint = false;
-                    Initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, Recipient);
                     Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
+                    Initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, Recipient);
+                    Initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, Recipient);
                 }
                 else
                 {
                     Messages.Message("Became Sweethearts", MessageTypeDefOf.NeutralEvent);
-                }
-                if (isEntryPoint)
-                {
                     List<DirectPawnRelation> directRelations;
                     //Check if there is no available spots. If so, all committed relationship gets cheated on *0.5 thoughts. Date gets *0.25 thoughts
                     if (new HistoryEvent(Initiator.GetHistoryEventForLoveRelationCountPlusOne(), Initiator.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
@@ -170,8 +199,9 @@ namespace Maux36.RimPsyche.Relationship
                         }
                     }
                     //Send Notification about cheating
+                    Initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, Recipient);
+                    Initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, Recipient);
                 }
-                Initiator.relations.AddDirectRelation(relationToAdd, Recipient);
             }
         }
         public override void ExposeData()
