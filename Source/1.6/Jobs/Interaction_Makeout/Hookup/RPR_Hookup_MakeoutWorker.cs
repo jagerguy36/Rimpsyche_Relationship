@@ -15,7 +15,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryExecute(Pawn initiator, Pawn recipient)
         {
-            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
             if (TryStartHookup(initiator, recipient)) return true;
             return false;
         }

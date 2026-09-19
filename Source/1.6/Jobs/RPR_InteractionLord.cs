@@ -81,33 +81,7 @@ namespace Maux36.RimPsyche.Relationship
             StartInteractionTick = Find.TickManager.TicksGame;
             return true;
         }
-        //Reference LordJob_Joinable_Party
-        public override StateGraph CreateGraph()
-        {
-            StateGraph stateGraph = new StateGraph();
-            LordToil lordToil = CreateMainLordToil();
-            stateGraph.AddToil(lordToil);
-            LordToil_End lordToil_End = new LordToil_End();
-            stateGraph.AddToil(lordToil_End);
-            Transition transition = new Transition(lordToil, lordToil_End);
-            transition.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
-            transition.AddTrigger(new Trigger_PawnKilled());
-            transition.AddTrigger(new Trigger_PawnLost());
-            transition.AddPreAction(new TransitionAction_Custom((Action)delegate
-            {
-                Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
-            }));
-            stateGraph.AddTransition(transition);
-            Transition transition2 = new Transition(lordToil, lordToil_End);
-            transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-            transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
-            {
-                Log.Message("Date finished.");
-                ApplyOutcome(lordToil);
-            }));
-            stateGraph.AddTransition(transition2);
-            return stateGraph;
-        }
+        //CreateGraph Needs to be defined
         public virtual void EndInteraction()
         {
             if (ending) return;
@@ -145,29 +119,9 @@ namespace Maux36.RimPsyche.Relationship
             if (Started && now - StartInteractionTick >= durationTicks) return true;
             return false;
         }
-        public virtual void ApplyOutcome(LordToil toil, bool record = true)
-        {
-            if (record) RecordInteraction();
-        }
+        public abstract void ApplyOutcome(LordToil toil);
         protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
         protected abstract void AddJobs();
-
-        protected static void TryAddCheaterThought(Pawn pawn, Pawn cheater)
-        {
-            if (!pawn.Dead && pawn.needs.mood != null)
-            {
-                //TODO: Make a new cheated on thought or adjust it before gaining
-                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
-            }
-        }
-        protected static void TryAddDisappointedThought(Pawn pawn, Pawn cheater)
-        {
-            if (!pawn.Dead && pawn.needs.mood != null)
-            {
-                //TODO: Make a new cheated on thought or adjust it before gaining
-                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
-            }
-        }
         public override void ExposeData()
         {
             Scribe_Values.Look(ref createdTick, "createdTick", -1);

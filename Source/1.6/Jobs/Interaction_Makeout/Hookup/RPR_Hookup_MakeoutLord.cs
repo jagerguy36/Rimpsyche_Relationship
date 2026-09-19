@@ -18,17 +18,6 @@ namespace Maux36.RimPsyche.Relationship
                 OwnJobDefs.Add(jobDef);
             }
         }
-        public override void ApplyOutcome(LordToil toil, bool record = false)
-        {
-            base.ApplyOutcome(toil, record);
-            if(drawNude)
-            {
-                Log.Message("Applying outcome for successful sex");
-            }
-            else
-            {
-                Log.Message("Applying outcome for successful makeout");
-            }
-        }
+        public override void ApplyOutcome(LordToil toil){}
     }
 }

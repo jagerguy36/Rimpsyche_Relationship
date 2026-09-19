@@ -1,4 +1,5 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using Verse;
 using Verse.AI.Group;
@@ -13,6 +14,33 @@ namespace Maux36.RimPsyche.Relationship
         protected RPR_MakeoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
         {
             durationTicks = GetRandomLovindurationTick(Initiator, Recipient);
+        }
+        public override StateGraph CreateGraph()
+        {
+            StateGraph stateGraph = new StateGraph();
+            LordToil lordToil = CreateMainLordToil();
+            stateGraph.AddToil(lordToil);
+            LordToil_End lordToil_End = new LordToil_End();
+            stateGraph.AddToil(lordToil_End);
+            Transition transition = new Transition(lordToil, lordToil_End);
+            transition.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
+            transition.AddTrigger(new Trigger_PawnKilled());
+            transition.AddTrigger(new Trigger_PawnLost());
+            transition.AddPreAction(new TransitionAction_Custom((Action)delegate
+            {
+                Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
+            }));
+            stateGraph.AddTransition(transition);
+            Transition transition2 = new Transition(lordToil, lordToil_End);
+            transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
+            transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
+            {
+                Log.Message("Date finished.");
+                ApplyOutcome(lordToil);
+                RecordInteraction();
+            }));
+            stateGraph.AddTransition(transition2);
+            return stateGraph;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
@@ -31,64 +59,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 2500;
         }
-        public override void ApplyOutcome(LordToil toil, bool record)
+        public override void ApplyOutcome(LordToil toil)
         {
-            base.ApplyOutcome(toil, record);
-            ApplyRelationshipOutcome(Initiator, Recipient);
-        }
-        public static void ApplyRelationshipOutcome(Pawn Initiator, Pawn Recipient)
-        {
-            var initPsyche = Initiator.compPsyche();
-            if (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef != DefOfRPR.RPR_Sweetheart)
-                return;
-
-            if (relationDef == DefOfRPR.RPR_Sweetheart)
-            {
-                Log.Message("Become Lovebuddy or Dates");
-                Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
-                Initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, Recipient);
-                Initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, Recipient);
-            }
-            else if (Rand.Value < 1f)// RelationUtility.GetHookupSuccessChance(Initiator, Recipient)
-            {
-                Log.Message("Become Lovebuddy or Dates");
-                Messages.Message("Became Lovebuddies", MessageTypeDefOf.NeutralEvent);
-                List<DirectPawnRelation> directRelations;
-                //Check if there is no available spots. If so, all committed relationship gets cheated on *0.5 thoughts. Date gets *0.25 thoughts
-                if (new HistoryEvent(Initiator.GetHistoryEventForLoveRelationCountPlusOne(), Initiator.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
-                {
-                    directRelations = Initiator.relations.DirectRelations;
-                    for (int i = 0; i < directRelations.Count; i++)
-                    {
-                        if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                        {
-                            TryAddCheaterThought(directRelations[i].otherPawn, Initiator);
-                        }
-                        else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                        {
-                            TryAddDisappointedThought(directRelations[i].otherPawn, Initiator);
-                        }
-                    }
-                }
-                if (new HistoryEvent(Recipient.GetHistoryEventForLoveRelationCountPlusOne(), Recipient.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo())
-                {
-                    directRelations = Recipient.relations.DirectRelations;
-                    for (int i = 0; i < directRelations.Count; i++)
-                    {
-                        if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                        {
-                            TryAddCheaterThought(directRelations[i].otherPawn, Recipient);
-                        }
-                        else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                        {
-                            TryAddDisappointedThought(directRelations[i].otherPawn, Recipient);
-                        }
-                    }
-                }
-                //Send Notification about cheating
-                Initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, Recipient);
-                Initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, Recipient);
-            }
         }
     }
 }

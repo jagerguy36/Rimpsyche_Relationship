@@ -168,9 +168,12 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, false))
-                                Log.Message($"Can't do activities now.");
-                            return;
+                            if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
+                            {
+                                if (DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, false))
+                                    return;
+                            }
+                            Log.Message($"Can't do activities now.");
                         }
                     }
                 }
@@ -189,10 +192,13 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, false))
-                                Log.Message($"Can't do activities now.");
-                            return;
+                            if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
+                            {
+                                if (!DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, false))
+                                    return;
+                            }
                         }
+                        Log.Message($"Can't do activities now.");
                     }
                 }
             );

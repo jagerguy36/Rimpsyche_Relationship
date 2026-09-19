@@ -91,7 +91,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
-        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out int convoCount)
+        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out PawnRelationDef relationDef, out int convoCount)
         {
             //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -109,7 +109,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Relationship
             float relationMult = 1f;
-            if (reciPsyche.Sexuality.TryGetRomanticRelationDef(initiator, out var relationDef))
+            if (reciPsyche.Sexuality.TryGetRomanticRelationDef(initiator, out relationDef))
             {
                 if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
@@ -139,6 +139,27 @@ namespace Maux36.RimPsyche.Relationship
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
+        }
+        public static float GetNeedFactor(Pawn pawn)
+        {
+            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
+            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
+            float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
+            if (tickDiff <= 0f)
+            {
+                Log.Message($"GetNeedFactor called for Pawn {pawn.LabelShort}: 0");
+                return 0f;
+            }
+            else
+            {
+                Log.Message($"GetNeedFactor called for Pawn {pawn.LabelShort}: {Mathf.Min(1f, 0.5f * tickDiff / milestoneHourTick)}");
+                return Mathf.Min(1f, 0.5f * tickDiff / milestoneHourTick);
+                // right on canLovinTick --> 0
+                // milestoneHourTick past canLovinTick --> 0.5
+                // two milestoneHourtick past canLovinTick --> 1
+                // This means prime age pawn takes 1 day to deplete the need completely.
+
+            }
         }
         public static void GiveMemorySocial(Pawn rejected, Pawn rejecter, ThoughtDef def, float factor = 1f)
         {
