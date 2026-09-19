@@ -95,7 +95,7 @@
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\JobDrivers\RPR_DineTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
-    <Compile Include="Jobs\JoinInBed\JobDriver_RPR_JoinInBed.cs" />
+    <Compile Include="Jobs\JoinInBed\RPR_JobDriver_JoinInBed.cs" />
     <Compile Include="Jobs\Interaction_Makeout\Hookup\JobDrivers\RPR_Hookup_BedLovin.cs" />
     <Compile Include="Jobs\Interaction_Makeout\Hookup\JobDrivers\RPR_Hookup_Necking.cs" />
     <Compile Include="Jobs\Interaction_Makeout\Hookup\RPR_Hookup_MakeoutLord.cs" />
@@ -106,6 +106,7 @@
     <Compile Include="Jobs\Interaction_Makeout\RPR_MakeoutWorker.cs" />
     <Compile Include="Jobs\Interaction_Makeout\RPR_MakeoutDef.cs" />
     <Compile Include="Jobs\Interaction_Makeout\RPR_MakeoutLord.cs" />
+    <Compile Include="Jobs\JoinInBed\RPR_JobDriver_JoinInBedLovin.cs" />
     <Compile Include="Jobs\RPR_InteractionLord.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_MakeOfficial.cs" />
@@ -115,7 +116,7 @@
     <Compile Include="Jobs\RPR_Interaction_JobGiver.cs" />
     <Compile Include="Jobs\RPR_Interaction_LordToil.cs" />
     <Compile Include="RelationDB.cs" />
-    <Compile Include="RelationUtility.cs" />
+    <Compile Include="Utilities\RelationUtility.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovebuddy.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Sweetheart.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Date.cs" />
@@ -125,6 +126,8 @@
     <Compile Include="RimpsycheRelationshipSettings.cs" />
     <Compile Include="RPR_DebugActions.cs" />
     <Compile Include="Thought\Thought_MemorySocial_Crush.cs" />
+    <Compile Include="Utilities\RPR_InteractionUtility.cs" />
+    <Compile Include="Utilities\RPR_LovinUtilitiy.cs" />
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\..\..\DEV_RimPsyche\1.6\Assemblies\RimPsyche.dll" />
@@ -147,7 +150,7 @@
     <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />
-	<Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />
-	<Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.FinalizeLayingJob" />
+    <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />
+    <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.FinalizeLayingJob" />
   </ItemGroup>
 </Project>

@@ -1,31 +1,62 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class JobDriver_RPR_JoinInBed : JobDriver_LayDown
+    public static class RPR_LovinUtilitiy
     {
-        public const TargetIndex PartnerInd = TargetIndex.B;
-        private Pawn Partner => (Pawn)(Thing)job.GetTarget(PartnerInd);
-        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
         {
-            if (pawn.Reserve(Partner, job, 1, -1, null, errorOnFailed))
+            if (!p.RaceProps.IsFlesh)
             {
-                if (pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed))
+                return null;
+            }
+
+            DirectPawnRelation directPawnRelation = null;
+            int num = int.MinValue;
+            List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if ((allowDead || !directRelations[i].otherPawn.Dead) && (directRelations[i].def == DefOfRPR.RPR_Date || directRelations[i].def == DefOfRPR.RPR_Lovefriend))
                 {
-                    return true;
+                    int num2 = p.relations.OpinionOf(directRelations[i].otherPawn);
+                    if (directPawnRelation == null || num2 > num)
+                    {
+                        directPawnRelation = directRelations[i];
+                        num = num2;
+                    }
                 }
             }
-            return false;
+            return directPawnRelation;
         }
-        protected override IEnumerable<Toil> MakeNewToils()
+        public static bool CanUseRomanceParterBedNow(Building_Bed building_Bed, Pawn sleeper)
         {
-            yield return GotoBedAndJoin(BedOrRestSpotIndex);
-            yield return Toils_Reserve.Release(PartnerInd);
-            yield return LayDownJoined(BedOrRestSpotIndex, LookForOtherJobs, CanSleep, CanRest);
+            if (building_Bed == null) return false;
+            if (!building_Bed.Spawned) return false;
+            if (building_Bed.Map != sleeper.MapHeld) return false;
+            if (building_Bed.IsBurning()) return false;
+            if (!RestUtility.CanUseBedEver(sleeper, building_Bed.def)) return false;
+            if (building_Bed.CompAssignableToPawn.IdeoligionForbids(sleeper)) return false;
+            if (!building_Bed.AnyUnownedSleepingSlot) return false;
+            if (!building_Bed.AnyUnoccupiedSleepingSlot && sleeper.CurrentBed() != building_Bed) return false;
+            if (!sleeper.CanReserveAndReach(building_Bed, PathEndMode.OnCell, Danger.Some, building_Bed.SleepingSlotsCount, -1, null, false)) return false;
+            if (building_Bed.IsForbidden(sleeper)) return false;
+            Job curJob = sleeper.CurJob;
+            if ((curJob == null || !curJob.ignoreForbidden) && !sleeper.Downed && building_Bed.IsForbidden(sleeper))
+            {
+                return false;
+            }
+            return true;
+        }
+        public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
+        {
+            if (Find.TickManager.TicksGame < pawn.mindState.canLovinTick || Find.TickManager.TicksGame < partner.mindState.canLovinTick) return false;
+            if (!partner.health.capacities.CanBeAwake) return false;
+            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
+            //if pawn lovin need is not low enough return false;
+            return true;
         }
         public static Toil GotoBedAndJoin(TargetIndex bedIndex)
         {
@@ -129,24 +160,16 @@ namespace Maux36.RimPsyche.Relationship
                 }
             });
         }
-        public static bool CanUseRomanceParterBedNow(Building_Bed building_Bed, Pawn sleeper)
+        public static void KeepLyingDownJoin(this JobDriver driver, TargetIndex bedIndex)
         {
-            if(building_Bed == null) return false;
-            if (!building_Bed.Spawned) return false;
-            if (building_Bed.Map != sleeper.MapHeld) return false;
-            if (building_Bed.IsBurning()) return false;
-            if (!RestUtility.CanUseBedEver(sleeper, building_Bed.def)) return false;
-            if (building_Bed.CompAssignableToPawn.IdeoligionForbids(sleeper)) return false;
-            if (!building_Bed.AnyUnownedSleepingSlot) return false;
-            if (!building_Bed.AnyUnoccupiedSleepingSlot && sleeper.CurrentBed() != building_Bed) return false;
-            if (!sleeper.CanReserveAndReach(building_Bed, PathEndMode.OnCell, Danger.Some, building_Bed.SleepingSlotsCount, -1, null, false)) return false;
-            if (building_Bed.IsForbidden(sleeper)) return false;
-            Job curJob = sleeper.CurJob;
-            if ((curJob == null || !curJob.ignoreForbidden) && !sleeper.Downed && building_Bed.IsForbidden(sleeper))
+            driver.AddFinishAction(delegate
             {
-                return false;
-            }
-            return true;
+                Pawn pawn = driver.pawn;
+                if (!pawn.Drafted)
+                {
+                    pawn.jobs.jobQueue.EnqueueFirst(JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, pawn.CurJob.GetTarget(bedIndex)));
+                }
+            });
         }
     }
 }

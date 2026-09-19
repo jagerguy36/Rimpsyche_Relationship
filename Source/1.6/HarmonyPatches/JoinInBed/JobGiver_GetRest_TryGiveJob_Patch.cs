@@ -14,35 +14,34 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (pawn.Faction == Faction.OfPlayer)
             {
-                Log.Message("in faction");
-                DirectPawnRelation directPawnRelation = RelationUtility.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
+                DirectPawnRelation directPawnRelation = RPR_LovinUtilitiy.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
                 if (directPawnRelation != null && directPawnRelation.def == DefOfRPR.RPR_Lovefriend)
                 {
-                    Log.Message("1");
                     Pawn partner = directPawnRelation.otherPawn;
                     if (partner?.Faction == Faction.OfPlayer)
                     {
-                        Log.Message("2");
                         Building_Bed partnerCurrentBed = partner.CurrentBed();
-                        if (partnerCurrentBed != null && !partnerCurrentBed.Medical && partner.InBed() && !partnerCurrentBed.IsOwner(pawn) && partnerCurrentBed.AnyUnownedSleepingSlot && WantsAndCanDoLovin(pawn, partner) && JobDriver_RPR_JoinInBed.CanUseRomanceParterBedNow(partnerCurrentBed, pawn))
+                        if (partnerCurrentBed != null && !partnerCurrentBed.Medical && partner.InBed() && !partnerCurrentBed.IsOwner(pawn) && (partnerCurrentBed.AnyUnownedSleepingSlot || pawn.CurrentBed() == partnerCurrentBed))
                         {
-                            Log.Message("true");
-                            __result = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, partnerCurrentBed, partner);
-                            return false;
+                            var job = TryGiveJoinInBedJob(partnerCurrentBed, pawn, partner);
+                            if (job != null)
+                            {
+                                __result = job;
+                                return false;
+                            }
                         }
                     }
                 }
             }
             return true;
         }
-        private static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
+        public static Job TryGiveJoinInBedJob(Building_Bed bed, Pawn pawn, Pawn partner)
         {
-            Log.Message("WantsAndCanDoLovin");
-            if (Find.TickManager.TicksGame < pawn.mindState.canLovinTick || Find.TickManager.TicksGame < partner.mindState.canLovinTick) return false;
-            if (!partner.health.capacities.CanBeAwake) return false;
-            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            //if pawn lovin need is not low enough return false;
-            return true;
+            if (RPR_LovinUtilitiy.WantsAndCanDoLovin(pawn, partner) && RPR_LovinUtilitiy.CanUseRomanceParterBedNow(bed, pawn))
+            {
+                return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, bed, partner);
+            }
+            return null;
         }
     }
 }

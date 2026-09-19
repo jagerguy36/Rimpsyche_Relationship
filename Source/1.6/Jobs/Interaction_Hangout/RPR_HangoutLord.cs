@@ -152,7 +152,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Only no relationship / lovebuddies come to check success
             float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
-            if (3f <= meanScore && isRomantic && Rand.Value < RelationUtility.GetHangoutSuccessChance(Initiator, Recipient))
+            if (3f <= meanScore && isRomantic && Rand.Value < RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient))
             {
                 //Add sweetheart or date relationship
                 Log.Message("Become Sweethearts or Dates");

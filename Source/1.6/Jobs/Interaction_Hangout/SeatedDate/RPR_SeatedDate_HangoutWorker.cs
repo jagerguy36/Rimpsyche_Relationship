@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false)
         {
-            if (!RelationUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
+            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
             return TryStartDate(initiator, recipient, isRomantic);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);

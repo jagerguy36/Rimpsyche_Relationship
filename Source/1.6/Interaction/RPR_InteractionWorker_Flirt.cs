@@ -147,9 +147,9 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else //Success
                 {
-                    if (flirtRand < 0.5f * sweetSuccessChance && RelationUtility.CanEverDoActivities(initiator, recipient))
+                    if (flirtRand < 0.5f * sweetSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
                     {
-                        if (RelationUtility.CanDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
+                        if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
                         {
                             Log.Message("hangout started");
                             extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
@@ -232,7 +232,7 @@ namespace Maux36.RimPsyche.Relationship
                         {
                             float initNeedFactor = GetNeedFactor(initiator);
                             float reciNeedFactor = GetNeedFactor(recipient);
-                            if (initNeedFactor > 0.2f && reciNeedFactor > 0.2f && RelationUtility.CanEverDoActivitiesNow(initiator, recipient) && RelationUtility.TryExecuteMakeout(initiator, recipient))
+                            if (initNeedFactor > 0.2f && reciNeedFactor > 0.2f && RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
                             {
                                 Log.Message("makeout started");
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);

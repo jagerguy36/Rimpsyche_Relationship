@@ -2,10 +2,17 @@
 <Defs>
   <JobDef>
     <defName>RPR_JoinInBed</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.JobDriver_RPR_JoinInBed</driverClass>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBed</driverClass>
     <reportString>joining in bed.</reportString>
     <casualInterruptible>false</casualInterruptible>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
     <neverShowWeapon>true</neverShowWeapon>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_JoinInBedLovin</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBedLovin</driverClass>
+    <reportString>Lovin.</reportString>
+    <casualInterruptible>false</casualInterruptible>
   </JobDef>
 </Defs>

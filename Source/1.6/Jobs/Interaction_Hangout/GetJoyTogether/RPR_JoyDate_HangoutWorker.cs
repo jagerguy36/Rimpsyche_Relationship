@@ -41,7 +41,7 @@ namespace Maux36.RimPsyche.Relationship
         public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {
             Log.Message("execute called");
-            if (!RelationUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
+            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
             Log.Message("CanEverDoActivitiesNow passed");
             if (!initiator.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return false;
             Log.Message("initiator capacities passed");
