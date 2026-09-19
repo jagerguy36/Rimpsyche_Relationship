@@ -1,9 +1,5 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -36,7 +32,13 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
-            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
+            if (initiator.lord != null || recipient.lord != null) return false;
+            var initPsyche = initiator.compPsyche();
+            var reciPsyche = recipient.compPsyche();
+            if (initPsyche==null || reciPsyche==null) return false;
+            var curTick = Find.TickManager.TicksGame;
+            if (curTick < initPsyche.Sexuality.canActivityTick) return false;
+            if (curTick < reciPsyche.Sexuality.canActivityTick) return false;
             if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
@@ -45,11 +47,7 @@ namespace Maux36.RimPsyche.Relationship
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
             if (!CanEverDoActivities(initiator, recipient)) return false;
-            if (initiator.GetLord() != null || recipient.GetLord() != null) return false;
-            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
-            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
-            if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
-            return true;
+            return CanDoActivitiesNow(initiator, recipient);
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {

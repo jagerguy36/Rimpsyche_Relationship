@@ -28,6 +28,7 @@ namespace Maux36.RimPsyche.Relationship
     //LF+ shuld get their own version of Flirt(SweetTalk) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
+        public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -35,14 +36,18 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
-            //Q: Is this really the right way to go about this? Maybe patch RelationsTrackerTickInterval instead
-            RelationUtility.CleanUpRelationships(initiator);
-            RelationUtility.CleanUpRelationships(recipient);
-
             //Base flirt chance
-            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            if (RomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
-            var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, RomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+            float baseRomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
+            var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+
+            //RainCheck
+            float raincheckOffset = 0f;
+            var lastValidRaincheckTick = Find.TickManager.TicksGame - RainCheckValidTick;
+            if (lastValidRaincheckTick < initPsyche.Sexuality.TryGetRainCheck(recipient)  || lastValidRaincheckTick < reciPsyche.Sexuality.TryGetRainCheck(initiator))
+            {
+                if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) raincheckOffset = 20f;
+            }
 
             //Relationship based chance factor
             float relationMult = 1f;
@@ -64,13 +69,12 @@ namespace Maux36.RimPsyche.Relationship
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
 
-            return initFlirtSelectionChance * relationMult * crushFactor;
+            return initFlirtSelectionChance * relationMult * crushFactor + raincheckOffset;
         }
 
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            //The default log will be suppressed with transpiler.
-            //Should add appropriate interaction log based on the interaction type.
+            PlayLogEntry_Interaction entry;
             letterText = null;
             letterLabel = null;
             letterDef = null;
@@ -78,50 +82,31 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
-            PlayLogEntry_Interaction entry;
-
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out int convoCount);
-
             float flirtRand = Rand.Value;
-
-            //if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out PawnRelationDef relDef))
-            //{
-            //    if (relDef == DefOfRPR.RPR_Lovebuddy)
-            //    {
-            //        //See if the lovebuddy also wants to become sweet.
-            //        //Check if sweetScore is above a certain threshold? or Check if it's above Steamy
-            //        //--> If above threshold: if both sweet steamy are above threshold, they will go for steamy once then sweet always after.
-            //        //--> If above steamy: Some pawns will never go sweet unless something changes.
-            //        //Maybe : check if above threshold to see if they will ever do sweet.
-            //        //Then see if they want to go steamy based on needs/mtb/
-
-            //        //Case wants sweet
-            //        // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
-            //        //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
-            //        //If RandomCompat > 0.625 -> Ask to hang out
-            //        //If in-between: -> flirted
-            //        //If in-between: -> makeout
-            //        //else
-            //        //Flirted or make out
-            //        //For (relDef == DefOfRPR.RPR_Lovebuddy) success chance is much higher
-            //    }
-            //    else //Sweetheart or Date
-            //    {
-            //        //SweetHeart
-            //        //Get Sweet Interaction Success Chance.
-            //        //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
-            //        //If fail -> Only get flirted successful mood
-            //        //If success -> Ask to hang out (has a chance to ask out and become Date at the end)
-
-            //        //Date
-            //        //Get Max of Sweet and Steamy Success chance
-            //        //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
-            //        //If fail -> Only get flirted successful mood
-            //        //If success -> Go on a date (hangout->hookup)
-            //        return;
-            //    }
-            //}
             Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} Flirting. IsSweet: {steamyScore <= sweetScore} | sweetSuccessChance: {sweetSuccessChance} , steamySuccessChance: {steamySuccessChance}");
+            if(sweetSuccessChance > 0)
+            {
+                var lastValidRaincheckTick = Find.TickManager.TicksGame - RainCheckValidTick;
+                var initHasValidRaincheck = lastValidRaincheckTick < initPsyche.Sexuality.TryGetRainCheck(recipient);
+                var reciHasValidRaincheck = lastValidRaincheckTick < reciPsyche.Sexuality.TryGetRainCheck(initiator);
+                if ((initHasValidRaincheck || reciHasValidRaincheck))
+                {
+                    if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
+                    {
+                        Log.Message("consuming raincheck");
+                        initPsyche.Sexuality.ConsumeRainCheck(recipient);
+                        reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+                        return;
+                    }
+                    //Raincheck cannot be used now == just normal chance flirt. Continue as usual.
+                }
+                else
+                {
+                    initPsyche.Sexuality.ConsumeRainCheck(recipient);
+                    reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+                }
+            }
 
             //Case No relationship or LoveBuddy
             if (steamyScore <= sweetScore)
@@ -129,7 +114,6 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"Chose sweet. flirtRand: {flirtRand}. sweetSuccessChance: {sweetSuccessChance}");
                 if (convoCount < 4)
                 {
-                    Log.Message("They are not familiar enough to do sweet-flirt. Do conversation instead.");
                     DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                     return;
                 }
@@ -142,7 +126,6 @@ namespace Maux36.RimPsyche.Relationship
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
-                    Log.Message("Sweet Fail case");
                     return;
                 }
                 else //Success
@@ -151,14 +134,11 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
                         {
-                            Log.Message("hangout started");
                             extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
                         }
                         else
                         {
-                            Log.Message("give raincheck hangout");
-                            //If this raincheck happened because there was no table, give message too.
-                            //Give raincheck. Rainchecked pawn's next interaction chance gets adjusted to favor this interaction if Can do hangout job now, and interacted calculation is skipped to the hangout.
+                            initPsyche.Sexuality.GiveRainCheck(recipient);
                             extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
                         }
                     }
@@ -172,20 +152,17 @@ namespace Maux36.RimPsyche.Relationship
                     //RelationUtility.GiveMemorySocial(recipient, initiator, FlirtSuccess, 0.5f);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
-                    Log.Message("Sweet Success case");
                     return;
                 }
             }
             else
             {
                 //Steamy
-                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
-                //RJW/Intimacy crietria: willing to engage in their system.
-                //RJW/Intimacy: also use LovinTick etc
                 //TODO: Externalize this for RJW/Intimacy harmony patch
-                bool recipientWillingForSteamy = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) * GetNeedFactor(recipient) > 0f;
-                //base = GenerateRandomMinTicksToNextLovin || use (G-(LovinTick-Curtick))/G like a need level
-                //Should also check for This pawn's own need level
+
+                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+                //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
+                bool recipientWillingForSteamy = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
                 if (!recipientWillingForSteamy)
                 {
                     //HardShutdown

@@ -1,11 +1,8 @@
-﻿using LudeonTK;
-using RimWorld;
+﻿using RimWorld;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
-using Verse.AI;
-using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -45,6 +42,15 @@ namespace Maux36.RimPsyche.Relationship
                 return Mathf.Clamp01(SuccessChance * 95f / (targetMax - 5f));
             else
                 return Mathf.Clamp01(SuccessChance * 95f / (opinion - 5f));
+        }
+        // Adjust Selection Weight so that its opinion factor becomes max at targetMax
+        // Can't do the same for Success Chance because of the clamping
+        public static float AdjustSelectionWeightMinMaxOpinion(float targetMin, float targetMax, float SelectionWeight, float opinion)
+        {
+            if (opinion < targetMax)
+                return SelectionWeight * 95f * (opinion - targetMin) / ((opinion - 5f) * (targetMax - targetMin));
+            else
+                return SelectionWeight * 95f / (opinion - 5f);
         }
         public static float GetSexdrive(Pawn pawn)
         {
@@ -94,11 +100,12 @@ namespace Maux36.RimPsyche.Relationship
             float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
 
             //Steamy Score
-            float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
             float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
             //Need should also affect this, so that desperate pawns prefer steamy
-            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float initNeedFactor = 1f;
+            float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
             //Relationship
             float relationMult = 1f;
@@ -118,9 +125,16 @@ namespace Maux36.RimPsyche.Relationship
             if (sweetSuccessChance > 0f)
                 sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
 
+            //Success Chance for Steamy
             //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
             //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
-            float steamyBase = 1f;
+            //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
+
+            //base = GenerateRandomMinTicksToNextLovin || use (G-(LovinTick-Curtick))/G like a need level
+
+            float reciSteamyFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            float reciNeedFactor = 1f;
+            float steamyBase = 1f * reciNeedFactor;
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
