@@ -190,6 +190,7 @@ namespace Maux36.RimPsyche.Relationship
                 HistoryEventDef def = (pawn.relations.DirectRelationExists(PawnRelationDefOf.Spouse, partner) ? HistoryEventDefOf.GotLovin_Spouse : HistoryEventDefOf.GotLovin_NonSpouse);
                 Find.HistoryEventsManager.RecordEvent(new HistoryEvent(def, pawn.Named(HistoryEventArgsNames.Doer)));
                 pawn.mindState.canLovinTick = Find.TickManager.TicksGame + GenerateRandomMinTicksToNextLovin(pawn);
+                Log.Message($"{pawn.LabelShort} can lovin tick became: {pawn.mindState.canLovinTick} (+ {pawn.mindState.canLovinTick - Find.TickManager.TicksGame})");
                 if (ModsConfig.BiotechActive)
                 {
                     Pawn pawn1 = ((pawn.gender == Gender.Male) ? pawn : ((partner.gender == Gender.Male) ? partner : null));

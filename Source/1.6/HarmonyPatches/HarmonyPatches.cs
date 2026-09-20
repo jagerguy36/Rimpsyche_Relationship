@@ -11,6 +11,10 @@ namespace Maux36.RimPsyche.Relationship
         {
             var harmony = new Harmony("rimworld.mod.Maux.RimPsyche.Relationship");
             harmony.PatchAllUncategorized(Assembly.GetExecutingAssembly());
+            if (!Rimpsyche.SexualityModuleLoaded)
+            {
+                harmony.PatchCategory("RPS_No_RPS");
+            }
         }
     }
 }

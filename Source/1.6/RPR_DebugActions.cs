@@ -9,6 +9,9 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_DebugActions
     {
+        [TweakValue("Rimpsyche", 0, 0)]
+        public static bool TestActionsIsRomantic = false;
+
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
         public static void ReportCrush(Pawn pawn)
         {
@@ -168,12 +171,9 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
-                            {
-                                if (DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, false))
-                                    return;
-                            }
-                            Log.Message($"Can't do activities now.");
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                                Log.Message($"Can't do activities now.");
+                            return;
                         }
                     }
                 }
@@ -192,13 +192,10 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
-                            {
-                                if (!DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, false))
-                                    return;
-                            }
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                                Log.Message($"Can't do activities now.");
+                            return;
                         }
-                        Log.Message($"Can't do activities now.");
                     }
                 }
             );

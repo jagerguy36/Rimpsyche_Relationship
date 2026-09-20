@@ -37,19 +37,20 @@ namespace Maux36.RimPsyche.Relationship
             stateGraph.AddToil(lordToil2);
             Transition toSecondToil = new Transition(lordToil, lordToil2);
             toSecondToil.AddTrigger(new Trigger_TickCondition(() => InteractionFinished()));
-            toSecondToil.AddPreAction(new TransitionAction_Custom((Action)delegate
+            toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
             {
+                Log.Message($"toSecondToil postAction called");
                 EvaluateSuccess();
                 ApplyOutcome(lordToil);
                 RecordInteraction();
+                Log.Message($"did the basic");
+                RollHangoutRelationshipProgress();
                 if (!GoToHookup(Initiator, Recipient))
                 {
-                    RollHangoutRelationshipProgress();
+                    Log.Message($"GoToHookup false case entered");
                     lord.GotoToil(lordToil_End);
+                    return;
                 }
-            }));
-            toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
-            {
                 Log.Message("PostAction setting up hookup");
                 CleanState();
                 createdTick = Find.TickManager.TicksGame;
@@ -80,7 +81,7 @@ namespace Maux36.RimPsyche.Relationship
             secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message("Date with hookup finished.");
-                //RollDateRelationshipProgress(true);
+                //RollMakeoutRelationshipProgress();
             }));
             stateGraph.AddTransition(secondToilSuccess);
             return stateGraph;
@@ -89,18 +90,19 @@ namespace Maux36.RimPsyche.Relationship
         {
             return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, false);
         }
-        //TODO: Get Needs factor
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
             var isDate = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Date);
+            Log.Message($"GoToHookup called. isDate: {isDate}");
             if (isDate)
             {
-                bool wantsit = Rand.Value < 0.5f;
-                Log.Message($"Date WantsToHookup: {wantsit}");
-                return wantsit;
+                //TODO: Better need check
+                float initNeed = RelationUtility.GetMakeoutNeed(initiator);
+                float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                return (initNeed < 0.8f && reciNeed < 0.8f);
             }
-            return HangoutSuccessful;
+            return false;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
@@ -138,23 +140,18 @@ namespace Maux36.RimPsyche.Relationship
         }
         public void EvaluateSuccess()
         {
-            if (!isRomantic) return;
+            Log.Message($"EvaluateSuccess called.");
+            if (!isRomantic) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after unless they are dates.
             float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
-            if (3f <= meanScore) return;
-            // Case Non-Romantic Hangout
+            if (meanScore < 3f) return;
             var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient);
             HangoutSuccessful = Rand.Value < hangoutSuccessChance;
+            Log.Message($"HangoutSuccessful: {HangoutSuccessful}");
         }
         public void RollHangoutRelationshipProgress()
         {
             if (HangoutSuccessful) RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
         }
-        //public void RollDateRelationshipProgress(bool madeOut)
-        //{
-        //    float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
-        //    bool isSuccessful = (3f <= meanScore && isRomantic && Rand.Value < RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient));
-        //    if (isSuccessful) RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
-        //}
         public override void ExposeData()
         {
             base.ExposeData();

@@ -123,12 +123,14 @@ namespace Maux36.RimPsyche.Relationship
                 bestBuilding = t; seatA = cA; seatB = cB; bestScore = score;
             }
             tmpCandidates.Clear();
+            if (!seatA.IsValid || !seatB.IsValid) return (null, null);
             var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.joyGiver.defName);
             lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, map, new List<Pawn> { a, b });
             if (lord == null) return (null, null);
 
             lord.CurLordToil?.UpdateAllDuties();
+            Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
             Job jobA = JobMaker.MakeJob(opt.job, bestBuilding, seatA);
             Job jobB = JobMaker.MakeJob(opt.job, bestBuilding, seatB);
             return (jobA, jobB);
@@ -177,10 +179,9 @@ namespace Maux36.RimPsyche.Relationship
                     if (spotA.IsValid)
                         break;
                 }
-
-                if (!spotA.IsValid || !spotB.IsValid) return (null, null);
             }
             tmpCandidates.Clear();
+            if (!spotA.IsValid || !spotB.IsValid) return (null, null);
             var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.joyGiver.defName);
             lordJob.isRomantic = true;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, map, new List<Pawn> { a, b });

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
+using static RimWorld.ColonistBar;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -90,7 +91,6 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
                     {
-                        Log.Message("consuming raincheck");
                         initPsyche.Sexuality.ConsumeRainCheck(recipient);
                         reciPsyche.Sexuality.ConsumeRainCheck(initiator);
                         return;
@@ -104,42 +104,125 @@ namespace Maux36.RimPsyche.Relationship
                     reciPsyche.Sexuality.ConsumeRainCheck(initiator);
                 }
             }
-            //Becoming date should be relatively easy.
-            //Date is the "Trying to lock on to one possibility" period
-            //1) Sweethearts sleep together -> become date.
-            //2) hangout between sweethearts -> Successful: become date
-            //3) hangout between lovebuddies -> Successful: become date
             if (relationDef == DefOfRPR.RPR_Date)
             {
-                //Date
-                //Get Max of Sweet and Steamy Success chance
-                //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
-                //If fail -> Only get flirted successful mood
-                //If success -> Go on a date (hangout->hookup)
+                var dateSuccessChance = Mathf.Max(sweetSuccessChance, steamySuccessChance);
+                if (flirtRand < dateSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
+                {
+                    if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
+                    {
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
+                    }
+                    else
+                    {
+                        initPsyche.Sexuality.GiveRainCheck(recipient);
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
+                    }
+                }
+                else //Normal
+                {
+                    RelationUtility.MakeSweetHearts(initiator, recipient);
+                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                }
+                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                Find.PlayLog.Add(entry);
                 return;
             }
             if (relationDef == DefOfRPR.RPR_Sweetheart)
             {
-                //SweetHeart
-                //Get Sweet Interaction Success Chance.
-                //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
-                //If fail -> Only get flirted successful mood
-                //If success -> Ask to hang out (ask out and become Date at the end if good hangout)
+                if (flirtRand < sweetSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
+                {
+                    if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
+                    {
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
+                    }
+                    else
+                    {
+                        initPsyche.Sexuality.GiveRainCheck(recipient);
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
+                    }
+                }
+                else //Normal
+                {
+                    RelationUtility.MakeSweetHearts(initiator, recipient);
+                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                }
+                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                Find.PlayLog.Add(entry);
                 return;
             }
+            bool lovbuddySweat = false;
             if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
-                //compare Sweet<->Steamy, but with penalty to steamy if the need is already satisfied.
-                //Also if they can't do lovin now due to cooldown
-                //If the sweet > steamy * penalty or cooldown limit: then check the sweet success chance.
-                //If not, then just check the steamy success.
-                //Success and can makeout now, do makeout.
-                //If not, then just steamy flirt.
-                //There still is some fail chance (half) for lovebuddies even for steamy flirt
+                //TODO: implement more sofisticated adjusted steamy score
+                float initNeed = RelationUtility.GetMakeoutNeed(initiator);
+                var adjustedSteamyScore = steamyScore * (0.5f + 0.5f * initNeed); //Penalize if need is satisfied. (Lovin on cooldown should treat is as full need.)
+                if(adjustedSteamyScore > sweetScore) //Failed to do sweet with adjusted score. Do steamy.
+                {
+                    //Steamy
+                    if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
+                    else
+                    {
+                        var adjustedSteamySuccessChance = 0.5f + 0.5f * steamySuccessChance; //adjust the failure chance to half.
+                        if (flirtRand <= steamySuccessChance) //If un-adjusted success chance passed: hook-up or good flirt
+                        {
+                            if (RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
+                            {
+                                float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                                if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
+                                {
+                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
+                                }
+                                else
+                                {
+                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
+                                }
+                            }
+                            else
+                            {
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
+                            }
+                            RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                            RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                            entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
+                            Find.PlayLog.Add(entry);
+                            return;
+                        }
+                        else
+                        {
+                            if (flirtRand <= adjustedSteamySuccessChance)//If at least adjusted success chance passed: good flirt
+                            {
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
+                                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
+                                Find.PlayLog.Add(entry);
+                                return;
+                            }
+                            else//could not even pass adjusted success chance: flirt bad
+                            {
+                                //HardShutdown??
+                                //Gentle Let Down
+                                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
+                                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
+                                Find.PlayLog.Add(entry);
+                                return;
+                            }
+                        }
+                    }
+                }
+                //Try sweet flirt
+                lovbuddySweat = true;
             }
 
-            //Case No relationship or LoveBuddy
-            if (steamyScore <= sweetScore)
+            //Case No relationship
+            if (lovbuddySweat || steamyScore <= sweetScore)
             {
                 Log.Message($"Chose sweet. flirtRand: {flirtRand}. sweetSuccessChance: {sweetSuccessChance}");
                 if (convoCount < 4)
@@ -160,17 +243,10 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else //Success
                 {
-                    if (flirtRand < 0.5f * sweetSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
+                    if (flirtRand < 0.5f * sweetSuccessChance) //huge success && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)
                     {
-                        if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
-                        {
-                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
-                        }
-                        else
-                        {
-                            initPsyche.Sexuality.GiveRainCheck(recipient);
-                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
-                        }
+                        RelationUtility.MakeSweetHearts(initiator, recipient);
+                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
                     }
                     else
                     {
@@ -187,23 +263,7 @@ namespace Maux36.RimPsyche.Relationship
             else
             {
                 //Steamy
-                //TODO: Externalize this for RJW/Intimacy harmony patch
-                //Vanilla criteria: pawn should be willing to attempt romance to other pawn
-                //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
-                //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
-                bool recipientWillingForSteamy = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
-                if (!recipientWillingForSteamy)
-                {
-                    //HardShutdown??
-                    //Rebuff (Vanilla Style)
-                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
-                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                    Find.PlayLog.Add(entry);
-                    Log.Message("Steamy Fail case 1");
-                    return;
-                }
+                if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
                 else
                 {
                     if (flirtRand > steamySuccessChance)
@@ -215,23 +275,20 @@ namespace Maux36.RimPsyche.Relationship
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
-                        Log.Message("Steamy Fail case 2");
                         return;
                     }
                     else //Flirted successfully
                     {
                         if (flirtRand < 0.5f * steamySuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
                         {
-                            float initNeedFactor = RelationUtility.GetNeedFactor(initiator);
-                            float reciNeedFactor = RelationUtility.GetNeedFactor(recipient);
-                            if (initNeedFactor > 0.2f && reciNeedFactor > 0.2f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
+                            float initNeed = RelationUtility.GetMakeoutNeed(initiator);
+                            float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                            if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
                             {
-                                Log.Message("makeout started");
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
                             }
                             else
                             {
-                                Log.Message("hookup doesn't have rainchecks");
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                             }
                         }
@@ -243,11 +300,31 @@ namespace Maux36.RimPsyche.Relationship
                         RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
-                        Log.Message("Steamy Success case");
                         return;
                     }
                 }
             }
+        }
+        public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks)
+        {
+            //TODO: Externalize this for RJW/Intimacy harmony patch
+            //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+            //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
+            //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
+            bool recipientWillingForSteamy = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
+            if (!recipientWillingForSteamy)
+            {
+                //HardShutdown??
+                //Rebuff (Vanilla Style)
+                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
+                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
+                var entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
+                Find.PlayLog.Add(entry);
+                Log.Message("Steamy Fail case 1");
+                return false;
+            }
+            return true;
         }
     }
 }

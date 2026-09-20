@@ -76,6 +76,15 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedSweetheart</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->The flirt was a great success, and they became sweethearts.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationshipFlirtedHangout</defName>
     <rulePack>
       <rulesStrings>
