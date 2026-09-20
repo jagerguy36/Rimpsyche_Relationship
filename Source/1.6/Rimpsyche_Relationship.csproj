@@ -127,7 +127,7 @@
     <Compile Include="RPR_DebugActions.cs" />
     <Compile Include="Thought\Thought_MemorySocial_Crush.cs" />
     <Compile Include="Utilities\RPR_InteractionUtility.cs" />
-    <Compile Include="Utilities\RPR_LovinUtilitiy.cs" />
+    <Compile Include="Utilities\RPR_LovinUtility.cs" />
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\..\..\DEV_RimPsyche\1.6\Assemblies\RimPsyche.dll" />

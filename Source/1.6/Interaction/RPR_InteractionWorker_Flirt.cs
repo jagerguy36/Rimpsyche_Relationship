@@ -104,6 +104,11 @@ namespace Maux36.RimPsyche.Relationship
                     reciPsyche.Sexuality.ConsumeRainCheck(initiator);
                 }
             }
+            //Becoming date should be relatively easy.
+            //Date is the "Trying to lock on to one possibility" period
+            //1) Sweethearts sleep together -> become date.
+            //2) hangout between sweethearts -> Successful: become date
+            //3) hangout between lovebuddies -> Successful: become date
             if (relationDef == DefOfRPR.RPR_Date)
             {
                 //Date
@@ -119,27 +124,18 @@ namespace Maux36.RimPsyche.Relationship
                 //Get Sweet Interaction Success Chance.
                 //It becomes higher then compared to normal (essenstially, remove the fail chance and stretch the prob over normal/success)
                 //If fail -> Only get flirted successful mood
-                //If success -> Ask to hang out (has a chance to ask out and become Date at the end)
+                //If success -> Ask to hang out (ask out and become Date at the end if good hangout)
                 return;
             }
             if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
-                //See if the lovebuddy also wants to become sweet.
-                //Check if sweetScore is above a certain threshold? or Check if it's above Steamy
-                //--> If above threshold: if both sweet steamy are above threshold, they will go for steamy once then sweet always after.
-                //--> If above steamy: Some pawns will never go sweet unless something changes.
-                //Maybe : check if above threshold to see if they will ever do sweet.
-                //Then see if they want to go steamy based on needs/mtb/
-
-                //Case wants sweet
-                // 0 [Fail] 0.5 [Success] 0.625 [Brilliant] 1
-                //If RandomCompat < 0.5 -> Gentle let down. (Will prevent romance for some time)
-                //If RandomCompat > 0.625 -> Ask to hang out
-                //If in-between: -> flirted
-                //If in-between: -> makeout
-                //else
-                //Flirted or make out
-                //For (relDef == DefOfRPR.RPR_Lovebuddy) success chance is much higher
+                //compare Sweet<->Steamy, but with penalty to steamy if the need is already satisfied.
+                //Also if they can't do lovin now due to cooldown
+                //If the sweet > steamy * penalty or cooldown limit: then check the sweet success chance.
+                //If not, then just check the steamy success.
+                //Success and can makeout now, do makeout.
+                //If not, then just steamy flirt.
+                //There still is some fail chance (half) for lovebuddies even for steamy flirt
             }
 
             //Case No relationship or LoveBuddy

@@ -107,7 +107,7 @@ namespace Maux36.RimPsyche.Relationship
             while (hangoutCandidates.Count > 0)
             {
                 var chosen = hangoutCandidates.RandomElementByWeight(x => x.weight);
-                if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic, isDate))
+                if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
                 {
                     hangoutCandidates.Clear();
                     return true;
@@ -157,12 +157,14 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void ApplySuccessfulHangoutRelationshipOutcome(Pawn initiator, Pawn recipient)
         {
-            Log.Message("Become Sweethearts or Dates");
+            Log.Message("ApplySuccessfulHangoutRelationshipOutcome");
             var initPsyche = initiator.compPsyche();
             initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
             if (relationDef == DefOfRPR.RPR_Sweetheart)
             {
-
+                Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
+                initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
+                initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
             }
             //Add sweetheart or date relationship
             else if (relationDef == DefOfRPR.RPR_Lovebuddy)

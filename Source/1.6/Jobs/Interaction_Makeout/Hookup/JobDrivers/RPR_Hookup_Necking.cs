@@ -51,7 +51,7 @@ namespace Maux36.RimPsyche.Relationship
                     thought_Memory.moodPowerFactor = 1.5f;
                 }
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
-                pawn.mindState.canLovinTick = Find.TickManager.TicksGame + GenerateRandomMinTicksToNextLovin(base.pawn);
+                pawn.mindState.canLovinTick = Find.TickManager.TicksGame + RPR_LovinUtility.GenerateRandomMinTicksToNextLovin(base.pawn);
                 //TODO: Tale
                 //Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.GotLovin, pawn.Named(HistoryEventArgsNames.Doer)));
                 //HistoryEventDef def = (pawn.relations.DirectRelationExists(PawnRelationDefOf.Spouse, Partner) ? HistoryEventDefOf.GotLovin_Spouse : HistoryEventDefOf.GotLovin_NonSpouse);

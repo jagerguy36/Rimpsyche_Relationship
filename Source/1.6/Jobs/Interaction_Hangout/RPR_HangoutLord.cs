@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     {
         public int InitConvoCount = 0;
         public int ReciConvoCount = 0;
-        public bool isDate = false;
+        public bool HangoutSuccessful = false;
         public int TotalConvoCount => InitConvoCount + ReciConvoCount;
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
@@ -32,74 +32,57 @@ namespace Maux36.RimPsyche.Relationship
                 Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
             }));
             stateGraph.AddTransition(transition);
-            if (!isDate)
+            //Afterwards
+            LordToil lordToil2 = CreateMainLordToil();
+            stateGraph.AddToil(lordToil2);
+            Transition toSecondToil = new Transition(lordToil, lordToil2);
+            toSecondToil.AddTrigger(new Trigger_TickCondition(() => InteractionFinished()));
+            toSecondToil.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
-                Transition transition2 = new Transition(lordToil, lordToil_End);
-                transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-                transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
+                EvaluateSuccess();
+                ApplyOutcome(lordToil);
+                RecordInteraction();
+                if (!GoToHookup(Initiator, Recipient))
                 {
-                    Log.Message("Date finished.");
-                    ApplyOutcome(lordToil);
-                    RecordInteraction();
                     RollHangoutRelationshipProgress();
-                }));
-                stateGraph.AddTransition(transition2);
-            }
-            else
+                    lord.GotoToil(lordToil_End);
+                }
+            }));
+            toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
             {
-                //Date Path
-                LordToil lordToil2 = CreateMainLordToil();
-                stateGraph.AddToil(lordToil2);
-                Transition toSecondToil = new Transition(lordToil, lordToil2);
-                toSecondToil.AddTrigger(new Trigger_TickCondition(() => InteractionFinished()));
-                toSecondToil.AddPreAction(new TransitionAction_Custom((Action)delegate
+                Log.Message("PostAction setting up hookup");
+                CleanState();
+                createdTick = Find.TickManager.TicksGame;
+                durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick(Initiator, Recipient);
+                foreach (var jobDef in RelationshipDatabase.HookupJobDefs)
                 {
-                    ApplyOutcome(lordToil);
-                    if (!WantsToHookup(Initiator, Recipient))
-                    {
-                        RecordInteraction();
-                        RollDateRelationshipProgress(false);
-                        lord.GotoToil(lordToil_End);
-                    }
-                }));
-                toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
+                    OwnJobDefs.Add(jobDef);
+                }
+                if (!StartMakeoutJobs(Initiator, Recipient))
                 {
-                    Log.Message("PostAction setting up hookup");
-                    CleanState();
-                    createdTick = Find.TickManager.TicksGame;
-                    durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick(Initiator, Recipient);
-                    foreach (var jobDef in RelationshipDatabase.HookupJobDefs)
-                    {
-                        OwnJobDefs.Add(jobDef);
-                    }
-                    if (!StartMakeoutJobs(Initiator, Recipient))
-                    {
-                        lord.GotoToil(lordToil_End);
-                    }
-                }));
-                stateGraph.AddTransition(toSecondToil);
+                    lord.GotoToil(lordToil_End);
+                }
+            }));
+            stateGraph.AddTransition(toSecondToil);
 
-                Transition secondToilFail = new Transition(lordToil2, lordToil_End);
-                secondToilFail.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
-                secondToilFail.AddTrigger(new Trigger_PawnKilled());
-                secondToilFail.AddTrigger(new Trigger_PawnLost());
-                secondToilFail.AddPreAction(new TransitionAction_Custom((Action)delegate
-                {
-                    Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
-                }));
-                stateGraph.AddTransition(secondToilFail);
+            Transition secondToilFail = new Transition(lordToil2, lordToil_End);
+            secondToilFail.AddTrigger(new Trigger_TickCondition(ShouldBeCalledOff));
+            secondToilFail.AddTrigger(new Trigger_PawnKilled());
+            secondToilFail.AddTrigger(new Trigger_PawnLost());
+            secondToilFail.AddPreAction(new TransitionAction_Custom((Action)delegate
+            {
+                Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
+            }));
+            stateGraph.AddTransition(secondToilFail);
 
-                Transition secondToilSuccess = new Transition(lordToil2, lordToil_End);
-                secondToilSuccess.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-                secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
-                {
-                    Log.Message("Date with hookup finished.");
-                    ApplyDateOutcome(Initiator, Recipient);
-                    RecordDateInteraction();
-                    RollDateRelationshipProgress(true);
-                }));
-                stateGraph.AddTransition(secondToilSuccess);
-            }
+            Transition secondToilSuccess = new Transition(lordToil2, lordToil_End);
+            secondToilSuccess.AddTrigger(new Trigger_TickCondition(InteractionFinished));
+            secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
+            {
+                Log.Message("Date with hookup finished.");
+                //RollDateRelationshipProgress(true);
+            }));
+            stateGraph.AddTransition(secondToilSuccess);
             return stateGraph;
         }
         public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
@@ -107,11 +90,17 @@ namespace Maux36.RimPsyche.Relationship
             return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, false);
         }
         //TODO: Get Needs factor
-        public bool WantsToHookup(Pawn initiator, Pawn recipient)
+        public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
-            bool wantsit = Rand.Value > 0.5f;
-            Log.Message($"WantsToHookup: {wantsit}");
-            return wantsit;
+            var initPsyche = initiator.compPsyche();
+            var isDate = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Date);
+            if (isDate)
+            {
+                bool wantsit = Rand.Value < 0.5f;
+                Log.Message($"Date WantsToHookup: {wantsit}");
+                return wantsit;
+            }
+            return HangoutSuccessful;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
@@ -147,11 +136,18 @@ namespace Maux36.RimPsyche.Relationship
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, reciStage);
             Recipient.needs.mood.thoughts.memories.TryGainMemory(reciTthought, Initiator);
         }
+        public void EvaluateSuccess()
+        {
+            if (!isRomantic) return;
+            float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
+            if (3f <= meanScore) return;
+            // Case Non-Romantic Hangout
+            var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient);
+            HangoutSuccessful = Rand.Value < hangoutSuccessChance;
+        }
         public void RollHangoutRelationshipProgress()
         {
-            float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
-            bool isSuccessful = (3f <= meanScore && isRomantic && Rand.Value < RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient));
-            if (isSuccessful) RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
+            if (HangoutSuccessful) RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
         }
         //public void RollDateRelationshipProgress(bool madeOut)
         //{
@@ -164,7 +160,7 @@ namespace Maux36.RimPsyche.Relationship
             base.ExposeData();
             Scribe_Values.Look(ref InitConvoCount, "initConvoCount", 0);
             Scribe_Values.Look(ref ReciConvoCount, "reciConvoCount", 0);
-            Scribe_Values.Look(ref isDate, "isDate", false);
+            Scribe_Values.Look(ref HangoutSuccessful, "HangoutSuccessful", false);
         }
     }
 }

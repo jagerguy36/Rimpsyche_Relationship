@@ -16,8 +16,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            yield return RPR_LovinUtilitiy.GotoBedAndJoin(BedOrRestSpotIndex);
-            yield return RPR_LovinUtilitiy.LayDownJoined(BedOrRestSpotIndex, LookForOtherJobs, CanSleep, CanRest);
+            yield return RPR_LovinUtility.GotoBedAndJoin(BedOrRestSpotIndex);
+            yield return RPR_LovinUtility.LayDownJoined(BedOrRestSpotIndex, LookForOtherJobs, CanSleep, CanRest);
         }
     }
 }

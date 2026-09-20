@@ -15,18 +15,18 @@ namespace Maux36.RimPsyche.Relationship
             return 1f;
         }
 
-        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false, bool isDate=false)
+        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false)
         {
-            return TryStartDate(initiator, recipient, isRomantic, isDate);
+            return TryStartDate(initiator, recipient, isRomantic);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
-        private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic, bool isDate)
+        private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
         {
             Thing table = FindDiningTableChairs(a, b, out Thing chair1, out Thing chair2);
             if (table == null) return false;
             // Incacpable of carrying stuff means only relax date is possible
             if (!a.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) || !b.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))
-                return TryStartDateOfKind(a, b, isRomantic, isDate, RPR_SeatedDateKind.Relax, table, chair1, chair2);
+                return TryStartDateOfKind(a, b, isRomantic, RPR_SeatedDateKind.Relax, table, chair1, chair2);
 
             // Weight calculation
             candidates.Clear();
@@ -40,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
             while (candidates.Count > 0)
             {
                 var chosen = candidates.RandomElementByWeight(x => x.weight);
-                if (TryStartDateOfKind(a, b, isRomantic, isDate, chosen.kind, table, chair1, chair2)) return true;
+                if (TryStartDateOfKind(a, b, isRomantic, chosen.kind, table, chair1, chair2)) return true;
                 candidates.Remove(chosen);
             }
             return false;
@@ -90,7 +90,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 1f;
         }
-        private static bool TryStartDateOfKind(Pawn a, Pawn b, bool isRomantic, bool isDate, RPR_SeatedDateKind kind, Thing table, Thing chair1, Thing chair2)
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, bool isRomantic, RPR_SeatedDateKind kind, Thing table, Thing chair1, Thing chair2)
         {
             Thing itemA = null;
             Thing itemB = null;
@@ -120,7 +120,6 @@ namespace Maux36.RimPsyche.Relationship
             }
             var lordJob = new RPR_SeatedDate_HangoutLord(a, b, activityName);
             lordJob.isRomantic = isRomantic;
-            lordJob.isDate = isDate;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;
             lord.CurLordToil?.UpdateAllDuties();

@@ -14,7 +14,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (pawn.Faction == Faction.OfPlayer)
             {
-                DirectPawnRelation directPawnRelation = RPR_LovinUtilitiy.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
+                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
                 if (directPawnRelation != null && directPawnRelation.def == DefOfRPR.RPR_Lovefriend)
                 {
                     Pawn partner = directPawnRelation.otherPawn;
@@ -37,7 +37,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static Job TryGiveJoinInBedJob(Building_Bed bed, Pawn pawn, Pawn partner)
         {
-            if (RPR_LovinUtilitiy.WantsAndCanDoLovin(pawn, partner) && RPR_LovinUtilitiy.CanUseRomanceParterBedNow(bed, pawn))
+            if (RPR_LovinUtility.WantsAndCanDoLovin(pawn, partner) && RPR_LovinUtility.CanUseRomanceParterBedNow(bed, pawn))
             {
                 return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, bed, partner);
             }

@@ -5,7 +5,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public static class RPR_LovinUtilitiy
+    public static class RPR_LovinUtility
     {
         public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
         {
