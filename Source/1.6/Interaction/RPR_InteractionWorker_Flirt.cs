@@ -1,9 +1,7 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
-using static RimWorld.ColonistBar;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -29,6 +27,8 @@ namespace Maux36.RimPsyche.Relationship
     //LF+ shuld get their own version of Flirt(SweetTalk) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
+        private const int RecoveryTicks = 45000;   // 0.75 day
+        private const float Floor = 0.05f;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -42,12 +42,15 @@ namespace Maux36.RimPsyche.Relationship
             var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
             //RainCheck
-            float raincheckOffset = 0f;
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
             {
+                Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} has raincheck");
                 if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
-                    raincheckOffset = 20f;
+                    return 20f;
             }
+
+            //FlirtPacing
+            float recencyFactor = Mathf.Lerp(Floor, 1f, initPsyche.Sexuality.TicksSinceLastFlirt / (float)RecoveryTicks);
 
             //Relationship based chance factor
             float relationMult = 1f;
@@ -67,9 +70,9 @@ namespace Maux36.RimPsyche.Relationship
                 if (crushId == recipient.thingIDNumber) crushFactor = 1.75f; //More likely to flirt with the crush
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | initFlirtSelectionChance: {initFlirtSelectionChance} | SelectionChance: {initFlirtSelectionChance * relationMult * crushFactor}");
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
 
-            return initFlirtSelectionChance * relationMult * crushFactor + raincheckOffset;
+            return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }
 
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
@@ -84,13 +87,14 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
             float flirtRand = Rand.Value;
-            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} Flirting. IsSweet: {steamyScore <= sweetScore} | sweetSuccessChance: {sweetSuccessChance} , steamySuccessChance: {steamySuccessChance}");
+            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} Flirting. steamyScore: {steamyScore}, sweetScore: {sweetScore} | IsSweet: {steamyScore <= sweetScore} | sweetSuccessChance: {sweetSuccessChance} , steamySuccessChance: {steamySuccessChance}");
             if (sweetSuccessChance > 0)
             {
                 if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
                 {
                     if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
                     {
+                        Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} consume raincheck");
                         initPsyche.Sexuality.ConsumeRainCheck(recipient);
                         reciPsyche.Sexuality.ConsumeRainCheck(initiator);
                         return;
@@ -99,11 +103,13 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else
                 {
+                    Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} remove invalid raincheck");
                     //Remove invalidated checks if they exist
                     initPsyche.Sexuality.ConsumeRainCheck(recipient);
                     reciPsyche.Sexuality.ConsumeRainCheck(initiator);
                 }
             }
+            bool lovebuddySweat = false;
             if (relationDef == DefOfRPR.RPR_Date)
             {
                 var dateSuccessChance = Mathf.Max(sweetSuccessChance, steamySuccessChance);
@@ -115,22 +121,26 @@ namespace Maux36.RimPsyche.Relationship
                     }
                     else
                     {
+                        Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
                         initPsyche.Sexuality.GiveRainCheck(recipient);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
                     }
                 }
                 else //Normal
                 {
-                    RelationUtility.MakeSweetHearts(initiator, recipient);
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                 }
                 RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
                 RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                //TODO: utilize score
+                if (steamyScore <= sweetScore)
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                else
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                 Find.PlayLog.Add(entry);
                 return;
             }
-            if (relationDef == DefOfRPR.RPR_Sweetheart)
+            else if (relationDef == DefOfRPR.RPR_Sweetheart)
             {
                 if (flirtRand < sweetSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
                 {
@@ -140,23 +150,26 @@ namespace Maux36.RimPsyche.Relationship
                     }
                     else
                     {
+                        Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
                         initPsyche.Sexuality.GiveRainCheck(recipient);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
                     }
                 }
                 else //Normal
                 {
-                    RelationUtility.MakeSweetHearts(initiator, recipient);
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                 }
                 RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
                 RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                //TODO: utilize score
+                if (steamyScore <= sweetScore)
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
+                else
+                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                 Find.PlayLog.Add(entry);
                 return;
             }
-            bool lovbuddySweat = false;
-            if (relationDef == DefOfRPR.RPR_Lovebuddy)
+            else if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
                 //TODO: implement more sofisticated adjusted steamy score
                 float initNeed = RelationUtility.GetMakeoutNeed(initiator);
@@ -218,11 +231,11 @@ namespace Maux36.RimPsyche.Relationship
                     }
                 }
                 //Try sweet flirt
-                lovbuddySweat = true;
+                lovebuddySweat = true;
             }
 
             //Case No relationship
-            if (lovbuddySweat || steamyScore <= sweetScore)
+            if (lovebuddySweat || steamyScore <= sweetScore)
             {
                 Log.Message($"Chose sweet. flirtRand: {flirtRand}. sweetSuccessChance: {sweetSuccessChance}");
                 if (convoCount < 4)
@@ -245,8 +258,31 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (flirtRand < 0.5f * sweetSuccessChance) //huge success && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)
                     {
-                        RelationUtility.MakeSweetHearts(initiator, recipient);
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                        if (lovebuddySweat)
+                        {
+                            if (RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
+                            {
+                                if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
+                                {
+                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
+                                }
+                                else
+                                {
+                                    Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
+                                    initPsyche.Sexuality.GiveRainCheck(recipient);
+                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
+                                }
+                            }
+                            else //Normal
+                            {
+                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
+                            }
+                        }
+                        else
+                        {
+                            RelationUtility.MakeSweetHearts(initiator, recipient);
+                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
+                        }
                     }
                     else
                     {

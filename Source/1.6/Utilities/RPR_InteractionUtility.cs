@@ -56,12 +56,22 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
+            Log.Message($"HasValidRaincheck called");
             var curTick = Find.TickManager.TicksGame;
-            var lastValidRaincheckTick = curTick - RainCheckValidTick;
-            var initHasValidRaincheck = lastValidRaincheckTick < initPsyche.Sexuality.TryGetRainCheck(recipient);
-            if (initHasValidRaincheck) return true;
-            var reciHasValidRaincheck = lastValidRaincheckTick < reciPsyche.Sexuality.TryGetRainCheck(initiator);
-            if (reciHasValidRaincheck) return true;
+            var initCheck = initPsyche.Sexuality.TryGetRainCheck(recipient);
+            Log.Message($"{initiator.LabelShort}'s check : {initCheck} (curtick: {curTick})");
+            if (curTick < initCheck)
+            {
+                Log.Message($"{initiator.LabelShort} had raincheck at {initCheck} (curtick: {curTick})");
+                return true;
+            }
+            var reciCheck = reciPsyche.Sexuality.TryGetRainCheck(initiator);
+            Log.Message($"{recipient.LabelShort}'s check : {reciCheck} (curtick: {curTick})");
+            if (curTick < reciCheck)
+            {
+                Log.Message($"{recipient.LabelShort} had raincheck at {reciCheck} (curtick: {curTick})");
+                return true;
+            }
             return false;
         }
         public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
@@ -76,9 +86,8 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche == null || reciPsyche == null) return false;
-            var curTick = Find.TickManager.TicksGame;
-            if (curTick < initPsyche.Sexuality.canActivityTick) return false;
-            if (curTick < reciPsyche.Sexuality.canActivityTick) return false;
+            if (60000 < initPsyche.Sexuality.TicksSinceLastHangout) return false;
+            if (60000 < reciPsyche.Sexuality.TicksSinceLastHangout) return false;
             if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
