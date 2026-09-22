@@ -16,7 +16,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 return 0f;
             }
-            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            float RomanceSelectionChance = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             int initOpinion = initiator.relations.OpinionOf(recipient);
             float opinionMult = Mathf.InverseLerp(5f, 100f, initOpinion);
             return RomanceSelectionChance * opinionMult;
@@ -27,7 +27,7 @@ namespace Maux36.RimPsyche.Relationship
             //Think how the tale will be decided TaleRecorder.
             //RecordTale(TaleDefOf.BecameLover, initiator, recipient); might need to be transpiled
             //initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient); <- should remove ex-bf/gf
-            RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+            RPR_FlirtUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
             //Afterwards, clean up LB, SH, D. If there is still lover slot, then lowest rank -> opinion pawn should be cast out
         }
     }

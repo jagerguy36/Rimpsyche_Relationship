@@ -18,7 +18,7 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out _);
+            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
 
             //If they are dating
             List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
@@ -34,14 +34,14 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             //Else
-            float flirtedScore = RelationUtility.GetFlirtScore(initiator, recipient);
+            float flirtedScore = RPR_FlirtUtility.GetFlirtScore(initiator, recipient);
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
             return initRelationship * reciRelationship * (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f)));
         }
         public static float GetMakeOfficialChance(Pawn initiator, Pawn recipient)
         {
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out _);
+            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
             List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
@@ -187,7 +187,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Log.Message("relationDef null case");
                 Messages.Message("Became Sweethearts", MessageTypeDefOf.NeutralEvent);
-                RelationUtility.MakeSweetHearts(initiator, recipient);
+                RPR_FlirtUtility.MakeSweetHearts(initiator, recipient);
             }
             //Add sweetheart or date relationship
             else if (relationDef == DefOfRPR.RPR_Sweetheart)
@@ -228,7 +228,7 @@ namespace Maux36.RimPsyche.Relationship
             else if (Rand.Value < 1f)// RelationUtility.GetHookupSuccessChance(Initiator, Recipient)
             {
                 Log.Message("Become Lovebuddy or Dates");
-                RelationUtility.MakeLoveBuddies(initiator, recipient);
+                RPR_FlirtUtility.MakeLoveBuddies(initiator, recipient);
             }
         }
     }

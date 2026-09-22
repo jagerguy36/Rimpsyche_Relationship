@@ -15,7 +15,7 @@ namespace Maux36.RimPsyche.Relationship
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
         public static void ReportCrush(Pawn pawn)
         {
-            var crushIdNumber = RelationUtility.GetCrushPawnIdNumber(pawn);
+            var crushIdNumber = RPR_FlirtUtility.GetCrushPawnIdNumber(pawn);
             if (crushIdNumber != -1)
             {
                 Log.Message($"{pawn.Name} is crushing on someone with id: {crushIdNumber}");
@@ -35,16 +35,16 @@ namespace Maux36.RimPsyche.Relationship
                 new TableDataGetter<Pawn>("name", (Pawn p) => p.LabelCap),
                 new TableDataGetter<Pawn>("kind label", (Pawn p) => p.KindLabel),
                 new TableDataGetter<Pawn>("gender", (Pawn p) => p.gender.GetLabel()),
-                new TableDataGetter<Pawn>("convo score", (Pawn p) => RelationUtility.GetConvoScore(pawn, p, out int _)),
+                new TableDataGetter<Pawn>("convo score", (Pawn p) => RPR_FlirtUtility.GetConvoScore(pawn, p, out int _)),
                 new TableDataGetter<Pawn>("my Approach", (Pawn p) => RelationshipApproach(pawn, p)),
-                new TableDataGetter<Pawn>("my Rom select", (Pawn p) => RelationUtility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
+                new TableDataGetter<Pawn>("my Rom select", (Pawn p) => RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my Flirt select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_StartFlirt.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my sweet score", (Pawn p) => GetSweetScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my sweet chance", (Pawn p) => GetSweetSuccessChance(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my steamy score", (Pawn p) => GetSteamyScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my steamy chance", (Pawn p) => GetSteamySuccessChance(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("their Approach", (Pawn p) => RelationshipApproach(p, pawn)),
-                new TableDataGetter<Pawn>("their Rom select", (Pawn p) => RelationUtility.RomanceWorker.RandomSelectionWeight(p, pawn).ToString("F3")),
+                new TableDataGetter<Pawn>("their Rom select", (Pawn p) => RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their Flirt select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_StartFlirt.Worker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their sweet score", (Pawn p) => GetSweetScore(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their sweet chance", (Pawn p) => GetSweetSuccessChance(p, pawn).ToString("F3")),
@@ -90,7 +90,7 @@ namespace Maux36.RimPsyche.Relationship
             //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float relationship = Mathf.Min(1.1f, 1f + initSexuality.GetRelationshipWith(recipient)); //1~1.1
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
+            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out int convoCount);
             float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
 
             //Steamy Score
@@ -118,14 +118,14 @@ namespace Maux36.RimPsyche.Relationship
             //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
             float relationship = Mathf.Min(1.1f, 1f + initSexuality.GetRelationshipWith(recipient)); //1~1.1
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
+            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out int convoCount);
             float sweetScore = convoScore * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
             return sweetScore;
         }
         public static float GetSweetSuccessChance(Pawn initiator, Pawn recipient)
         {
             var reciPsyche = recipient.compPsyche();
-            float convoScore = RelationUtility.GetConvoScore(initiator, recipient, out int convoCount);
+            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out int convoCount);
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -133,7 +133,7 @@ namespace Maux36.RimPsyche.Relationship
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
-                sweetSuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
+                sweetSuccessChance = RPR_FlirtUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
             return sweetSuccessChance;
         }
         public static float GetSteamyScore(Pawn initiator, Pawn recipient)
@@ -153,7 +153,7 @@ namespace Maux36.RimPsyche.Relationship
             float steamyBase = 1f;
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
-                steamySuccessChance = RelationUtility.AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
+                steamySuccessChance = RPR_FlirtUtility.AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return steamySuccessChance;
         }
 

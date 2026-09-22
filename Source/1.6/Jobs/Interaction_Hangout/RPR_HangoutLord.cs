@@ -98,8 +98,8 @@ namespace Maux36.RimPsyche.Relationship
             if (isDate)
             {
                 //TODO: Better need check
-                float initNeed = RelationUtility.GetMakeoutNeed(initiator);
-                float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
+                float reciNeed = RPR_FlirtUtility.GetMakeoutNeed(recipient);
                 return (initNeed < 0.8f && reciNeed < 0.8f);
             }
             return false;

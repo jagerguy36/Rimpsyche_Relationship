@@ -6,7 +6,7 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public static class RelationUtility
+    public static class RPR_FlirtUtility
     {
         private static InteractionWorker RomanceWorkerInt;
         public static InteractionWorker RomanceWorker

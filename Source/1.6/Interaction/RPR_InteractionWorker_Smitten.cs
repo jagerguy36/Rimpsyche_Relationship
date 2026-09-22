@@ -11,13 +11,13 @@ namespace Maux36.RimPsyche.Relationship
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             //Already has a crush
-            if (RelationUtility.GetCrushPawnIdNumber(initiator) != -1) return 0f;
+            if (RPR_FlirtUtility.GetCrushPawnIdNumber(initiator) != -1) return 0f;
             //Currently has other romantic relationship
             //TODO: Polyamorous ideology support
-            if (RelationUtility.AnyRomanticRelationExists(initiator, recipient)) return 0f;
+            if (RPR_FlirtUtility.AnyRomanticRelationExists(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();
             if (initPsyche.Enabled != true) return 0f;
-            float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            float RomanceSelectionChance = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             float initOpinion = initiator.relations.OpinionOf(recipient);
             float opinionMult = Mathf.InverseLerp(0f, 50f, initOpinion);
             return RomanceSelectionChance * opinionMult;

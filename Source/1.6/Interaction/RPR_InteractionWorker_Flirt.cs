@@ -37,9 +37,9 @@ namespace Maux36.RimPsyche.Relationship
             if (reciPsyche.Enabled != true) return 0f;
 
             //Base flirt chance
-            float baseRomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            float baseRomanceSelectionChance = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
-            var initFlirtSelectionChance = RelationUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
             //RainCheck
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
@@ -60,11 +60,11 @@ namespace Maux36.RimPsyche.Relationship
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
                 else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.2f;
             }
-            relationMult *= RelationUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
+            relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
 
             //Crush based chance factor
             float crushFactor = 1f;
-            int crushId = RelationUtility.GetCrushPawnIdNumber(initiator);
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator);
             if (crushId != -1)
             {
                 if (crushId == recipient.thingIDNumber) crushFactor = 1.75f; //More likely to flirt with the crush
@@ -85,7 +85,7 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
-            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RelationUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
+            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
             float flirtRand = Rand.Value;
             Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} Flirting. steamyScore: {steamyScore}, sweetScore: {sweetScore} | IsSweet: {steamyScore <= sweetScore} | sweetSuccessChance: {sweetSuccessChance} , steamySuccessChance: {steamySuccessChance}");
             if (sweetSuccessChance > 0)
@@ -130,8 +130,8 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                 }
-                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                 //TODO: utilize score
                 if (steamyScore <= sweetScore)
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
@@ -159,8 +159,8 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                 }
-                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                 //TODO: utilize score
                 if (steamyScore <= sweetScore)
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
@@ -172,7 +172,7 @@ namespace Maux36.RimPsyche.Relationship
             else if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
                 //TODO: implement more sofisticated adjusted steamy score
-                float initNeed = RelationUtility.GetMakeoutNeed(initiator);
+                float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
                 var adjustedSteamyScore = steamyScore * (0.5f + 0.5f * initNeed); //Penalize if need is satisfied. (Lovin on cooldown should treat is as full need.)
                 if(adjustedSteamyScore > sweetScore) //Failed to do sweet with adjusted score. Do steamy.
                 {
@@ -185,7 +185,7 @@ namespace Maux36.RimPsyche.Relationship
                         {
                             if (RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
                             {
-                                float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                                float reciNeed = RPR_FlirtUtility.GetMakeoutNeed(recipient);
                                 if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
                                 {
                                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
@@ -199,8 +199,8 @@ namespace Maux36.RimPsyche.Relationship
                             {
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                             }
-                            RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                            RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                            RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                            RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                             entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                             Find.PlayLog.Add(entry);
                             return;
@@ -210,8 +210,8 @@ namespace Maux36.RimPsyche.Relationship
                             if (flirtRand <= adjustedSteamySuccessChance)//If at least adjusted success chance passed: good flirt
                             {
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                                 entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                                 Find.PlayLog.Add(entry);
                                 return;
@@ -220,8 +220,8 @@ namespace Maux36.RimPsyche.Relationship
                             {
                                 //HardShutdown??
                                 //Gentle Let Down
-                                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
+                                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                                 entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                                 Find.PlayLog.Add(entry);
@@ -247,8 +247,8 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     //HardShutdown??
                     //Gentle Let Down
-                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
+                    RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                    RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                     extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
@@ -280,7 +280,7 @@ namespace Maux36.RimPsyche.Relationship
                         }
                         else
                         {
-                            RelationUtility.MakeSweetHearts(initiator, recipient);
+                            RPR_FlirtUtility.MakeSweetHearts(initiator, recipient);
                             extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
                         }
                     }
@@ -289,8 +289,8 @@ namespace Maux36.RimPsyche.Relationship
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                     }
                     //Flirted successfully
-                    RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                    RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                    RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                    RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                     entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
                     Find.PlayLog.Add(entry);
                     return;
@@ -306,8 +306,8 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         //HardShutdown??
                         //Gentle Let Down
-                        RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                        RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
+                        RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
+                        RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
                         extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
@@ -317,8 +317,8 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         if (flirtRand < 0.5f * steamySuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
                         {
-                            float initNeed = RelationUtility.GetMakeoutNeed(initiator);
-                            float reciNeed = RelationUtility.GetMakeoutNeed(recipient);
+                            float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
+                            float reciNeed = RPR_FlirtUtility.GetMakeoutNeed(recipient);
                             if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
                             {
                                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
@@ -332,8 +332,8 @@ namespace Maux36.RimPsyche.Relationship
                         {
                             extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
                         }
-                        RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                        RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+                        RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+                        RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
                         entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                         Find.PlayLog.Add(entry);
                         return;
@@ -347,13 +347,13 @@ namespace Maux36.RimPsyche.Relationship
             //Vanilla criteria: pawn should be willing to attempt romance to other pawn
             //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
             //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
-            bool recipientWillingForSteamy = RelationUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
+            bool recipientWillingForSteamy = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
             if (!recipientWillingForSteamy)
             {
                 //HardShutdown??
                 //Rebuff (Vanilla Style)
-                RelationUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
-                RelationUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 1f);
+                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 1f);
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
                 var entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
                 Find.PlayLog.Add(entry);
