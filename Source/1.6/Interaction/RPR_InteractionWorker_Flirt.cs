@@ -77,7 +77,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            PlayLogEntry_Interaction entry;
             letterText = null;
             letterLabel = null;
             letterDef = null;
@@ -86,260 +85,107 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
-            float flirtRand = Rand.Value;
-            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} Flirting. steamyScore: {steamyScore}, sweetScore: {sweetScore} | IsSweet: {steamyScore <= sweetScore} | sweetSuccessChance: {sweetSuccessChance} , steamySuccessChance: {steamySuccessChance}");
-            if (sweetSuccessChance > 0)
-            {
-                if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
-                {
-                    if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
-                    {
-                        Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} consume raincheck");
-                        initPsyche.Sexuality.ConsumeRainCheck(recipient);
-                        reciPsyche.Sexuality.ConsumeRainCheck(initiator);
-                        return;
-                    }
-                    //Raincheck cannot be used now == just normal chance flirt. Continue as usual.
-                }
-                else
-                {
-                    Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} remove invalid raincheck");
-                    //Remove invalidated checks if they exist
-                    initPsyche.Sexuality.ConsumeRainCheck(recipient);
-                    reciPsyche.Sexuality.ConsumeRainCheck(initiator);
-                }
-            }
-            bool lovebuddySweat = false;
-            if (relationDef == DefOfRPR.RPR_Date)
-            {
-                var dateSuccessChance = Mathf.Max(sweetSuccessChance, steamySuccessChance);
-                if (flirtRand < dateSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
-                {
-                    if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
-                    {
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
-                    }
-                    else
-                    {
-                        Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
-                        initPsyche.Sexuality.GiveRainCheck(recipient);
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
-                    }
-                }
-                else //Normal
-                {
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                }
-                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                //TODO: utilize score
-                if (steamyScore <= sweetScore)
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                else
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                Find.PlayLog.Add(entry);
+            if (sweetSuccessChance > 0f && RPR_FlirtUtility.FulfilledRaincheck(initiator, initPsyche, recipient, reciPsyche))
                 return;
-            }
-            else if (relationDef == DefOfRPR.RPR_Sweetheart)
+
+            float rand = Rand.Value;
+            InteractionDef sweetLog  = DefOfRPR.RPR_RomanticInteraction_SweetFlirt;
+            InteractionDef steamyLog = DefOfRPR.RPR_RomanticInteraction_SteamyFlirt;
+            RulePackDef good = DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+
+            // --- Sweetheart / Date: flirting is an invitation to spend time together ---
+            if (relationDef == DefOfRPR.RPR_Date || relationDef == DefOfRPR.RPR_Sweetheart)
             {
-                if (flirtRand < sweetSuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
-                {
-                    if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
-                    {
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
-                    }
-                    else
-                    {
-                        Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
-                        initPsyche.Sexuality.GiveRainCheck(recipient);
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
-                    }
-                }
-                else //Normal
-                {
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                }
-                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                //TODO: utilize score
-                if (steamyScore <= sweetScore)
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                else
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                Find.PlayLog.Add(entry);
+                float chance = (relationDef == DefOfRPR.RPR_Date)
+                    ? Mathf.Max(sweetSuccessChance, steamySuccessChance)
+                    : sweetSuccessChance;
+
+                RulePackDef sentence = (rand < chance)
+                    ? TryHangoutOrRaincheck(initiator, initPsyche, recipient)
+                    : good;
+
+                ResolveSuccess(initiator, recipient, extraSentencePacks, sentence,
+                    steamyScore <= sweetScore ? sweetLog : steamyLog);
                 return;
-            }
-            else if (relationDef == DefOfRPR.RPR_Lovebuddy)
-            {
-                //TODO: implement more sofisticated adjusted steamy score
-                float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
-                var adjustedSteamyScore = steamyScore * (0.5f + 0.5f * initNeed); //Penalize if need is satisfied. (Lovin on cooldown should treat is as full need.)
-                if(adjustedSteamyScore > sweetScore) //Failed to do sweet with adjusted score. Do steamy.
-                {
-                    //Steamy
-                    if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
-                    else
-                    {
-                        var adjustedSteamySuccessChance = 0.5f + 0.5f * steamySuccessChance; //adjust the failure chance to half.
-                        if (flirtRand <= steamySuccessChance) //If un-adjusted success chance passed: hook-up or good flirt
-                        {
-                            if (RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
-                            {
-                                float reciNeed = RPR_FlirtUtility.GetMakeoutNeed(recipient);
-                                if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
-                                {
-                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
-                                }
-                                else
-                                {
-                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                                }
-                            }
-                            else
-                            {
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                            }
-                            RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                            RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                            entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                            Find.PlayLog.Add(entry);
-                            return;
-                        }
-                        else
-                        {
-                            if (flirtRand <= adjustedSteamySuccessChance)//If at least adjusted success chance passed: good flirt
-                            {
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                                Find.PlayLog.Add(entry);
-                                return;
-                            }
-                            else//could not even pass adjusted success chance: flirt bad
-                            {
-                                //HardShutdown??
-                                //Gentle Let Down
-                                RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                                RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                                entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                                Find.PlayLog.Add(entry);
-                                return;
-                            }
-                        }
-                    }
-                }
-                //Try sweet flirt
-                lovebuddySweat = true;
             }
 
-            //Case No relationship
-            if (lovebuddySweat || steamyScore <= sweetScore)
+            // --- Love buddy: try steamy first, fall back to sweet ---
+            bool loveBuddySweet = false;
+            if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
-                Log.Message($"Chose sweet. flirtRand: {flirtRand}. sweetSuccessChance: {sweetSuccessChance}");
+                float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
+                float adjustedSteamyScore = steamyScore * (0.5f + 0.5f * initNeed);
+
+                if (adjustedSteamyScore > sweetScore)
+                {
+                    if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
+
+                    // Softened failure band — they already know each other.
+                    if (rand > 0.5f + 0.5f * steamySuccessChance)
+                    {
+                        ResolveFailure(initiator, recipient, extraSentencePacks, steamyLog);
+                        return;
+                    }
+
+                    RulePackDef sentence = (rand <= steamySuccessChance)
+                        ? TryMakeoutOrGood(initiator, recipient, initNeed)
+                        : good;
+
+                    ResolveSuccess(initiator, recipient, extraSentencePacks, sentence, steamyLog);
+                    return;
+                }
+                loveBuddySweet = true;
+            }
+
+            // --- Sweet path: no relation yet, or a love buddy whose sweet side won ---
+            if (loveBuddySweet || steamyScore <= sweetScore)
+            {
                 if (convoCount < 4)
                 {
-                    DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+                    DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(
+                        initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                     return;
                 }
-                if (flirtRand > sweetSuccessChance) //Fail
+
+                if (rand > sweetSuccessChance)
                 {
-                    //HardShutdown??
-                    //Gentle Let Down
-                    RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                    RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
-                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                    Find.PlayLog.Add(entry);
+                    ResolveFailure(initiator, recipient, extraSentencePacks, sweetLog);
                     return;
                 }
-                else //Success
+
+                RulePackDef sentence;
+                if (rand >= 0.5f * sweetSuccessChance)
                 {
-                    if (flirtRand < 0.5f * sweetSuccessChance) //huge success && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)
-                    {
-                        if (lovebuddySweat)
-                        {
-                            if (RPR_InteractionUtility.CanEverDoActivities(initiator, recipient)) //Success
-                            {
-                                if (RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)) //Can do hangout job now
-                                {
-                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout);
-                                }
-                                else
-                                {
-                                    Log.Message($"{recipient.LabelShort} -> {initiator.LabelShort} gave raincheck");
-                                    initPsyche.Sexuality.GiveRainCheck(recipient);
-                                    extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater);
-                                }
-                            }
-                            else //Normal
-                            {
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                            }
-                        }
-                        else
-                        {
-                            RPR_FlirtUtility.MakeSweetHearts(initiator, recipient);
-                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart);
-                        }
-                    }
-                    else
-                    {
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                    }
-                    //Flirted successfully
-                    RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                    RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                    entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SweetFlirt, initiator, recipient, extraSentencePacks);
-                    Find.PlayLog.Add(entry);
-                    return;
+                    sentence = good;
                 }
-            }
-            else
-            {
-                //Steamy
-                if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
+                else if (loveBuddySweet)
+                {
+                    sentence = TryHangoutOrRaincheck(initiator, initPsyche, recipient);
+                }
                 else
                 {
-                    if (flirtRand > steamySuccessChance)
-                    {
-                        //HardShutdown??
-                        //Gentle Let Down
-                        RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedFailed_Initiator, 0.5f);
-                        RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedFailed_Recipient, 0.5f);
-                        extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                        Find.PlayLog.Add(entry);
-                        return;
-                    }
-                    else //Flirted successfully
-                    {
-                        if (flirtRand < 0.5f * steamySuccessChance && RPR_InteractionUtility.CanEverDoActivities(initiator, recipient))
-                        {
-                            float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
-                            float reciNeed = RPR_FlirtUtility.GetMakeoutNeed(recipient);
-                            if (initNeed < 0.8f && reciNeed < 0.8f && RPR_InteractionUtility.CanDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
-                            {
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup);
-                            }
-                            else
-                            {
-                                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                            }
-                        }
-                        else
-                        {
-                            extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood);
-                        }
-                        RPR_FlirtUtility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-                        RPR_FlirtUtility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
-                        entry = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_SteamyFlirt, initiator, recipient, extraSentencePacks);
-                        Find.PlayLog.Add(entry);
-                        return;
-                    }
+                    RPR_FlirtUtility.MakeSweetHearts(initiator, recipient);
+                    sentence = DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart;
                 }
+
+                ResolveSuccess(initiator, recipient, extraSentencePacks, sentence, sweetLog);
+                return;
             }
+
+            // --- Steamy path: no relation yet ---
+            if (!RecipientWillingForSteamy(initiator, recipient, extraSentencePacks)) return;
+
+            if (rand > steamySuccessChance)
+            {
+                ResolveFailure(initiator, recipient, extraSentencePacks, steamyLog);
+                return;
+            }
+
+            RulePackDef steamySentence = (rand < 0.5f * steamySuccessChance)
+                ? TryMakeoutOrGood(initiator, recipient, RPR_FlirtUtility.GetMakeoutNeed(initiator))
+                : good;
+
+            ResolveSuccess(initiator, recipient, extraSentencePacks, steamySentence, steamyLog);
         }
         public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks)
         {
