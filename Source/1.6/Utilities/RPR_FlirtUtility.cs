@@ -381,7 +381,7 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
 
-        public static bool FulfilledRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipien CompPsyche reciPsyche)
+        public static bool FulfilledRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
             {
@@ -394,20 +394,21 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 //Raincheck cannot be used now == just normal chance flirt. Continue as usual.
             }
+            return false;
         }
         public static void ResolveSuccess(Pawn init, Pawn reci, List<RulePackDef> packs, RulePackDef sentence, InteractionDef logDef)
         {
             packs.Add(sentence);
-            RPR_FlirtUtility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
-            RPR_FlirtUtility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+            GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
+            GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
 
         public static void ResolveFailure(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef, float severity = 0.5f)
         {
             packs.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
-            RPR_FlirtUtility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
-            RPR_FlirtUtility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
+            GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
+            GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         /// Start a hangout now, or promise one. Returns the sentence that describes what happened.
@@ -422,18 +423,18 @@ namespace Maux36.RimPsyche.Relationship
             initPsyche.Sexuality.GiveRainCheck(reci);
             return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater;
         }
-        public static RulePackDef TryMakeoutOrGood(Pawn init, Pawn reci, float initNeed)
+        public static RulePackDef TryMakeoutOrGood(Pawn init, Pawn reci)
         {
-            return TryStartMakeout(init, reci, initNeed)
-                ? DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup
-                : DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
-        }
-        public static bool TryStartMakeout(Pawn initiator, Pawn recipient, float initNeed)
-        {
-            if (initNeed >= 0.8f) return false;
-            if (RPR_FlirtUtility.GetMakeoutNeed(recipient) >= 0.8f) return false;
-            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
-            return RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient);
+            if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
+                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+
+            if (!RPR_InteractionUtility.NeedyForMakeout(init, reci))
+                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+
+            if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) && RPR_InteractionUtility.TryExecuteMakeout(init, reci))
+                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup;
+
+            return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
         }
     }
 }

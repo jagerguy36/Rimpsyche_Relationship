@@ -57,7 +57,7 @@ namespace Maux36.RimPsyche.Relationship
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
             Log.Message($"HasValidRaincheck called");
-            if(initPsyche.HasValidRainCheck(recipient) || reciPsyche.HasValidRainCheck(initiator)) return true;
+            if(initPsyche.Sexuality.HasValidRainCheck(recipient) || reciPsyche.Sexuality.HasValidRainCheck(initiator)) return true;
             return false;
         }
         public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
@@ -106,6 +106,7 @@ namespace Maux36.RimPsyche.Relationship
             if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
             return true;
         }
+        //TODOs
         public static bool WouldHookUp(Pawn pawn, Pawn otherPawn)
         {
             return true;
@@ -117,6 +118,16 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool PawnCanLoveNow(Pawn pawn)
         {
+            return true;
+        }
+        public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
+        {
+            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
+            return false;
+        }
+        public static bool NeedyForMakeout(Pawn pawn)
+        {
+            if (RPR_FlirtUtility.GetMakeoutNeed(pawn) >= 0.8f) return false;
             return true;
         }
         private static readonly List<(RPR_HangoutDef def, float weight)> hangoutCandidates = new();
