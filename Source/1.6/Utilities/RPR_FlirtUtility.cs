@@ -58,7 +58,24 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static float GetSexNeed(Pawn pawn)
         {
-            return 1f;
+            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
+            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
+            float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
+            if (tickDiff <= 0f)
+            {
+                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: 1 (canlovinTick : {pawn.mindState.canLovinTick})");
+                return 1f;
+            }
+            else
+            {
+                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: {Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick)} (canlovinTick : {pawn.mindState.canLovinTick})");
+                return Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick);
+                // right on canLovinTick --> 1
+                // milestoneHourTick past canLovinTick --> 0.5
+                // two milestoneHourtick past canLovinTick --> 0
+                // This means prime age pawn takes 1 day to deplete the need completely.
+
+            }
         }
         public static int GetCrushPawnIdNumber(Pawn pawn)
         {
@@ -101,8 +118,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Steamy Score
             float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
-            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            float initSexdrive = GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
             //Need should also affect this, so that desperate pawns prefer steamy
             float initNeedFactor = 1f;
             float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
@@ -139,27 +155,6 @@ namespace Maux36.RimPsyche.Relationship
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
             return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
-        }
-        public static float GetMakeoutNeed(Pawn pawn)
-        {
-            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
-            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
-            float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
-            if (tickDiff <= 0f)
-            {
-                Log.Message($"GetMakeoutNeed called for Pawn {pawn.LabelShort}: 1 (canlovinTick : {pawn.mindState.canLovinTick})");
-                return 1f;
-            }
-            else
-            {
-                Log.Message($"GetMakeoutNeed called for Pawn {pawn.LabelShort}: {Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick)} (canlovinTick : {pawn.mindState.canLovinTick})");
-                return Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick);
-                // right on canLovinTick --> 1
-                // milestoneHourTick past canLovinTick --> 0.5
-                // two milestoneHourtick past canLovinTick --> 0
-                // This means prime age pawn takes 1 day to deplete the need completely.
-
-            }
         }
         public static void GiveMemorySocial(Pawn rejected, Pawn rejecter, ThoughtDef def, float factor = 1f)
         {
@@ -203,7 +198,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
                     {
-                        TryAddCheaterThought(directRelations[i].otherPawn, initiator);
+                        TryAddCheaterThought(directRelations[i].otherPawn, initiator, 0.5f);
                     }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
                     {
@@ -218,7 +213,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
                     {
-                        TryAddCheaterThought(directRelations[i].otherPawn, recipient);
+                        TryAddCheaterThought(directRelations[i].otherPawn, recipient, 0.5f);
                     }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
                     {
@@ -227,7 +222,6 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
             //Send Notification about cheating
-            initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
         }
         public static void MakeLoveBuddies(Pawn initiator, Pawn recipient)
@@ -237,6 +231,47 @@ namespace Maux36.RimPsyche.Relationship
             //Check if there is no available spots. If so, all committed relationship gets cheated on *0.5 thoughts. Date gets *0.25 thoughts
             if (!HasAvailablePartnerSlot(initiator))
             {
+                directRelations = initiator.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        TryAddCheaterThought(directRelations[i].otherPawn, initiator, 0.5f);
+                    }
+                    else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
+                    }
+                }
+            }
+            if (!HasAvailablePartnerSlot(recipient))
+            {
+                directRelations = recipient.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        TryAddCheaterThought(directRelations[i].otherPawn, recipient, 0.5f);
+                    }
+                    else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
+                    }
+                }
+            }
+            //Send Notification about cheating
+            initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
+        }
+        public static void MakeOfficial(Pawn initiator, Pawn recipient)
+        {
+            Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
+            bool initHadSlot = true;
+            bool reciHadSlot = true;
+            List<DirectPawnRelation> directRelations;
+            //Check if there is no available spots. If so, all committed relationship gets cheated on thoughts. Date gets *0.25 thoughts
+            if (!HasAvailablePartnerSlot(initiator))
+            {
+                initHadSlot = false;
                 directRelations = initiator.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
@@ -252,6 +287,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             if (!HasAvailablePartnerSlot(recipient))
             {
+                reciHadSlot = false;
                 directRelations = recipient.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
@@ -267,13 +303,37 @@ namespace Maux36.RimPsyche.Relationship
             }
             //Send Notification about cheating
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
-            initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
+            initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            //init had one slot that was just filled: cull other non-romantic relationships
+            if (initHadSlot && !HasAvailablePartnerSlot(initiator))
+            {
+                directRelations = initiator.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (RelationDB.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        initiator.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
+                    }
+                }
+            }
+            //reci had one slot that was just filled: cull other non-romantic relationships
+            if (reciHadSlot && !HasAvailablePartnerSlot(recipient))
+            {
+                directRelations = recipient.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (RelationDB.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
+                    }
+                }
+            }
         }
-        public static void TryAddCheaterThought(Pawn pawn, Pawn cheater)
+        //Todo: multiplier for lessen cheated on or make new thought
+        public static void TryAddCheaterThought(Pawn pawn, Pawn cheater, float multiplier)
         {
             if (!pawn.Dead && pawn.needs.mood != null)
             {
-                //TODO: Make a new cheated on thought or adjust it before gaining
                 pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
             }
         }

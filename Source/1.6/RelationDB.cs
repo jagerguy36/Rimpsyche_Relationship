@@ -8,6 +8,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RelationDB
     {
         public static HashSet<int> NonBuddyLoveRelationsHash = [];
+        public static HashSet<int> NonCommittedRelationsHash = [];
         public static HashSet<int> LoveRelationsHash = [];
         public static HashSet<int> ExRelationsHash = [];
 
@@ -24,6 +25,10 @@ namespace Maux36.RimPsyche.Relationship
             NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Lover.shortHash);
             NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Fiance.shortHash);
             NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Spouse.shortHash);
+
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy.shortHash);
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart.shortHash);
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date.shortHash);
 
             LoveRelationsHash.Add(DefOfRPR.RPR_Lovebuddy.shortHash);
             LoveRelationsHash.Add(DefOfRPR.RPR_Sweetheart.shortHash);

@@ -126,7 +126,7 @@ namespace Maux36.RimPsyche.Relationship
             bool loveBuddySweet = false;
             if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
-                float initNeed = RPR_FlirtUtility.GetMakeoutNeed(initiator);
+                float initNeed = RPR_FlirtUtility.GetSexNeed(initiator);
                 float adjustedSteamyScore = steamyScore * (0.5f + 0.5f * initNeed);
 
                 if (adjustedSteamyScore > sweetScore)

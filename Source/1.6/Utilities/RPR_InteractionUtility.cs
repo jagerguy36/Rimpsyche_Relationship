@@ -127,7 +127,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool NeedyForMakeout(Pawn pawn)
         {
-            if (RPR_FlirtUtility.GetMakeoutNeed(pawn) >= 0.8f) return false;
+            if (RPR_FlirtUtility.GetSexNeed(pawn) >= 0.8f) return false;
             return true;
         }
         private static readonly List<(RPR_HangoutDef def, float weight)> hangoutCandidates = new();
@@ -203,6 +203,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             else if (relationDef == DefOfRPR.RPR_Date)
             {
+                //TODO: check for slots
                 Log.Message("relationDef dating case");
                 Messages.Message("Made it official", MessageTypeDefOf.NeutralEvent);
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
