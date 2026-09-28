@@ -116,7 +116,6 @@
     <Compile Include="Jobs\RPR_Interaction_JobDriver.cs" />
     <Compile Include="Jobs\RPR_Interaction_JobGiver.cs" />
     <Compile Include="Jobs\RPR_Interaction_LordToil.cs" />
-    <Compile Include="RelationDB.cs" />
     <Compile Include="Utilities\RPR_FlirtUtility.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovebuddy.cs" />
     <Compile Include="RelationWorker\PawnRelationWorker_RPR_Sweetheart.cs" />

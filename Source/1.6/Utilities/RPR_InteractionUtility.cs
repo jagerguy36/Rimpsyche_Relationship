@@ -106,30 +106,6 @@ namespace Maux36.RimPsyche.Relationship
             if (HealthAIUtility.ShouldSeekMedicalRest(pawn)) return false;
             return true;
         }
-        //TODOs
-        public static bool WouldHookUp(Pawn pawn, Pawn otherPawn)
-        {
-            return true;
-        }
-        public static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
-        {
-            if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;
-            return true;
-        }
-        public static bool PawnCanLoveNow(Pawn pawn)
-        {
-            return true;
-        }
-        public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
-        {
-            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
-            return false;
-        }
-        public static bool NeedyForMakeout(Pawn pawn)
-        {
-            if (RPR_FlirtUtility.GetSexNeed(pawn) >= 0.8f) return false;
-            return true;
-        }
         private static readonly List<(RPR_HangoutDef def, float weight)> hangoutCandidates = new();
         public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {

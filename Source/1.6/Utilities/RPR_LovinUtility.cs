@@ -7,6 +7,45 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_LovinUtility
     {
+        //TODOs
+        public static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
+        {
+            if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;
+            return true;
+        }
+        public static bool PawnCanLoveNow(Pawn pawn)
+        {
+            return pawn.mindState.canLovinTick <= Find.TickManager.TicksGame;
+        }
+        //Vanilla criteria: pawn should be willing to attempt romance to other pawn
+        //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
+        //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
+        public static bool InitiatorWillingForSteamy(Pawn initiator, Pawn recipient)
+        {
+            return RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
+        }
+        public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
+        {
+            return RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
+        }
+        public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
+        {
+            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
+            return false;
+        }
+        public static bool NeedyForMakeout(Pawn pawn)
+        {
+            if (RPR_FlirtUtility.GetSexNeed(pawn) >= 0.8f) return false;
+            return true;
+        }
+        public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
+        {
+            if (!CanDoLovinNow(pawn, partner)) return false;
+            if (!partner.health.capacities.CanBeAwake) return false;
+            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
+            //if pawn lovin need is not low enough return false;
+            return true;
+        }
         public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
         {
             if (!p.RaceProps.IsFlesh)
@@ -48,14 +87,6 @@ namespace Maux36.RimPsyche.Relationship
             {
                 return false;
             }
-            return true;
-        }
-        public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
-        {
-            if (Find.TickManager.TicksGame < pawn.mindState.canLovinTick || Find.TickManager.TicksGame < partner.mindState.canLovinTick) return false;
-            if (!partner.health.capacities.CanBeAwake) return false;
-            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            //if pawn lovin need is not low enough return false;
             return true;
         }
         public static Toil GotoBedAndJoin(TargetIndex bedIndex)

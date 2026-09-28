@@ -141,20 +141,21 @@ namespace Maux36.RimPsyche.Relationship
             if (sweetSuccessChance > 0f)
                 sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
 
-            //Success Chance for Steamy
-            //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
-            //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
-            //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
-
-            //base = GenerateRandomMinTicksToNextLovin || use (G-(LovinTick-Curtick))/G like a need level
-
             float reciSteamyFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            float reciNeedFactor = 1f;
-            float steamyBase = 1f * reciNeedFactor;
+            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciSteamyFactor);
+            return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
+        }
+        //Success Chance for Steamy
+        //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
+        //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
+        //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
+        public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float steamyFactor)
+        {
+            float steamyBase = 0.5f * steamyFactor; //Vanilla NeedFactor fixed to 0.5 (5 convo score equivalent)
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
-            return (sweetScore, steamyScore, sweetSuccessChance * relationMult, steamySuccessChance * relationMult);
+            return steamySuccessChance;
         }
         public static void GiveMemorySocial(Pawn rejected, Pawn rejecter, ThoughtDef def, float factor = 1f)
         {
@@ -174,8 +175,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             var directRelations = first.relations.DirectRelations;
             HashSet<int> relationshipHashset;
-            if (includeLovebuddy) relationshipHashset = RelationDB.LoveRelationsHash;
-            else relationshipHashset = RelationDB.NonBuddyLoveRelationsHash;
+            if (includeLovebuddy) relationshipHashset = RelationshipDatabase.LoveRelationsHash;
+            else relationshipHashset = RelationshipDatabase.NonBuddyLoveRelationsHash;
             for (int i = 0; i < directRelations.Count; i++)
             {
                 DirectPawnRelation directPawnRelation = directRelations[i];
@@ -310,7 +311,7 @@ namespace Maux36.RimPsyche.Relationship
                 directRelations = initiator.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
-                    if (RelationDB.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def.shortHash) && (!directRelations[i].otherPawn.Destroyed))
                     {
                         initiator.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
                     }
@@ -322,7 +323,7 @@ namespace Maux36.RimPsyche.Relationship
                 directRelations = recipient.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
-                    if (RelationDB.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def.shortHash) && (!directRelations[i].otherPawn.Destroyed))
                     {
                         recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
                     }
@@ -330,7 +331,7 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         //Todo: multiplier for lessen cheated on or make new thought
-        public static void TryAddCheaterThought(Pawn pawn, Pawn cheater, float multiplier)
+        public static void TryAddCheaterThought(Pawn pawn, Pawn cheater, float multiplier = 1f)
         {
             if (!pawn.Dead && pawn.needs.mood != null)
             {
@@ -450,6 +451,7 @@ namespace Maux36.RimPsyche.Relationship
                     Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} consume raincheck");
                     initPsyche.Sexuality.ConsumeRainCheck(recipient);
                     reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+                    //TODO: Should Log
                     return true;
                 }
                 //Raincheck cannot be used now == just normal chance flirt. Continue as usual.
@@ -461,6 +463,11 @@ namespace Maux36.RimPsyche.Relationship
             packs.Add(sentence);
             GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedWith_Initiator, 1f);
             GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient, 1f);
+            Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
+        }
+        public static void ResolveFizzle(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef)
+        {
+            packs.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedFizzled);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
 
@@ -488,7 +495,10 @@ namespace Maux36.RimPsyche.Relationship
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
 
-            if (!RPR_InteractionUtility.NeedyForMakeout(init, reci))
+            if (!RPR_LovinUtility.NeedyForMakeout(init, reci))
+                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+
+            if (!RPR_LovinUtility.RecipientWillingForSteamy(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) && RPR_InteractionUtility.TryExecuteMakeout(init, reci))

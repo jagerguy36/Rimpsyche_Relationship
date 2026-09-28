@@ -142,4 +142,16 @@
     </rulePack>
   </RulePackDef>
 
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipFlirtedFizzled</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->It didn't quite land.</li>
+        <li>sent->[RECIPIENT_nameDef] smiled politely.</li>
+        <li>sent->The moment never quite came together.</li>
+        <li>sent->It fell flat.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
 </Defs>
