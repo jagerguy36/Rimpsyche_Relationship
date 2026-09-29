@@ -110,8 +110,7 @@
     <Compile Include="Jobs\JoinInBed\RPR_JobDriver_JoinInBedLovin.cs" />
     <Compile Include="Jobs\RPR_InteractionLord.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
-    <Compile Include="Interaction\RPR_InteractionWorker_MakeOfficial.cs" />
-    <Compile Include="Interaction\RPR_InteractionWorker_RomanceAttempt.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_AskToMoveIn.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Smitten.cs" />
     <Compile Include="Jobs\RPR_Interaction_JobDriver.cs" />
     <Compile Include="Jobs\RPR_Interaction_JobGiver.cs" />
@@ -148,6 +147,7 @@
   <Import Project="packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets" Condition="Exists('packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets')" />
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
+	<Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
     <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />

@@ -37,14 +37,14 @@ namespace Maux36.RimPsyche.Relationship
                 new TableDataGetter<Pawn>("gender", (Pawn p) => p.gender.GetLabel()),
                 new TableDataGetter<Pawn>("convo score", (Pawn p) => RPR_FlirtUtility.GetConvoScore(pawn, p, out int _)),
                 new TableDataGetter<Pawn>("my Approach", (Pawn p) => RelationshipApproach(pawn, p)),
-                new TableDataGetter<Pawn>("my Rom select", (Pawn p) => RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
+                new TableDataGetter<Pawn>("my Rom select", (Pawn p) => RPR_Utility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my Flirt select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_StartFlirt.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my sweet score", (Pawn p) => GetSweetScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my sweet chance", (Pawn p) => GetSweetSuccessChance(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my steamy score", (Pawn p) => GetSteamyScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("my steamy chance", (Pawn p) => GetSteamySuccessChance(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("their Approach", (Pawn p) => RelationshipApproach(p, pawn)),
-                new TableDataGetter<Pawn>("their Rom select", (Pawn p) => RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(p, pawn).ToString("F3")),
+                new TableDataGetter<Pawn>("their Rom select", (Pawn p) => RPR_Utility.RomanceWorker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their Flirt select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_StartFlirt.Worker.RandomSelectionWeight(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their sweet score", (Pawn p) => GetSweetScore(p, pawn).ToString("F3")),
                 new TableDataGetter<Pawn>("their sweet chance", (Pawn p) => GetSweetSuccessChance(p, pawn).ToString("F3")),
@@ -95,8 +95,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Steamy Score
             float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
-            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator);
             float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
 
@@ -129,7 +128,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Success Chance (Uses recipient's factors)
             float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
-            float flirtedScore = 0f; //TODO: 0.1f * flirted opinion. Successful flirts helps via flirtScore.
+            float flirtedScore = RPR_FlirtUtility.GetFlirtScore(initiator, recipient);
             float sweetBase = (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f))) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
@@ -139,21 +138,20 @@ namespace Maux36.RimPsyche.Relationship
         public static float GetSteamyScore(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-
-            float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            //TODO: Sexdrive should be extracted to a public method so that it can be patched if RJW or Intimacy is loaded
-            float initSexdrive = 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(initiator); //Same as  1/vanillaMtb (* sexdrive)
+            float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
             //Need should also affect this, so that desperate pawns prefer steamy
-            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float initNeedFactor = 1f;
+            float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
             return steamyScore;
         }
         public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient)
         {
+            var reciPsyche = recipient.compPsyche();
+
             //Success Chance (Uses recipient's factors)
-            float steamyBase = 1f;
-            float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
-            if (steamySuccessChance > 0f)
-                steamySuccessChance = RPR_FlirtUtility.AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
+            float reciSteamyFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            float steamySuccessChance = RPR_FlirtUtility.GetSteamySuccessChance(initiator, recipient, reciSteamyFactor);
             return steamySuccessChance;
         }
 

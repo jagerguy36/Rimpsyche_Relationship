@@ -95,13 +95,7 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var isDate = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Date);
             Log.Message($"GoToHookup called. isDate: {isDate}");
-            if (isDate)
-            {
-                //TODO: Better need check
-                float initNeed = RPR_FlirtUtility.GetSexNeed(initiator);
-                float reciNeed = RPR_FlirtUtility.GetSexNeed(recipient);
-                return (initNeed < 0.8f && reciNeed < 0.8f);
-            }
+            if (isDate) return RPR_LovinUtility.NeedyForMakeout(initiator, recipient);
             return false;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)

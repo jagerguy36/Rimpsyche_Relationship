@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -22,11 +23,11 @@ namespace Maux36.RimPsyche.Relationship
         //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
         public static bool InitiatorWillingForSteamy(Pawn initiator, Pawn recipient)
         {
-            return RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
+            return RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
         }
         public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
         {
-            return RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
+            return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
         }
         public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
         {
@@ -35,8 +36,33 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool NeedyForMakeout(Pawn pawn)
         {
-            if (RPR_FlirtUtility.GetSexNeed(pawn) >= 0.8f) return false;
+            if (GetSexNeed(pawn) >= 0.8f) return false;
             return true;
+        }
+        public static float GetSexNeed(Pawn pawn)
+        {
+            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
+            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
+            float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
+            if (tickDiff <= 0f)
+            {
+                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: 1 (canlovinTick : {pawn.mindState.canLovinTick})");
+                return 1f;
+            }
+            else
+            {
+                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: {Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick)} (canlovinTick : {pawn.mindState.canLovinTick})");
+                return Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick);
+                // right on canLovinTick --> 1
+                // milestoneHourTick past canLovinTick --> 0.5
+                // two milestoneHourtick past canLovinTick --> 0
+                // This means prime age pawn takes 1 day to deplete the need completely.
+
+            }
+        }
+        public static float GetSexdrive(Pawn pawn)
+        {
+            return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용.
         }
         public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
         {

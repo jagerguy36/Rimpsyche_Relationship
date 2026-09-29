@@ -126,11 +126,11 @@
         <baseOpinionOffset>-6</baseOpinionOffset>
       </li>
     </stages>
-    <thoughtToMake>RRPR_FlirtedFailed_RecipientMood</thoughtToMake>
+    <thoughtToMake>RPR_FlirtedFailed_RecipientMood</thoughtToMake>
   </ThoughtDef>
 
   <ThoughtDef>
-    <defName>RRPR_FlirtedFailed_RecipientMood</defName>
+    <defName>RPR_FlirtedFailed_RecipientMood</defName>
     <durationDays>2</durationDays>
     <stackLimit>5</stackLimit>
     <stackedEffectMultiplier>0.9</stackedEffectMultiplier>

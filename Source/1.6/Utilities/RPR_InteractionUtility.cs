@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
         public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
         public const int QuadrumTick = 15 * 60000;
         public const int YearTick = 60 * 60000;
-        public const float HangoutBaseConstant = 1f;
         public static float GetHangoutSuccessChance(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -20,16 +19,16 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
             float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
 
-            //If they are dating
+            //If they are dating: Make Official
             List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
                 if (directRelations[i].def == DefOfRPR.RPR_Date && directRelations[i].otherPawn == recipient)
                 {
                     int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
-                    float datedPeriodFactor = datedTick / YearTick;
+                    float datedPeriodFactor = datedTick / QuadrumTick; //Dates to Lovefriend typically takes a quadrum to reach.
                     Log.Message($"Hangout Chance case for Dates. Dated for {datedTick / 60000:F2} days.");
-                    return datedPeriodFactor * (1f - (1f / (Mathf.Max(convoScore, 4f) - 3f)));
+                    return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore);
                 }
             }
 
@@ -37,22 +36,11 @@ namespace Maux36.RimPsyche.Relationship
             float flirtedScore = RPR_FlirtUtility.GetFlirtScore(initiator, recipient);
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
-            return initRelationship * reciRelationship * (1f - (1f / (Mathf.Max(convoScore + flirtedScore, 4f) - 3f)));
+            return initRelationship * reciRelationship * GetBaseHangoutSuccesChance(convoScore + flirtedScore);
         }
-        public static float GetMakeOfficialChance(Pawn initiator, Pawn recipient)
+        public static float GetBaseHangoutSuccesChance(float score)
         {
-            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
-            List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
-            for (int i = 0; i < directRelations.Count; i++)
-            {
-                if (directRelations[i].def == DefOfRPR.RPR_Date && directRelations[i].otherPawn == recipient)
-                {
-                    int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
-                    float datedPeriodFactor = datedTick / YearTick;
-                    return datedPeriodFactor * (1f - (1f / (Mathf.Max(convoScore, 4f) - 3f)));
-                }
-            }
-            return 0f;
+            return (1f - (1f / (Mathf.Max(score, 4f) - 3f)));
         }
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
@@ -156,34 +144,26 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
             Log.Message($"relationDef: {relationDef?.defName}");
+            //Progress relationsihp
             if (relationDef == null)
             {
                 Log.Message("relationDef null case");
-                Messages.Message("Became Sweethearts", MessageTypeDefOf.NeutralEvent);
                 RPR_FlirtUtility.MakeSweetHearts(initiator, recipient);
             }
-            //Add sweetheart or date relationship
             else if (relationDef == DefOfRPR.RPR_Sweetheart)
             {
                 Log.Message("relationDef sweetheart case");
-                Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
-                initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
-                initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
+                RPR_FlirtUtility.MakeDates(initiator, recipient);
             }
             else if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
                 Log.Message("relationDef lovebuddy case");
-                Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
-                initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
-                initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
+                RPR_FlirtUtility.MakeDates(initiator, recipient);
             }
             else if (relationDef == DefOfRPR.RPR_Date)
             {
-                //TODO: check for slots
                 Log.Message("relationDef dating case");
-                Messages.Message("Made it official", MessageTypeDefOf.NeutralEvent);
-                initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
-                initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+                RPR_FlirtUtility.MakeLoveFriends(initiator, recipient);
             }
         }
         public static void ApplyMakeoutRelationshipOutcome(Pawn initiator, Pawn recipient)

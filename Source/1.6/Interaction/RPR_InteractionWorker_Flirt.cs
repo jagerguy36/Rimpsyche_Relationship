@@ -37,7 +37,7 @@ namespace Maux36.RimPsyche.Relationship
             if (reciPsyche.Enabled != true) return 0f;
 
             //Base flirt chance
-            float baseRomanceSelectionChance = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
@@ -85,13 +85,11 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
-            if (sweetSuccessChance > 0f && RPR_FlirtUtility.FulfilledRaincheck(initiator, initPsyche, recipient, reciPsyche))
+            if (sweetSuccessChance > 0f && RPR_FlirtUtility.FulfilledRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
                 return;
 
-            bool isDate = relationDef == DefOfRPR.RPR_Date;
-            bool established = isDate || relationDef == DefOfRPR.RPR_Sweetheart || relationDef == DefOfRPR.RPR_Lovebuddy;
+            //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore;
-
             if (isSweet && convoCount < 4)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
@@ -100,19 +98,55 @@ namespace Maux36.RimPsyche.Relationship
             float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
             InteractionDef logDef = isSweet ? DefOfRPR.RPR_RomanticInteraction_SweetFlirt : DefOfRPR.RPR_RomanticInteraction_SteamyFlirt;
 
+            float failLine = chance;
+            float extremeLine = 0.5f * chance;
+            bool established = false;
+            int failureMode = 0; //0: Normal, 1: Gentle 2: Fizzle
             // An existing relationship softens failure and widens the extreme-success window.
-            float failLine = established ? 0.5f + 0.5f * chance : chance;
-            float extremeLine = established ? chance : 0.5f * chance;
+            if (relationDef == DefOfRPR.RPR_Date)
+            {
+                failLine = 0.5f + 0.5f * chance;
+                extremeLine = chance;
+                failureMode = 2;
+                established = true;
+            }
+            else if (relationDef == DefOfRPR.RPR_Sweetheart)
+            {
+                if (isSweet)
+                {
+                    failLine = 0.5f + 0.5f * chance;
+                    extremeLine = chance;
+                    failureMode = 2;
+                }
+                else
+                {
+                    failureMode = 1;
+                }
+                established = true;
+            }
+            else if (relationDef == DefOfRPR.RPR_Lovebuddy && !isSweet)
+            {
+                if (!isSweet)
+                {
+                    failLine = 0.5f + 0.5f * chance;
+                    extremeLine = chance;
+                    failureMode = 1;
+                }
+                established = true;
+            }
 
             float rand = Rand.Value;
 
-            if (rand > failLine)
+            //Failure Case
+            if (rand > failLine || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
             {
-                if (isDate) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
+                if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
+                else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);
                 else RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef);
                 return;
             }
 
+            //Extreme Success. Do Activities or Become sweethearts if sweet+notEstablished
             RulePackDef sentence = rand < extremeLine
                 ? ExtremeSuccess(isSweet, established, initiator, initPsyche, recipient)
                 : DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;

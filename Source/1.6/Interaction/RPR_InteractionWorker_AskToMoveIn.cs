@@ -1,15 +1,13 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
-using UnityEngine;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    //TODO: Clean up. Vanilla RomanceAttempt is actually 'ask to move in' now.
-    //This interaction handles transition to the Vanilla Lovers system.
-    public class RPR_InteractionWorker_RomanceAttempt : InteractionWorker
+    //TODO: Actual Implementation
+    public class RPR_InteractionWorker_AskToMoveIn : InteractionWorker
     {
-        public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
+        public const int YearTick = 60 * 60000;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             DirectPawnRelation directRelation = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
@@ -17,15 +15,11 @@ namespace Maux36.RimPsyche.Relationship
             {
                 return 0f;
             }
-            //This should use custom chance.
-            //RomanceWorker.RandomSelectionWeight should only be called when checking for LF relationship, as it checks for existing lovers relationsihp.
-            //Further relationship after LF stage assumes it has gone over any requirement checks from RomanceWorker and only concerns with probability.
-            // float RomanceSelectionChance = RelationUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            float RomanceSelectionChance = 0.5f; //TODO: actually implement the logic
-            //Probably Relationship and how long they had been BF/LF for should be accounted for.
-            int initOpinion = initiator.relations.OpinionOf(recipient);
-            float opinionMult = Mathf.InverseLerp(5f, 100f, initOpinion);
-            return RomanceSelectionChance * opinionMult;
+
+            int InRelationshipTick = Find.TickManager.TicksGame - directRelation.startTicks;
+            float datedPeriodFactor = InRelationshipTick / YearTick; //Lovefriends typically takes about a year to move in
+            float RomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            return RomanceSelectionChance * datedPeriodFactor;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {

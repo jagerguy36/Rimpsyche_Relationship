@@ -63,6 +63,18 @@
     </logRulesInitiator>
   </InteractionDef>
 
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_Raincheck</defName>
+    <label>hangout</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] decided to make good of their raincheck.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
   <RulePackDef>
     <defName>Sentence_RimpsycheRelationshipFlirtedGood</defName>
     <rulePack>

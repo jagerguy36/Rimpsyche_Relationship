@@ -44,12 +44,15 @@ namespace Maux36.RimPsyche.Relationship
             };
             lovin.AddFinishAction(delegate
             {
-                //TODO: Makeout Thought
                 Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.GotSomeLovin);
                 if ((pawn.health != null && pawn.health.hediffSet != null && pawn.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)) || (Partner.health != null && Partner.health.hediffSet != null && Partner.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)))
                 {
-                    thought_Memory.moodPowerFactor = 1.5f;
+                    thought_Memory.moodPowerFactor = 0.75f;
                 }
+                else
+                {
+                    thought_Memory.moodPowerFactor = 0.5f;
+                }    
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
                 pawn.mindState.canLovinTick = Find.TickManager.TicksGame + RPR_LovinUtility.GenerateRandomMinTicksToNextLovin(base.pawn);
                 Log.Message($"{pawn.LabelShort} can lovin tick became: {pawn.mindState.canLovinTick} (+ {pawn.mindState.canLovinTick - Find.TickManager.TicksGame})");

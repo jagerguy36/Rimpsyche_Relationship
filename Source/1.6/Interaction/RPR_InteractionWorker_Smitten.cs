@@ -13,14 +13,14 @@ namespace Maux36.RimPsyche.Relationship
             //Already has a crush
             if (RPR_FlirtUtility.GetCrushPawnIdNumber(initiator) != -1) return 0f;
             //Currently has other romantic relationship
-            //TODO: Polyamorous ideology support
             if (RPR_FlirtUtility.AnyRomanticRelationExists(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();
             if (initPsyche.Enabled != true) return 0f;
-            float RomanceSelectionChance = RPR_FlirtUtility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            float initOpinion = initiator.relations.OpinionOf(recipient);
-            float opinionMult = Mathf.InverseLerp(0f, 50f, initOpinion);
-            return RomanceSelectionChance * opinionMult;
+            var ExistingRelationshipPressureFactor = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
+            float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
+            if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
+            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(40f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+            return initFlirtSelectionChance * ExistingRelationshipPressureFactor;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
