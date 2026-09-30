@@ -57,15 +57,27 @@ namespace Maux36.RimPsyche.Relationship
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
             if (initiator.lord != null || recipient.lord != null) return false;
-            var initPsyche = initiator.compPsyche();
-            var reciPsyche = recipient.compPsyche();
-            if (initPsyche == null || reciPsyche == null) return false;
-            if (60000 < initPsyche.Sexuality.TicksSinceLastHangout) return false;
-            if (60000 < reciPsyche.Sexuality.TicksSinceLastHangout) return false;
+            if (ActivitiesOnCoolDown(initiator, recipient)) return false;
             if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
+        }
+        public static bool ActivitiesOnCoolDown(Pawn initiator, Pawn recipient)
+        {
+            var initPsyche = initiator.compPsyche();
+            var reciPsyche = recipient.compPsyche();
+            if (initPsyche == null || reciPsyche == null) return true;
+            if (initPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            if (reciPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            return false;
+        }
+        public static bool ActivitiesOnCoolDown(CompPsyche initPsyche, CompPsyche reciPsyche)
+        {
+            if (initPsyche == null || reciPsyche == null) return true;
+            if (initPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            if (reciPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            return false;
         }
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
         {

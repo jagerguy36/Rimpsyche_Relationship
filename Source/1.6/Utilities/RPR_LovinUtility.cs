@@ -8,7 +8,6 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_LovinUtility
     {
-        //TODOs
         public static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
         {
             if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;

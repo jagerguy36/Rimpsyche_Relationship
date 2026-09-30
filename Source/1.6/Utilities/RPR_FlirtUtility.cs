@@ -74,6 +74,22 @@ namespace Maux36.RimPsyche.Relationship
             }
             return -1;
         }
+
+
+        //=======Steamy/Sweet Score=======
+
+        //[1] General Principle
+        //Convo score 5 is the baseline, 8 is the standard, 10 is ideal.
+
+        //[2] Sweet Inclined pawns with rejection
+        //Combined factors can nudge sweet~steamy to become *0.51 ~ [1] ~ *1.917.
+        //-> With 5 steamyScore, convoScore has to be > 2.55 ~ [5] ~ 9.583 to allow sweet.
+
+        //[3] Extremely steamy inclined pawns will attempt steamy even when convo avg 8
+        //With 0 relationship, the sweetScore standard 8 falls short in extremely steamy case.
+        //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
+
+        //=============================
         public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out PawnRelationDef relationDef, out int convoCount)
         {
             //Sweet Score
@@ -301,7 +317,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (!pawn.Dead && pawn.needs.mood != null)
             {
-                //TODO: Make a new cheated on thought?
                 Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(DefOfRPR.RPR_DateChoseSomeoneElse);
                 thought_Memory.moodPowerFactor = 0.25f;
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, cheater);
@@ -355,16 +370,6 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
             return tmpExistingLovePartners;
-        }
-
-
-        //TODO
-        public static void CleanUpRelationships(Pawn pawn)
-        {
-            //Check for relationship.
-            //Clean up based on the criteria (SH 30 days Date 30 Days, LB last HU 30 days)
-            //Criteria controllable in the setting
-            return;
         }
         public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)
         {
@@ -429,6 +434,11 @@ namespace Maux36.RimPsyche.Relationship
             }
             return false;
         }
+        public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
+        {
+            initPsyche.Sexuality.Notify_Flirted();
+            reciPsyche.Sexuality.Notify_Flirted();
+        }
         public static void ResolveSuccess(Pawn init, Pawn reci, List<RulePackDef> packs, RulePackDef sentence, InteractionDef logDef)
         {
             packs.Add(sentence);
@@ -450,7 +460,7 @@ namespace Maux36.RimPsyche.Relationship
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         /// Start a hangout now, or promise one. Returns the sentence that describes what happened.
-        public static RulePackDef TryHangoutOrRaincheck(Pawn init, CompPsyche initPsyche, Pawn reci)
+        public static RulePackDef TryHangoutOrRaincheck(Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
@@ -458,6 +468,9 @@ namespace Maux36.RimPsyche.Relationship
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_InteractionUtility.TryExecuteHangout(init, reci, true))
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout;
+
+            if (RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche))
+                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
 
             initPsyche.Sexuality.GiveRainCheck(reci);
             return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater;

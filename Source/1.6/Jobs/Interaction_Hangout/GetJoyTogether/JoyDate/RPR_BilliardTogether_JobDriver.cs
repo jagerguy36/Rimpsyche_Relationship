@@ -38,7 +38,9 @@ namespace Maux36.RimPsyche.Relationship
             Toil chooseCell = Toils_Misc.FindRandomAdjacentReachableCell(BuildingInd, TargetIndex.B);
             yield return chooseCell;
             yield return Toils_Reserve.Reserve(TargetIndex.B);
-            yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+            Toil gotoShotPlace  = Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+            gotoShotPlace.socialMode = RandomSocialMode.Off;
+            yield return gotoShotPlace;
             yield return MakeShotToil();
             yield return Toils_Reserve.Release(TargetIndex.B);
             yield return Toils_Jump.Jump(chooseCell);

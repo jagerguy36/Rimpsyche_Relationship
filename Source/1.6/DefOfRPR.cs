@@ -25,6 +25,8 @@ namespace Maux36.RimPsyche.Relationship
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookup;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookupLater;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedFizzled;
+        public static RulePackDef Sentence_RimpsycheRelationshipMoveInAccepted;
+        public static RulePackDef Sentence_RimpsycheRelationshipMoveInDeclined;
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith_Initiator;
@@ -34,6 +36,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_FlirtedFailed_RecipientMood;
         public static ThoughtDef RPR_HadHangout;
         public static ThoughtDef RPR_DateChoseSomeoneElse;
+        public static ThoughtDef RPR_MoveInDeclined;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
         public static RPR_HangoutDef RPR_JoyDateHangout;
