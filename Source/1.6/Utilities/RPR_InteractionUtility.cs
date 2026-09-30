@@ -26,7 +26,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (directRelations[i].def == DefOfRPR.RPR_Date && directRelations[i].otherPawn == recipient)
                 {
                     int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
-                    float datedPeriodFactor = datedTick / QuadrumTick; //Dates to Lovefriend typically takes a quadrum to reach.
+                    float datedPeriodFactor = datedTick / (float)QuadrumTick; //Dates to Lovefriend typically takes a quadrum to reach.
                     Log.Message($"Hangout Chance case for Dates. Dated for {datedTick / 60000:F2} days.");
                     return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore);
                 }

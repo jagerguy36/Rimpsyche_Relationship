@@ -4,4 +4,7 @@
   <LetterLabelSmitten>Smitten</LetterLabelSmitten>
   <LetterSmitten>{INITIATOR_nameDef} will be more likely to try to woo {RECIPIENT_nameDef}.</LetterSmitten>
 
+  <RPR_LetterLabelMovedIn>Moving in together</RPR_LetterLabelMovedIn>
+  <RPR_LetterMovedIn>{INITIATOR_nameDef} asked {RECIPIENT_nameDef} to move in, and {RECIPIENT_pronoun} said yes.\n\nThey are now lovers and will share a bed.</RPR_LetterMovedIn>
+
 </LanguageData>

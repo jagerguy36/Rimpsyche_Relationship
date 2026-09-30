@@ -166,4 +166,38 @@
     </rulePack>
   </RulePackDef>
 
+  <InteractionDef>
+    <defName>RPR_AskToMoveIn</defName>
+    <label>ask to move in</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_AskToMoveIn</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to move in together.</li>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] if [RECIPIENT_pronoun] wanted to share a home.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipMoveInAccepted</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] said yes, and they're moving in together.</li>
+        <li>sent->[RECIPIENT_nameDef] didn't need to think about it.</li>
+        <li>sent->They agreed it was time to share a home.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipMoveInDeclined</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] wasn't ready yet.</li>
+        <li>sent->[RECIPIENT_nameDef] asked for a little more time.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
 </Defs>

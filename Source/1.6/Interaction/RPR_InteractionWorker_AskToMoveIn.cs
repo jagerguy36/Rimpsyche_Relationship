@@ -4,36 +4,80 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    //TODO: Actual Implementation
     public class RPR_InteractionWorker_AskToMoveIn : InteractionWorker
     {
-        public const int YearTick = 60 * 60000;
+        private const float BaseSelectionWeight = 0.4f;
+        private const float BaseAcceptanceChance = 0.9f;
+        private const int DaysInYear = 60;
+        private const float DaysInYearFloat = (float)DaysInYear;
+
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
-            DirectPawnRelation directRelation = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
-            if (directRelation == null)
-            {
-                return 0f;
-            }
+            DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            if (rel == null) return 0f;
+            if (initiator.Inhumanized()) return 0f;
+            if (RPR_Utility.HasMemoryOf(initiator, recipient, DefOfRPR.RPR_MoveInDeclined)) return 0f;
 
-            int InRelationshipTick = Find.TickManager.TicksGame - directRelation.startTicks;
-            float datedPeriodFactor = InRelationshipTick / YearTick; //Lovefriends typically takes about a year to move in
-            float RomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
-            return RomanceSelectionChance * datedPeriodFactor;
+            float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
+            float w = BaseSelectionWeight;
+            w *= Mathf.InverseLerp(0f, DaysInYearFloat, days); //Lovefriends typically takes about a year to move in
+            w *= Mathf.InverseLerp(0f, 60f, initiator.relations.OpinionOf(recipient));
+            if (recipient.relations.OpinionOf(initiator) < 0) w *= 0.3f;
+            HediffWithTarget hediffWithTarget = (HediffWithTarget)initiator.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicLove);
+            if (hediffWithTarget != null && hediffWithTarget.target == recipient)
+            {
+                w *= 10f;
+            }
+            if (initiator.health.hediffSet.HasPregnancyHediff() || recipient.health.hediffSet.HasPregnancyHediff()) w *= 3f;
+            foreach (Pawn child in initiator.relations.Children)
+            {
+                if (child.DevelopmentalStage.Baby() && !child.Dead && recipient.relations.Children.Contains(child))
+                {
+                    w *= 2f;
+                    break;
+                }
+            }
+            return w;
         }
+
+        public static float AcceptanceChance(Pawn initiator, Pawn recipient)
+        {
+            if (recipient.Inhumanized()) return 0f;
+            float chance = BaseAcceptanceChance * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
+            if (RPR_Utility.HasMemoryOf(recipient, initiator, ThoughtDefOf.CheatedOnMe)) chance *= 0.2f;
+            return chance;
+        }
+
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-
             letterText = null;
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
-            // initiator.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
-            // This should be transpiled into Interacted.
-            // RelationUtility.RomanceWorker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets); [X]
 
-            // Don't use vanilla RomanceAttempt.interacted here, as that was already done when creating LF relation.
-            // Here it should only set the relationship to Lovers, and readjust bed sharing and assignment.
+            bool accepted = Rand.Value < AcceptanceChance(initiator, recipient);
+
+            if (accepted)
+            {
+                initiator.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+                initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
+
+                RPR_Utility.RemoveMemoryBothWays(initiator, recipient, DefOfRPR.RPR_MoveInDeclined);
+                LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipMoveInAccepted);
+                if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+                {
+                    letterLabel = "RPR_LetterLabelMovedIn".Translate();
+                    letterDef   = LetterDefOf.PositiveEvent;
+                    letterText  = ("RPR_LetterMovedIn").Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT"));
+                    lookTargets = new LookTargets(initiator, recipient);
+                }
+            }
+            else
+            {
+                initiator.needs.mood?.thoughts.memories.TryGainMemory(DefOfRPR.RPR_MoveInDeclined, recipient);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipMoveInDeclined);
+            }
         }
     }
 }
