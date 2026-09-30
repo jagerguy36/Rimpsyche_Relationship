@@ -243,8 +243,6 @@ namespace Maux36.RimPsyche.Relationship
         public static void MakeLoveFriends(Pawn initiator, Pawn recipient)
         {
             Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
-            //bool initHadSlot = true;
-            //bool reciHadSlot = true;
             List<DirectPawnRelation> directRelations;
             RPR_Utility.RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
             RPR_Utility.RomanceWorker.BreakLoverAndFianceRelations(recipient, out var oldLoversAndFiances2);
@@ -261,31 +259,29 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
 
-
-            //Current implmentation means there is no culling when the non-comm rel was already in cheating lane.
-            //But does this make sense??
-
-            //init had one slot that was just filled: cull other non-romantic relationships
-            if (oldLoversAndFiances.Count == 0 && !HasAvailablePartnerSlot(initiator))
+            //cull other non-committed relationships at make official point
+            if (!HasAvailablePartnerSlot(initiator))
             {
                 directRelations = initiator.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def.shortHash) && (!directRelations[i].otherPawn.Destroyed))
                     {
-                        //Add disappointed thought to dates
+                        if (directRelations[i].def == DefOfRPR.RPR_Date)
+                                TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
                         initiator.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
                     }
                 }
             }
-            //reci had one slot that was just filled: cull other non-romantic relationships
-            if (oldLoversAndFiances.Count == 0 && !HasAvailablePartnerSlot(recipient))
+            if (!HasAvailablePartnerSlot(recipient))
             {
                 directRelations = recipient.relations.DirectRelations;
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def.shortHash) && (!directRelations[i].otherPawn.Destroyed))
                     {
+                        if (directRelations[i].def == DefOfRPR.RPR_Date)
+                                TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
                         recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
                     }
                 }
@@ -306,7 +302,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!pawn.Dead && pawn.needs.mood != null)
             {
                 //TODO: Make a new cheated on thought?
-                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.CheatedOnMe);
+                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(DefOfRPR.RPR_DateChoseSomeoneElse);
                 thought_Memory.moodPowerFactor = 0.25f;
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, cheater);
             }

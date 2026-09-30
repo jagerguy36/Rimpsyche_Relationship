@@ -228,4 +228,34 @@
     </stages>
   </ThoughtDef>
 
+  <ThoughtDef>
+    <defName>RPR_DateChoseSomeoneElse</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>20</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>let me down</label>
+        <baseOpinionOffset>-12</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_DateChoseSomeoneElseMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_DateChoseSomeoneElseMood</defName>
+    <durationDays>5.0</durationDays>
+    <stackLimit>2</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>disappointed by {0}</label>
+        <description>I thought we were going somewhere. I guess not.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
 </Defs>
