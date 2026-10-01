@@ -19,10 +19,10 @@ namespace Maux36.RimPsyche.Relationship
                 Pawn actor = toil.actor;
                 if (reserve)
                 {
-                    actor.ReserveSittableOrSpot(destination, actor.Touch);
+                    actor.ReserveSittableOrSpot(destination, actor.CurJob);
                     actor.Map.pawnDestinationReservationManager.Reserve(actor, actor.CurJob, destination);
                 }
-                actor.pather.StartPath(destination, PathEndMode.OnCell);
+                actor.pather.StartPath(destination, PathEndMode.Touch);
             };
             toil.defaultCompleteMode = ToilCompleteMode.PatherArrival;
             return toil;

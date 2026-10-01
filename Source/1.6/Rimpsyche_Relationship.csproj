@@ -83,6 +83,8 @@
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_HangoutWorker.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\MingleTogether\Old_RPR_DineTogether_JobDriver.cs" />
+    <Compile Include="Jobs\Interaction_Hangout\MingleTogether\RPR_MingleTogether_HangoutLord.cs" />
+    <Compile Include="Jobs\Interaction_Hangout\MingleTogether\RPR_MingleTogether_HangoutWorker.cs" />
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\JobDrivers\RPR_DrinkTogether_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\JobDrivers\RPR_RelaxTogether_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\RPR_SeatedDate_HangoutLord.cs" />
@@ -147,7 +149,7 @@
   <Import Project="packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets" Condition="Exists('packages\Krafs.Publicizer.2.3.0\build\Krafs.Publicizer.targets')" />
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
-	<Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
     <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />

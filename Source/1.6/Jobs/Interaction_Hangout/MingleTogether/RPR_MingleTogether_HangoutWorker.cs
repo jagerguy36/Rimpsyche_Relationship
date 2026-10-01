@@ -1,3 +1,9 @@
+using Verse;
+using RimWorld;
+using Verse.AI.Group;
+using Verse.AI;
+using System.Collections.Generic;
+
 namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_MingleTogether_HangoutWorker : RPR_HangoutWorker
@@ -124,15 +130,6 @@ namespace Maux36.RimPsyche.Relationship
             if (!p.SafeTemperatureRange().Includes(c.GetTemperature(map))) return false;
             if (map.gameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout) && !c.Roofed(map)) return false;
             return true;
-        }
-
-        /// Why nothing worked — judged from where they are, so the player knows what to fix.
-        private static MingleFailReason Diagnose(Pawn a, Pawn b, IntVec3 mid)
-        {
-            float temp = mid.GetTemperature(a.Map);
-            if (temp < Mathf.Max(a.SafeTemperatureRange().min, b.SafeTemperatureRange().min)) return MingleFailReason.TooCold;
-            if (temp > Mathf.Min(a.SafeTemperatureRange().max, b.SafeTemperatureRange().max)) return MingleFailReason.TooHot;
-            return MingleFailReason.Unsafe;
         }
     }
 }
