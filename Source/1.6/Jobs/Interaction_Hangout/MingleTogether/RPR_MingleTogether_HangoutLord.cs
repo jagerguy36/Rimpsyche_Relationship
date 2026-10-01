@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public RPR_MingleTogether_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
         {
-            // Same as seated dates — duration drives how many conversations feed the score.
             durationTicks = Rand.RangeInclusive(2000, 3500);
             logNameOverride = "Mingle";
         }

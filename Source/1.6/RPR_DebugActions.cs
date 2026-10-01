@@ -198,6 +198,27 @@ namespace Maux36.RimPsyche.Relationship
                 }
             );
         }
+        [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
+        public static void TestMingle(Pawn initiator)
+        {
+            DebugTools.curTool = new DebugTool("Select recipient",
+                delegate
+                {
+                    IntVec3 cell = UI.MouseCell();
+                    if (!cell.InBounds(Find.CurrentMap)) return;
+                    foreach (Thing thing in Find.CurrentMap.thingGrid.ThingsAt(cell))
+                    {
+                        if (thing is Pawn recipient && recipient != initiator)
+                        {
+                            Log.Message($"Debug Mingle test: {initiator.LabelShort} -> {recipient.LabelShort}");
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_MingleHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                                Log.Message($"Can't do activities now.");
+                            return;
+                        }
+                    }
+                }
+            );
+        }
 
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
         public static void TestHookup(Pawn initiator)

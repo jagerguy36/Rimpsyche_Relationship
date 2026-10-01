@@ -1,15 +1,15 @@
-using Verse;
 using RimWorld;
-using Verse.AI.Group;
-using Verse.AI;
 using System.Collections.Generic;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_MingleTogether_HangoutWorker : RPR_HangoutWorker
     {
         private const float MaxSpotDist = 40f;
-        private const float SafeSearchRadius = 12f;
+        public const float WanderRadius = 4f;
 
         // Never chosen on its own — only reached as a raincheck's last resort.
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
@@ -25,11 +25,9 @@ namespace Maux36.RimPsyche.Relationship
         {
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
 
-            if (!TryFindComfortableGatherSpot(a, b, mid, out IntVec3 center) && !TryFindSafeCellNear(a, b, mid, out center))
+            if (!TryFindGatherSpotCells(a, b, mid, out IntVec3 center, out IntVec3 cellA, out IntVec3 cellB)
+                && !TryFindFallbackCells(a, b, mid, out center, out cellA, out cellB))
                 return false;
-
-            IntVec3 cellA = center;
-            IntVec3 cellB = FindNeighbourCell(center, b, cellA);
 
             var lordJob = new RPR_MingleTogether_HangoutLord(a, b);
             lordJob.isRomantic = isRomantic;
@@ -40,96 +38,85 @@ namespace Maux36.RimPsyche.Relationship
             Job jobA = JobMaker.MakeJob(DefOfRPR.RPR_MingleTogether, center, cellA);
             Job jobB = JobMaker.MakeJob(DefOfRPR.RPR_MingleTogether, center, cellB);
 
-            // Recipient first — this runs inside the initiator's interaction tick.
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             return true;
         }
-
-        // ---------- spot finding ----------
-
-        private static bool TryFindComfortableGatherSpot(Pawn a, Pawn b, IntVec3 mid, out IntVec3 cell)
+        private static readonly List<IntVec3> tmpSpots = [];
+        public static bool TryFindGatherSpotCells(Pawn a, Pawn b, IntVec3 mid, out IntVec3 root, out IntVec3 cellA, out IntVec3 cellB)
         {
-            cell = IntVec3.Invalid;
+            root = cellA = cellB = IntVec3.Invalid;
             Map map = a.Map;
-            var spots = map.gatherSpotLister.activeSpots;
-            float bestDist = float.MaxValue;
 
+            tmpSpots.Clear();
+            var spots = map.gatherSpotLister.activeSpots;
             for (int i = 0; i < spots.Count; i++)
             {
                 Thing t = spots[i].parent;
-                float d = t.Position.DistanceToSquared(mid);
-                if (d >= bestDist || d > MaxSpotDist * MaxSpotDist) continue;
-                if (t.IsForbidden(a) || t.IsForbidden(b) || t.Fogged()) continue;
-                if (!t.IsSociallyProper(a) || !t.IsSociallyProper(b)) continue;
-
-                // Gather spots are often furniture; stand beside it.
-                if (!CellFinder.TryFindRandomCellNear(t.Position, map, 2, c => c.Standable(map), out IntVec3 stand))
-                    continue;
-                if (!IsComfortable(stand, a) || !IsComfortable(stand, b)) continue;
-                if (!a.CanReach(stand, PathEndMode.OnCell, Danger.None)) continue;
-                if (!b.CanReach(stand, PathEndMode.OnCell, Danger.None)) continue;
-
-                cell = stand;
-                bestDist = d;
+                IntVec3 p = t.Position;
+                if (t.Position.DistanceToSquared(mid) > MaxSpotDist * MaxSpotDist) continue;
+                if (t.IsForbidden(a) && a.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
+                if (t.IsForbidden(b) && b.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
+                tmpSpots.Add(p);
             }
-            return cell.IsValid;
-        }
+            tmpSpots.SortBy(p => p.DistanceToSquared(mid));
 
-        private static bool TryFindSafeCellNear(Pawn a, Pawn b, IntVec3 mid, out IntVec3 cell)
-        {
-            Map map = a.Map;
-            int count = GenRadial.NumCellsInRadius(SafeSearchRadius);
-
-            // RadialPattern is ordered nearest-first, so the first hit is the closest.
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < tmpSpots.Count; i++)
             {
-                IntVec3 c = mid + GenRadial.RadialPattern[i];
-                if (!c.InBounds(map) || !c.Standable(map) || c.Fogged(map)) continue;
-                if (c.IsForbidden(a) || c.IsForbidden(b)) continue;
-                if (!IsSafe(c, a) || !IsSafe(c, b)) continue;
-                if (!a.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;   // expensive checks last
-                if (!b.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
-
-                cell = c;
-                return true;
+                if (TryFindPairCells(tmpSpots[i], a, b, out cellA, out cellB))
+                {
+                    root = tmpSpots[i];
+                    a.Map.debugDrawer.FlashCell(root, 0.25f, "Gatherspot found");
+                    return true;
+                }
             }
-            cell = IntVec3.Invalid;
+            Log.Message("Finding gather spot failed");
             return false;
         }
-
-        private static IntVec3 FindNeighbourCell(IntVec3 center, Pawn pawn, IntVec3 exclude)
+        public static bool TryFindPairCells(IntVec3 wanderRoot, Pawn a, Pawn b, out IntVec3 cellA, out IntVec3 cellB)
         {
-            Map map = pawn.Map;
-            foreach (IntVec3 c in GenAdj.CellsAdjacent8Way(new TargetInfo(center, map)))
+            cellA = IntVec3.Invalid;
+            cellB = IntVec3.Invalid;
+            IntVec3 firstCell = RCellFinder.RandomWanderDestFor(a, wanderRoot, WanderRadius, WanderRoomUtility.IsValidWanderDest, PawnUtility.ResolveMaxDanger(a, Danger.None));
+            if (!firstCell.IsValid) return false;
+            IntVec3 secondCell = RCellFinder.RandomWanderDestFor(b, wanderRoot, WanderRadius, (pawn, loc, root) => loc != firstCell && WanderRoomUtility.IsValidWanderDest(pawn, loc, root), PawnUtility.ResolveMaxDanger(b, Danger.None));
+            if (!secondCell.IsValid) return false;
+            cellA = firstCell;
+            cellB = secondCell;
+            return true;
+        }
+        public static bool TryFindFallbackCells(Pawn a, Pawn b, IntVec3 mid, out IntVec3 root, out IntVec3 cellA, out IntVec3 cellB)
+        {
+            root = cellA = cellB = IntVec3.Invalid;
+            var fallbackRoot = BestCloseWanderRootForTwo(mid, a, b);
+            if (fallbackRoot!=IntVec3.Invalid && TryFindPairCells(fallbackRoot, a, b, out cellA, out cellB))
             {
-                if (c == exclude || !c.InBounds(map) || !c.Standable(map)) continue;
-                if (!IsSafe(c, pawn) || !pawn.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
-                return c;
+                a.Map.debugDrawer.FlashCell(fallbackRoot, 0.25f, "FallbackCenter");
+                root = fallbackRoot;
+                return true;
             }
-            return center;   // sharing a cell is fine as a fallback
+            return false;
         }
-
-        // ---------- safety tiers ----------
-
-        /// Pleasant: inside the comfortable range, and outdoors only if it's nice out.
-        private static bool IsComfortable(IntVec3 c, Pawn p)
+        public static IntVec3 BestCloseWanderRootForTwo(IntVec3 trueWanderRoot, Pawn a, Pawn b)
         {
-            Map map = p.Map;
-            if (c.VacuumConcernTo(p)) return false;
-            if (!p.ComfortableTemperatureRange().Includes(c.GetTemperature(map))) return false;
-            if (c.GetRoom(map)?.PsychologicallyOutdoors == true && !JoyUtility.EnjoyableOutsideNow(p)) return false;
-            return true;
+            var map = a.Map;
+            for (int i = 0; i < 50; i++)
+            {
+                IntVec3 intVec = ((i >= 8) ? (trueWanderRoot + GenRadial.RadialPattern[i - 8 + 1] * 7) : (trueWanderRoot + GenRadial.RadialPattern[i]));
+                if (intVec.InBounds(map) &&
+                    intVec.WalkableBy(map, a) &&
+                    intVec.WalkableBy(map, b) &&
+                    a.CanReach(intVec, PathEndMode.OnCell, Danger.Some) &&
+                    b.CanReach(intVec, PathEndMode.OnCell, Danger.Some))
+                {
+                    return intVec;
+                }
+            }
+            return IntVec3.Invalid;
         }
-
-        /// Merely survivable: chilly is fine, frostbite isn't.
-        private static bool IsSafe(IntVec3 c, Pawn p)
+        public static IntVec3 GetExactWanderDest(Pawn pawn, IntVec3 wanderRoot)
         {
-            Map map = p.Map;
-            if (c.VacuumConcernTo(p)) return false;
-            if (!p.SafeTemperatureRange().Includes(c.GetTemperature(map))) return false;
-            if (map.gameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout) && !c.Roofed(map)) return false;
-            return true;
+            return RCellFinder.RandomWanderDestFor(pawn, wanderRoot, WanderRadius, WanderRoomUtility.IsValidWanderDest, PawnUtility.ResolveMaxDanger(pawn, Danger.None));
         }
     }
 }

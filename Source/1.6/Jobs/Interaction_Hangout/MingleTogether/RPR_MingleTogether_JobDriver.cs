@@ -1,9 +1,5 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Verse;
 using Verse.AI;
 
@@ -14,9 +10,9 @@ namespace Maux36.RimPsyche.Relationship
         private const TargetIndex CenterInd = TargetIndex.A;   // where they're spending time
         private const TargetIndex StartInd  = TargetIndex.B;   // this pawn's own starting cell
 
-        private const float WanderRadius = 4f;
+        private const float WanderRadius = RPR_MingleTogether_HangoutWorker.WanderRadius;
         private const float StayNearPartner = 5f;   // keeps them inside interaction range
-        private const int   StrollIntervalTicks = 300;
+        private const int   StrollIntervalTicks = 600;
 
         private IntVec3 Center => job.GetTarget(CenterInd).Cell;
         private IntVec3 Start  => job.GetTarget(StartInd).Cell;
@@ -28,8 +24,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             this.AddEndCondition(() => (LordJob == null) ? JobCondition.Incompletable : JobCondition.Ongoing);
 
-            yield return MakeGatherToil(Start);
-            yield return MakeMillAroundToil(Start);
+            yield return MakeGatherToil(Center, false);
+            yield return MakeMillAroundToil(Center);
             yield return Toils_Goto.GotoCell(Start, PathEndMode.OnCell);
             yield return GetReadyAndWait(Start);
             yield return MakeMingleToil();
@@ -42,6 +38,7 @@ namespace Maux36.RimPsyche.Relationship
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.handlingFacing = true;
             toil.socialMode = RandomSocialMode.Off;
+            job.locomotionUrgency = LocomotionUrgency.Amble;
 
             toil.initAction = () =>
             {
