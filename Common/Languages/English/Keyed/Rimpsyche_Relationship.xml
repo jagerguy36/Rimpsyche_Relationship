@@ -7,4 +7,6 @@
   <RPR_LetterLabelMovedIn>Moving in together</RPR_LetterLabelMovedIn>
   <RPR_LetterMovedIn>{INITIATOR_nameDef} asked {RECIPIENT_nameDef} to move in, and {RECIPIENT_pronoun} said yes.\n\nThey are now lovers and will share a bed.</RPR_LetterMovedIn>
 
+  <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>
+
 </LanguageData>

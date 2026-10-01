@@ -73,7 +73,7 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
-            if (sweetSuccessChance > 0f && RPR_FlirtUtility.FulfilledRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
+            if (sweetSuccessChance > 0f && RPR_FlirtUtility.TryRedeemRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
             {
                 RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
                 return;
@@ -116,7 +116,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 established = true;
             }
-            else if (relationDef == DefOfRPR.RPR_Lovebuddy && !isSweet)
+            else if (relationDef == DefOfRPR.RPR_Lovebuddy)
             {
                 if (!isSweet)
                 {

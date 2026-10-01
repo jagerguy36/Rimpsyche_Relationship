@@ -417,22 +417,29 @@ namespace Maux36.RimPsyche.Relationship
                 return true;
             return false;
         }
-
-        public static bool FulfilledRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
+        public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
         {
-            if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
+            if (!RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
+            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
+
+            bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)
+                        || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
+
+            // The promise resolves here either way: kept, or proven impossible.
+            initPsyche.Sexuality.ConsumeRainCheck(recipient);
+            reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+
+            if (started)
             {
-                if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
-                {
-                    Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} consume raincheck");
-                    initPsyche.Sexuality.ConsumeRainCheck(recipient);
-                    reciPsyche.Sexuality.ConsumeRainCheck(initiator);
-                    Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Raincheck, initiator, recipient, packs));
-                    return true;
-                }
-                //Raincheck cannot be used now == just normal chance flirt. Continue as usual.
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Raincheck, initiator, recipient, packs));
             }
-            return false;
+            else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+            {
+                Messages.Message("RPR_MingleFailed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")),
+                    new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
+            }
+
+            return true;
         }
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {

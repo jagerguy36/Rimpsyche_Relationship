@@ -1,117 +1,94 @@
-﻿//using RimWorld;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Text;
-//using System.Threading.Tasks;
-//using Verse;
-//using Verse.AI;
+﻿using RimWorld;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Verse;
+using Verse.AI;
 
-//namespace Maux36.RimPsyche.Relationship
-//{
-//    public class RPR_JobDriver_Date : JobDriver
-//    {
-//        protected const int ChitchatInterval = 320;
-//        protected const float ArrivalRadius = 5f;
+namespace Maux36.RimPsyche.Relationship
+{
+   public class RPR_MingleTogether_JobDriver : RPR_HangoutJobDriver
+    {
+        private const TargetIndex CenterInd = TargetIndex.A;   // where they're spending time
+        private const TargetIndex StartInd  = TargetIndex.B;   // this pawn's own starting cell
 
-//        protected RPR_DineTogether_HangoutLord LordJob => pawn.GetLord()?.LordJob as RPR_DineTogether_HangoutLord;
+        private const float WanderRadius = 4f;
+        private const float StayNearPartner = 5f;   // keeps them inside interaction range
+        private const int   StrollIntervalTicks = 300;
 
-//        /// Walk to the rendezvous and mill about until both pawns have arrived.
-//        protected Toil MakeGatherToil()
-//        {
-//            Toil toil = ToilMaker.MakeToil("RPR_DateGather");
-//            toil.defaultCompleteMode = ToilCompleteMode.Never;
-//            toil.socialMode = RandomSocialMode.Normal;
-//            toil.tickIntervalAction = delegate (int delta)
-//            {
-//                var lj = LordJob;
-//                if (lj == null) { EndJobWith(JobCondition.Incompletable); return; }
+        private IntVec3 Center => job.GetTarget(CenterInd).Cell;
+        private IntVec3 Start  => job.GetTarget(StartInd).Cell;
 
-//                IntVec3 anchor = TargetLocA;
+        // No venue, no seat — nothing to reserve, so this can't fail on a conflict.
+        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
-//                if (pawn.Position.InHorDistOf(anchor, ArrivalRadius))
-//                    lj.Notify_Arrived(pawn);
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.AddEndCondition(() => (LordJob == null) ? JobCondition.Incompletable : JobCondition.Ongoing);
 
-//                if (!pawn.pather.Moving && pawn.IsHashIntervalTick(90, delta))
-//                {
-//                    IntVec3 c = RCellFinder.RandomWanderDestFor(pawn, anchor, 4f,
-//                        (p, dest, root) => dest.Standable(p.Map) && !dest.IsForbidden(p),
-//                        Danger.None);
-//                    if (c.IsValid && c != pawn.Position)
-//                        pawn.pather.StartPath(c, PathEndMode.OnCell);
-//                }
-//            };
-//            toil.AddEndCondition(() =>
-//                (LordJob?.CheckDateStart() ?? false) ? JobCondition.Succeeded : JobCondition.Ongoing);
-//            return toil;
-//        }
+            yield return MakeGatherToil(Start);
+            yield return MakeMillAroundToil(Start);
+            yield return Toils_Goto.GotoCell(Start, PathEndMode.OnCell);
+            yield return GetReadyAndWait(Start);
+            yield return MakeMingleToil();
+        }
 
-//        /// Shared social behaviour. Never self-completes — the lord decides when it's over.
-//        protected Toil MakeSocializeToil(bool faceSpot)
-//        {
-//            Toil toil = ToilMaker.MakeToil("RPR_DateSocialize");
-//            toil.defaultCompleteMode = ToilCompleteMode.Never;
-//            toil.handlingFacing = true;
-//            toil.socialMode = RandomSocialMode.SuperActive;
-//            toil.tickIntervalAction = delegate (int delta)
-//            {
-//                Pawn partner = LordJob?.Other(pawn);
-//                if (partner == null || partner.Dead || !partner.Spawned)
-//                {
-//                    EndJobWith(JobCondition.Incompletable);
-//                    return;
-//                }
+        /// Like MakeSocializeToil, but they drift around together instead of sitting.
+        private Toil MakeMingleToil()
+        {
+            Toil toil = ToilMaker.MakeToil("RPR_Mingle");
+            toil.defaultCompleteMode = ToilCompleteMode.Never;
+            toil.handlingFacing = true;
+            toil.socialMode = RandomSocialMode.Off;
 
-//                if (faceSpot) pawn.rotationTracker.FaceCell(SpotCell);
-//                else pawn.rotationTracker.FaceTarget(partner);
+            toil.initAction = () =>
+            {
+                var compPsyche = pawn.compPsyche();
+                if (compPsyche?.Enabled == true)
+                    chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
+            };
 
-//                pawn.GainComfortFromCellIfPossible(delta);
-//                JoyUtility.JoyTickCheckEnd(pawn, delta, JoyTickFullJoyAction.None);
+            toil.tickIntervalAction = delegate (int delta)
+            {
+                Pawn partner = LordJob?.Other(pawn);
+                if (partner == null || partner.Dead || !partner.Spawned)
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
 
-//                if (pawn.IsHashIntervalTick(ChitchatInterval, delta))
-//                    pawn.interactions.TryInteractWith(partner, InteractionDefOf.Chitchat);
-//            };
-//            toil.AddFinishAction(() => JoyUtility.TryGainRecRoomThought(pawn));
-//            return toil;
-//        }
-//    }
+                if (!pawn.pather.Moving)
+                {
+                    // Only face them when standing still, so walking doesn't jitter.
+                    pawn.rotationTracker.FaceTarget(partner);
+                    pawn.GainComfortFromCellIfPossible(delta);
+                    if (pawn.IsHashIntervalTick(StrollIntervalTicks, delta))
+                        TryStrollNear(partner);
+                }
 
-//}
+                if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
+                    pawn.interactions.TryInteractWith(partner, DefOfRimpsyche.Rimpsyche_StartConversation);
+            };
 
-//using System;
-//using System.Collections.Generic;
-//using Verse.AI;
+            toil.AddFinishAction(() => JoyUtility.TryGainRecRoomThought(pawn));
+            return toil;
+        }
 
-//public class RPR_JobDriver_DateWander : RPR_JobDriver_Date
-//{
-//    public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
+        private void TryStrollNear(Pawn partner)
+        {
+            Room room = Center.GetRoom(pawn.Map);
 
-//    protected override IEnumerable<Toil> MakeNewToils()
-//    {
-//        this.FailOn(() => LordJob == null);
-//        if (job.GetTarget(SpotInd).HasThing) this.EndOnDespawnedOrNull(SpotInd);
+            IntVec3 dest = RCellFinder.RandomWanderDestFor(pawn, Center, WanderRadius,
+                (p, c, root) => c.Standable(p.Map)
+                            && !c.IsForbidden(p)
+                            && c.GetRoom(p.Map) == room                     // stay in the area we vetted
+                            && c.InHorDistOf(partner.Position, StayNearPartner),
+                Danger.None);
 
-//        yield return MakeGatherToil();
-
-//        Toil stroll = MakeSocializeToil(faceSpot: false);
-//        Action<int> baseTick = stroll.tickIntervalAction;
-//        stroll.tickIntervalAction = delegate (int delta)
-//        {
-//            baseTick(delta);
-
-//            Pawn partner = LordJob?.Other(pawn);
-//            if (partner == null) return;
-
-//            // Drift around the partner rather than a fixed point.
-//            if (!pawn.pather.Moving && pawn.IsHashIntervalTick(150, delta))
-//            {
-//                IntVec3 c = RCellFinder.RandomWanderDestFor(pawn, partner.Position, 5f,
-//                    (p, dest, root) => dest.Standable(p.Map) && !dest.IsForbidden(p),
-//                    Danger.None);
-//                if (c.IsValid && c != pawn.Position)
-//                    pawn.pather.StartPath(c, PathEndMode.OnCell);
-//            }
-//        };
-//        yield return stroll;
-//    }
-//}
+            if (dest.IsValid && dest != pawn.Position)
+                pawn.pather.StartPath(dest, PathEndMode.OnCell);
+        }
+    }
+}
