@@ -19,7 +19,7 @@ namespace Maux36.RimPsyche.Relationship
                 Pawn actor = toil.actor;
                 if (reserve)
                 {
-                    actor.ReserveSittableOrSpot(destination, actor.CurJob);
+                    actor.ReserveSittableOrSpot(destination, actor.Touch);
                     actor.Map.pawnDestinationReservationManager.Reserve(actor, actor.CurJob, destination);
                 }
                 actor.pather.StartPath(destination, PathEndMode.OnCell);
@@ -34,6 +34,12 @@ namespace Maux36.RimPsyche.Relationship
             toil.initAction = delegate
             {
                 Log.Message($"GetReadyAndWait initiated for {pawn.LabelShort}");
+                if (LordJob == null)
+                {
+                    Log.Message($"lj is null for {GetActor().LabelShort}");
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
                 LordJob.Notify_Ready(pawn);
                 pawn.pather.StopDead();
             };
@@ -43,8 +49,14 @@ namespace Maux36.RimPsyche.Relationship
                 toil.handlingFacing = true;
                 toil.tickAction = delegate
                 {
+                    if (LordJob == null)
+                    {
+                        Log.Message($"lj is null for {GetActor().LabelShort}");
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
                     pawn.rotationTracker.FaceTarget(destination);
-                    if (LordJob?.CheckForStart() ?? false)
+                    if (LordJob.CheckForStart())
                         pawn.jobs.curDriver.ReadyForNextToil();
                 };
             }
@@ -52,7 +64,13 @@ namespace Maux36.RimPsyche.Relationship
             {
                 toil.tickAction = delegate
                 {
-                    if (LordJob?.CheckForStart() ?? false)
+                    if (LordJob == null)
+                    {
+                        Log.Message($"lj is null for {GetActor().LabelShort}");
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    if (LordJob.CheckForStart())
                         pawn.jobs.curDriver.ReadyForNextToil();
                 };
             }

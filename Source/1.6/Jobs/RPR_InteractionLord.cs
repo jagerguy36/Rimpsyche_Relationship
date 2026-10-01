@@ -9,7 +9,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public abstract class RPR_InteractionLord : LordJob
     {
-        protected const int GatherTimeoutTicks = 2500;
+        protected const int GatherTimeoutTicks = 7500;
         public readonly HashSet<JobDef> OwnJobDefs = [];
 
         protected int createdTick = -1;
@@ -64,7 +64,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public void Notify_Ready(Pawn p)
         {
-            Log.Message($"Notify_Ready registered for {p.LabelShort}");
             if (p == Initiator) initReady = true;
             else if (p == Recipient) reciReady = true;
         }
@@ -100,10 +99,10 @@ namespace Maux36.RimPsyche.Relationship
 
         protected virtual bool ShouldBeCalledOff()
         {
-            if (Initiator == null || Recipient == null) { Log.Message("1"); return true; }
-            if (Initiator.Dead || Recipient.Dead) { Log.Message("2"); return true; }
-            if (!Initiator.Spawned || !Recipient.Spawned) { Log.Message("3"); return true; }
-            if (Initiator.Map != Recipient.Map) { Log.Message("4"); return true; }
+            if (Initiator == null || Recipient == null) return true;
+            if (Initiator.Dead || Recipient.Dead) return true;
+            if (!Initiator.Spawned || !Recipient.Spawned) return true;
+            if (Initiator.Map != Recipient.Map) return true;
             // Someone never made it to the rendezvous in time.
             int now = Find.TickManager.TicksGame;
             if (!Started && now - createdTick > GatherTimeoutTicks) { Log.Message("5"); return true; }
