@@ -12,6 +12,7 @@ namespace Maux36.RimPsyche.Relationship
         public static PawnRelationDef RPR_Date;
         public static PawnRelationDef RPR_Lovefriend;
 
+        public static InteractionDef RPR_DevolopCrush;
         public static InteractionDef RPR_RomanticInteraction_StartFlirt;
         public static InteractionDef RPR_RomanticInteraction_SweetFlirt;
         public static InteractionDef RPR_RomanticInteraction_SteamyFlirt;

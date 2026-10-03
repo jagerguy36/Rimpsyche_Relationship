@@ -40,11 +40,8 @@ namespace Maux36.RimPsyche.Relationship
             toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message($"toSecondToil postAction called");
-                EvaluateSuccess();
                 ApplyOutcome(lordToil);
                 RecordInteraction();
-                Log.Message($"did the basic");
-                RollHangoutRelationshipProgress();
                 if (!GoToHookup(Initiator, Recipient))
                 {
                     Log.Message($"GoToHookup false case entered");
@@ -93,9 +90,9 @@ namespace Maux36.RimPsyche.Relationship
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            var isDate = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && relationDef == DefOfRPR.RPR_Date);
-            Log.Message($"GoToHookup called. isDate: {isDate}");
-            if (isDate) return RPR_LovinUtility.NeedyForMakeout(initiator, recipient);
+            var canMakeout = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
+            Log.Message($"GoToHookup called. isDate: {canMakeout}");
+            if (canMakeout) return RPR_LovinUtility.NeedyForMakeout(initiator, recipient);
             return false;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
@@ -131,20 +128,20 @@ namespace Maux36.RimPsyche.Relationship
             int reciStage = StageFor(ReciScore, TotalConvoCount);
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, reciStage);
             Recipient.needs.mood.thoughts.memories.TryGainMemory(reciTthought, Initiator);
-        }
-        public void EvaluateSuccess()
-        {
-            Log.Message($"EvaluateSuccess called.");
+            Log.Message($"isRomantic: {isRomantic}");
             if (!isRomantic) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after unless they are dates.
             float meanScore = 0.5f * (InitScore + ReciScore) / TotalConvoCount;
             if (meanScore < 3f) return;
             var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(Initiator, Recipient);
-            HangoutSuccessful = Rand.Value < hangoutSuccessChance;
-            Log.Message($"HangoutSuccessful: {HangoutSuccessful}");
+            Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
+            if (Rand.Value < hangoutSuccessChance)
+                RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
         }
-        public void RollHangoutRelationshipProgress()
+        public override void Cleanup()
         {
-            if (HangoutSuccessful) RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
+            base.Cleanup();
+            Log.Message("Hangout Interaction Notified");
+            RPR_InteractionUtility.NotifyHangout(Initiator, Recipient);
         }
         public override void ExposeData()
         {

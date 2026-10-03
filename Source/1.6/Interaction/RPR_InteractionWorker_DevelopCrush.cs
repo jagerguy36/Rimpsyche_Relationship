@@ -5,22 +5,22 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_InteractionWorker_Smitten : InteractionWorker
+    public class RPR_InteractionWorker_DevelopCrush : InteractionWorker
     {
         public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             //Already has a crush
             if (RPR_FlirtUtility.GetCrushPawnIdNumber(initiator) != -1) return 0f;
-            //Currently has other romantic relationship
-            if (RPR_FlirtUtility.AnyRomanticRelationExists(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();
             if (initPsyche.Enabled != true) return 0f;
+            //Currently has other romantic relationship
+            if (RPR_Utility.AnyRomanticRelationExists(initPsyche, recipient, includeLovebuddy: true)) return 0f;
             var ExistingRelationshipPressureFactor = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(40f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
-            return initFlirtSelectionChance * ExistingRelationshipPressureFactor;
+            return initFlirtSelectionChance * ExistingRelationshipPressureFactor * 0.5f;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {

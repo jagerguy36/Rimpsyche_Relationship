@@ -16,10 +16,8 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<ushort> HookupJobHashes = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
 
-        public static HashSet<int> NonBuddyLoveRelationsHash = [];
-        public static HashSet<int> NonCommittedRelationsHash = [];
-        public static HashSet<int> LoveRelationsHash = [];
-        public static HashSet<int> ExRelationsHash = [];
+        public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
+        public static HashSet<PawnRelationDef> AboveDateRelationsHash = [];
 
         static RelationshipDatabase()
         {
@@ -46,28 +44,15 @@ namespace Maux36.RimPsyche.Relationship
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
 
-            //Romantic relations minus lovebuddy
-            NonBuddyLoveRelationsHash.Add(DefOfRPR.RPR_Sweetheart.shortHash);
-            NonBuddyLoveRelationsHash.Add(DefOfRPR.RPR_Date.shortHash);
-            NonBuddyLoveRelationsHash.Add(DefOfRPR.RPR_Lovefriend.shortHash);
-            NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Lover.shortHash);
-            NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Fiance.shortHash);
-            NonBuddyLoveRelationsHash.Add(PawnRelationDefOf.Spouse.shortHash);
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart);
+            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date);
 
-            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy.shortHash);
-            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart.shortHash);
-            NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date.shortHash);
-
-            LoveRelationsHash.Add(DefOfRPR.RPR_Lovebuddy.shortHash);
-            LoveRelationsHash.Add(DefOfRPR.RPR_Sweetheart.shortHash);
-            LoveRelationsHash.Add(DefOfRPR.RPR_Date.shortHash);
-            LoveRelationsHash.Add(DefOfRPR.RPR_Lovefriend.shortHash);
-            LoveRelationsHash.Add(PawnRelationDefOf.Lover.shortHash);
-            LoveRelationsHash.Add(PawnRelationDefOf.Fiance.shortHash);
-            LoveRelationsHash.Add(PawnRelationDefOf.Spouse.shortHash);
-
-            ExRelationsHash.Add(PawnRelationDefOf.ExLover.shortHash);
-            ExRelationsHash.Add(PawnRelationDefOf.ExSpouse.shortHash);
+            AboveDateRelationsHash.Add(DefOfRPR.RPR_Date);
+            AboveDateRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
+            AboveDateRelationsHash.Add(PawnRelationDefOf.Lover);
+            AboveDateRelationsHash.Add(PawnRelationDefOf.Fiance);
+            AboveDateRelationsHash.Add(PawnRelationDefOf.Spouse);
 
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovebuddy);
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Sweetheart);

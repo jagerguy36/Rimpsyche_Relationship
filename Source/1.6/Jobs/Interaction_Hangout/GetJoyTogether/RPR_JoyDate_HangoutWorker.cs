@@ -95,7 +95,7 @@ namespace Maux36.RimPsyche.Relationship
         private static (Job, Job) TryMakeJoyJobsForTwoPawns(Option opt, Pawn a, Pawn b, bool isRomantic)
         {
             if (opt.kind == JoyGiverKind.BuildingSitAdjacent) return TryGiveTwoJobsBuildingSitAdjacent(opt, a, b, isRomantic);
-            if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b);
+            if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b, isRomantic);
             return (null, null);
         }
         private static List<Thing> tmpCandidates = new List<Thing>();
@@ -135,7 +135,7 @@ namespace Maux36.RimPsyche.Relationship
             Job jobB = JobMaker.MakeJob(opt.job, bestBuilding, seatB);
             return (jobA, jobB);
         }
-        private static (Job, Job) TryGiveTwoJobsBilliards(Option opt, Pawn a, Pawn b)
+        private static (Job, Job) TryGiveTwoJobsBilliards(Option opt, Pawn a, Pawn b, bool isRomantic)
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
@@ -183,7 +183,7 @@ namespace Maux36.RimPsyche.Relationship
             tmpCandidates.Clear();
             if (!spotA.IsValid || !spotB.IsValid) return (null, null);
             var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.joyGiver.defName);
-            lordJob.isRomantic = true;
+            lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, map, new List<Pawn> { a, b });
             if (lord == null) return (null, null);
 

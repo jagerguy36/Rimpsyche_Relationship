@@ -1,7 +1,5 @@
 ﻿using HarmonyLib;
 using RimWorld;
-using System;
-using System.Reflection;
 using Verse;
 using Verse.AI;
 

@@ -4,8 +4,8 @@
   <InteractionDef>
     <defName>RPR_DevolopCrush</defName>
     <label>develop crush</label>
-    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Smitten</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_DevelopCrush</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Smitten</symbol>
     <initiatorThought>RPR_Smitten</initiatorThought>
     <logRulesInitiator>
       <rulesStrings>

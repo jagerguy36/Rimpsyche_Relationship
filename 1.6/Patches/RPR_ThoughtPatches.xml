@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThoughtDef[defName="SharedBed"]/stages</xpath>
+    <value>
+      <li>
+        <label>moving too fast</label>
+        <description>I don' think we are ready to move in yet.</description>
+      </li>
+    </value>
+  </Operation>
+</Patch>

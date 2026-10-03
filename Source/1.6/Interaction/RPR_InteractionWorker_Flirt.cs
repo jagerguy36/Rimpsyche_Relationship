@@ -9,8 +9,6 @@ namespace Maux36.RimPsyche.Relationship
     //LF+ shuld get their own version of Flirt(SweetTalk) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
-        private const int RecoveryTicks = 45000;   // 0.75 day
-        private const float Floor = 0.05f;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -24,7 +22,7 @@ namespace Maux36.RimPsyche.Relationship
             //Base flirt chance
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
-            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(50f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(80f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
 
             //RainCheck
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
@@ -32,13 +30,14 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} has raincheck");
                 if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
                 {
-                    Log.Message($"raincheck boost triggered");
+                    Log.Message($"==================Has raincheck. Raincheck boost triggered");
                     return 10f;
                 }
+                Log.Message($"Cannot do it now");
             }
 
             //FlirtPacing
-            float recencyFactor = Mathf.Lerp(Floor, 1f, initPsyche.Sexuality.TicksSinceLastFlirt / (float)RecoveryTicks);
+            float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Sexuality.TicksSinceLastFlirt);
 
             //Relationship based chance factor
             float relationMult = 1f;
@@ -73,18 +72,18 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
-            if (sweetSuccessChance > 0f && RPR_FlirtUtility.TryRedeemRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
+            if (RPR_FlirtUtility.TryRedeemRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
             {
-                RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
                 return;
             }
 
+            RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore;
             if (isSweet && convoCount < 4)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
-                RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
                 return;
             }
             float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
@@ -126,6 +125,14 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 established = true;
             }
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(recipient);
+            if (crushId == initiator.thingIDNumber)
+            {
+                failLine = 0.5f + 0.5f * chance;
+                if (isSweet)
+                    extremeLine = chance;
+                failureMode = 2;
+            }
 
             float rand = Rand.Value;
 
@@ -135,7 +142,6 @@ namespace Maux36.RimPsyche.Relationship
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);
                 else RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef);
-                RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
                 return;
             }
 
@@ -145,14 +151,13 @@ namespace Maux36.RimPsyche.Relationship
                 : DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
 
             RPR_FlirtUtility.ResolveSuccess(initiator, recipient, extraSentencePacks, sentence, logDef);
-            RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
         }
         private static RulePackDef ExtremeSuccess(bool isSweet, bool established, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
             if (!isSweet) return RPR_FlirtUtility.TryMakeoutOrGood(init, reci);
             if (!established)
             {
-                RPR_FlirtUtility.MakeSweetHearts(init, reci);
+                RPR_Utility.MakeSweetHearts(init, reci);
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedSweetheart;
             }
             return RPR_FlirtUtility.TryHangoutOrRaincheck(init, initPsyche, reci, reciPsyche);

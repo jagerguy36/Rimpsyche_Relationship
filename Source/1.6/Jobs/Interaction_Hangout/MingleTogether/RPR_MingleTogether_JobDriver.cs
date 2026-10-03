@@ -9,16 +9,20 @@ namespace Maux36.RimPsyche.Relationship
     {
         private const TargetIndex CenterInd = TargetIndex.A;   // where they're spending time
         private const TargetIndex StartInd  = TargetIndex.B;   // this pawn's own starting cell
-
-        private const float WanderRadius = RPR_MingleTogether_HangoutWorker.WanderRadius;
-        private const float StayNearPartner = 5f;   // keeps them inside interaction range
-        private const int   StrollIntervalTicks = 600;
-
         private IntVec3 Center => job.GetTarget(CenterInd).Cell;
         private IntVec3 Start  => job.GetTarget(StartInd).Cell;
 
-        // No venue, no seat — nothing to reserve, so this can't fail on a conflict.
-        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return true;
+        }
+
+        protected void InitChatInterval()
+        {
+            var compPsyche = pawn.compPsyche();
+            if (compPsyche?.Enabled == true)
+                chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
+        }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
@@ -28,25 +32,31 @@ namespace Maux36.RimPsyche.Relationship
             yield return MakeMillAroundToil(Center);
             yield return Toils_Goto.GotoCell(Start, PathEndMode.OnCell);
             yield return GetReadyAndWait(Start);
+            yield return Toils_General.DoAtomic(delegate
+            {
+                InitChatInterval();
+                job.locomotionUrgency = LocomotionUrgency.Amble;
+            });
             yield return MakeMingleToil();
+            Toil chooseCell = FindStrollPosition(TargetIndex.B);
+            yield return chooseCell;
+            yield return Toils_Reserve.Reserve(TargetIndex.B);
+            yield return Toils_Reserve.ReserveDestination(TargetIndex.B);
+            Toil gotoShotPlace = Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+            gotoShotPlace.socialMode = RandomSocialMode.Off;
+            yield return gotoShotPlace;
+            yield return MakeMingleToil();
+            yield return Toils_Reserve.Release(TargetIndex.B);
+            yield return Toils_Jump.Jump(chooseCell);
         }
 
-        /// Like MakeSocializeToil, but they drift around together instead of sitting.
         private Toil MakeMingleToil()
         {
             Toil toil = ToilMaker.MakeToil("RPR_Mingle");
-            toil.defaultCompleteMode = ToilCompleteMode.Never;
+            toil.defaultCompleteMode = ToilCompleteMode.Delay;
+            toil.defaultDuration = Rand.Range(300, 600);
             toil.handlingFacing = true;
             toil.socialMode = RandomSocialMode.Off;
-            job.locomotionUrgency = LocomotionUrgency.Amble;
-
-            toil.initAction = () =>
-            {
-                var compPsyche = pawn.compPsyche();
-                if (compPsyche?.Enabled == true)
-                    chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
-            };
-
             toil.tickIntervalAction = delegate (int delta)
             {
                 Pawn partner = LordJob?.Other(pawn);
@@ -55,37 +65,23 @@ namespace Maux36.RimPsyche.Relationship
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-
-                if (!pawn.pather.Moving)
-                {
-                    // Only face them when standing still, so walking doesn't jitter.
-                    pawn.rotationTracker.FaceTarget(partner);
-                    pawn.GainComfortFromCellIfPossible(delta);
-                    if (pawn.IsHashIntervalTick(StrollIntervalTicks, delta))
-                        TryStrollNear(partner);
-                }
-
+                pawn.rotationTracker.FaceTarget(partner);
                 if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                     pawn.interactions.TryInteractWith(partner, DefOfRimpsyche.Rimpsyche_StartConversation);
             };
-
-            toil.AddFinishAction(() => JoyUtility.TryGainRecRoomThought(pawn));
             return toil;
         }
 
-        private void TryStrollNear(Pawn partner)
+        private Toil FindStrollPosition(TargetIndex targetInd)
         {
-            Room room = Center.GetRoom(pawn.Map);
-
-            IntVec3 dest = RCellFinder.RandomWanderDestFor(pawn, Center, WanderRadius,
-                (p, c, root) => c.Standable(p.Map)
-                            && !c.IsForbidden(p)
-                            && c.GetRoom(p.Map) == room                     // stay in the area we vetted
-                            && c.InHorDistOf(partner.Position, StayNearPartner),
-                Danger.None);
-
-            if (dest.IsValid && dest != pawn.Position)
-                pawn.pather.StartPath(dest, PathEndMode.OnCell);
+            Toil findCell = ToilMaker.MakeToil("FindStrollPosition");
+            findCell.initAction = delegate
+            {
+                IntVec3 dest = RPR_MingleTogether_HangoutWorker.GetExactWanderDest(pawn, Center);
+                if (dest.IsValid && dest != pawn.Position)
+                    pawn.CurJob.SetTarget(targetInd, dest);
+            };
+            return findCell;
         }
     }
 }

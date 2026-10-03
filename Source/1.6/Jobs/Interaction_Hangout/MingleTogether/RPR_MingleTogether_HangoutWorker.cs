@@ -23,6 +23,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool TryStartMingle(Pawn a, Pawn b, bool isRomantic)
         {
+            Log.Message("TryStartMingle called");
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
 
             if (!TryFindGatherSpotCells(a, b, mid, out IntVec3 center, out IntVec3 cellA, out IntVec3 cellB)

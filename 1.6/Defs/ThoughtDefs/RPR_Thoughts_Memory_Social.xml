@@ -4,14 +4,14 @@
   <ThoughtDef>
     <defName>RPR_Smitten</defName>
     <thoughtClass>Maux36.RimPsyche.Relationship.Thought_MemorySocial_Crush</thoughtClass>
-    <durationDays>20</durationDays>
+    <durationDays>15</durationDays>
     <stackLimit>1</stackLimit>
     <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <stages>
       <li>
         <label>smitten</label>
-        <baseOpinionOffset>20</baseOpinionOffset>
+        <baseOpinionOffset>15</baseOpinionOffset>
       </li>
     </stages>
   </ThoughtDef>
