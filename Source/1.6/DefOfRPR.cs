@@ -17,6 +17,7 @@ namespace Maux36.RimPsyche.Relationship
         public static InteractionDef RPR_RomanticInteraction_SweetFlirt;
         public static InteractionDef RPR_RomanticInteraction_SteamyFlirt;
         public static InteractionDef RPR_RomanticInteraction_Raincheck;
+        public static InteractionDef RPR_MakeOfficial;
 
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationshipFlirtedBad;

@@ -40,8 +40,8 @@ namespace Maux36.RimPsyche.Relationship
             toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message($"toSecondToil postAction called");
-                ApplyOutcome(lordToil);
                 RecordInteraction();
+                ApplyOutcome(lordToil);
                 if (!GoToHookup(Initiator, Recipient))
                 {
                     Log.Message($"GoToHookup false case entered");

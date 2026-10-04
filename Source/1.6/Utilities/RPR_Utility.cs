@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Verse;
 
@@ -163,14 +164,11 @@ namespace Maux36.RimPsyche.Relationship
             ExpireCrush(initiator, recipient);
             ExpireCrush(recipient, initiator);
         }
-        //TODO: redo the logic using RomanceAttempt logic
-        //Spouses get Affair thoughts while fiance/lover/lovefriend gets broken up.
         public static void MakeLoveFriends(Pawn initiator, Pawn recipient)
         {
             Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
-            List<DirectPawnRelation> directRelations;
-            RPR_Utility.RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
-            RPR_Utility.RomanceWorker.BreakLoverAndFianceRelations(recipient, out var oldLoversAndFiances2);
+            RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
+            RomanceWorker.BreakLoverAndFianceRelations(recipient, out var oldLoversAndFiances2);
             RemoveBrokeUpAndFailedRomanceThoughts(initiator, recipient);
             RemoveBrokeUpAndFailedRomanceThoughts(recipient, initiator);
             for (int i = 0; i < oldLoversAndFiances.Count; i++)
@@ -181,10 +179,12 @@ namespace Maux36.RimPsyche.Relationship
             {
                 TryAddCheaterThought(oldLoversAndFiances2[j], recipient);
             }
+            initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
 
             //cull other non-committed relationships at make official point
+            List<DirectPawnRelation> directRelations;
             if (!HasAvailablePartnerSlot(initiator))
             {
                 directRelations = initiator.relations.DirectRelations;
@@ -210,6 +210,98 @@ namespace Maux36.RimPsyche.Relationship
                         recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
                     }
                 }
+            }
+            //TODO: LogLetter esp. extraSentencePacks
+            if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+            {
+                List<RulePackDef> extraSentencePacks = new();
+                string letterText;
+                string letterLabel;
+                LetterDef letterDef;
+                LookTargets lookTargets;
+                RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out letterText, out letterLabel, out letterDef, out lookTargets);
+                extraSentencePacks.Add(RulePackDefOf.Sentence_RomanceAttemptAccepted);
+
+                PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_MakeOfficial, initiator, recipient, extraSentencePacks);
+                Find.PlayLog.Add(playLogEntry_Interaction);
+                string text = playLogEntry_Interaction.ToGameStringFromPOV(initiator);
+                if (!letterText.NullOrEmpty())
+                {
+                    text = text + "\n\n" + letterText;
+                }
+                Find.LetterStack.ReceiveLetter(letterLabel, text, letterDef, lookTargets ?? ((LookTargets)initiator));
+            }
+        }
+
+        public static void PsychicBond(Pawn initiator, Pawn recipient)
+        {
+            if (!InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient)) return;
+            Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
+            RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
+            RomanceWorker.BreakLoverAndFianceRelations(recipient, out var oldLoversAndFiances2);
+            RemoveBrokeUpAndFailedRomanceThoughts(initiator, recipient);
+            RemoveBrokeUpAndFailedRomanceThoughts(recipient, initiator);
+            for (int i = 0; i < oldLoversAndFiances.Count; i++)
+            {
+                TryAddCheaterThought(oldLoversAndFiances[i], initiator);
+            }
+            for (int j = 0; j < oldLoversAndFiances2.Count; j++)
+            {
+                TryAddCheaterThought(oldLoversAndFiances2[j], recipient);
+            }
+            initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
+            initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
+
+            //cull other non-committed relationships at make official point
+            List<DirectPawnRelation> directRelations;
+            if (!HasAvailablePartnerSlot(initiator))
+            {
+                directRelations = initiator.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        if (directRelations[i].def == DefOfRPR.RPR_Date)
+                            TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
+                        initiator.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
+                    }
+                }
+            }
+            if (!HasAvailablePartnerSlot(recipient))
+            {
+                directRelations = recipient.relations.DirectRelations;
+                for (int i = 0; i < directRelations.Count; i++)
+                {
+                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
+                    {
+                        if (directRelations[i].def == DefOfRPR.RPR_Date)
+                            TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
+                        recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
+                    }
+                }
+            }
+
+            InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(initiator, recipient);
+            LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+
+            if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+            {
+                List<RulePackDef> extraSentencePacks = new();
+                string letterText;
+                string letterLabel;
+                LetterDef letterDef;
+                LookTargets lookTargets;
+                RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, true, out letterText, out letterLabel, out letterDef, out lookTargets);
+                extraSentencePacks.Add(RulePackDefOf.Sentence_RomanceAttemptAccepted);
+
+                PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(InteractionDefOf.RomanceAttempt, initiator, recipient, extraSentencePacks);
+                Find.PlayLog.Add(playLogEntry_Interaction);
+                string text = playLogEntry_Interaction.ToGameStringFromPOV(initiator);
+                if (!letterText.NullOrEmpty())
+                {
+                    text = text + "\n\n" + letterText;
+                }
+                Find.LetterStack.ReceiveLetter(letterLabel, text, letterDef, lookTargets ?? ((LookTargets)initiator));
             }
         }
         //TODO: multiplier for lessen cheated on or make new thought

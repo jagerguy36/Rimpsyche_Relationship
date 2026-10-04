@@ -83,7 +83,6 @@
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_HangoutLord.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_HangoutWorker.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_JobDriver.cs" />
-    <Compile Include="Jobs\Interaction_Hangout\MingleTogether\Old_RPR_DineTogether_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\MingleTogether\RPR_MingleTogether_HangoutLord.cs" />
     <Compile Include="Jobs\Interaction_Hangout\MingleTogether\RPR_MingleTogether_HangoutWorker.cs" />
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\JobDrivers\RPR_DrinkTogether_JobDriver.cs" />
@@ -99,6 +98,7 @@
     <Compile Include="Jobs\Interaction_Hangout\SeatedDate\JobDrivers\RPR_DineTogether_JobDriver.cs" />
     <Compile Include="HarmonyPatches\HarmonyPatches.cs" />
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="Jobs\Interaction_Makeout\Hookup\JobDrivers\RPR_Hookup_Sex.cs" />
     <Compile Include="Jobs\JoinInBed\RPR_JobDriver_JoinInBed.cs" />
     <Compile Include="Jobs\Interaction_Makeout\Hookup\JobDrivers\RPR_Hookup_BedLovin.cs" />
     <Compile Include="Jobs\Interaction_Makeout\Hookup\JobDrivers\RPR_Hookup_Necking.cs" />
@@ -151,6 +151,7 @@
   <ItemGroup>
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
     <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.GetNewLoversLetter" />
     <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />

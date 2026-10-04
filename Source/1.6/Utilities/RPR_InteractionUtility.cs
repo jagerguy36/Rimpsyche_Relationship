@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 using Verse.AI;
-using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -156,6 +155,15 @@ namespace Maux36.RimPsyche.Relationship
         public static void ApplySuccessfulHangoutRelationshipOutcome(Pawn initiator, Pawn recipient)
         {
             Log.Message("ApplySuccessfulHangoutRelationshipOutcome");
+            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
+            {
+                if (initiator.IsQuestHelper() || recipient.IsQuestHelper())
+                {
+                    return;
+                }
+                RPR_Utility.PsychicBond(initiator, recipient);
+                return;
+            }
             var initPsyche = initiator.compPsyche();
             initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
             Log.Message($"relationDef: {relationDef?.defName}");
@@ -181,22 +189,35 @@ namespace Maux36.RimPsyche.Relationship
                 RPR_Utility.MakeLoveFriends(initiator, recipient);
             }
         }
+        //TODO: Implement Chance.
+        public static float GetMakeoutSuccessChance(Pawn initiator, Pawn recipient)
+        {
+            var initPsyche = initiator.compPsyche();
+            var reciPsyche = recipient.compPsyche();
+            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
+            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            //MakeoutSuccess only controls null to LoveBuddy
+            if (relationDef != null) return 0f;
+            // Bondable Highmates always gets success on makeout.
+            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
+            {
+                if (initiator.IsQuestHelper() || recipient.IsQuestHelper())
+                {
+                    return 0f;
+                }
+                return 1f;
+            }
+            float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
+            float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
+            return 0f; //initRelationship * reciRelationship * GetBaseHangoutSuccesChance(convoScore + flirtedScore);
+        }
         public static void ApplyMakeoutRelationshipOutcome(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef) && relationDef != DefOfRPR.RPR_Sweetheart)
-                return;
-
-            if (relationDef == DefOfRPR.RPR_Sweetheart)
+            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            if (relationDef == null)
             {
-                Log.Message("Become Lovebuddy or Dates");
-                Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
-                initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
-                initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
-            }
-            else if (Rand.Value < 1f)// RelationUtility.GetHookupSuccessChance(Initiator, Recipient)
-            {
-                Log.Message("Become Lovebuddy or Dates");
+                Log.Message("Become Lovebuddy");
                 RPR_Utility.MakeLoveBuddies(initiator, recipient);
             }
         }

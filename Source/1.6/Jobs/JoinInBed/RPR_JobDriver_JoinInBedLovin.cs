@@ -7,7 +7,9 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_JobDriver_JoinInBedLovin : JobDriver_Lovin
+    //Bed joining is only possible between lovefriends.
+    //Follow the vanilla lovin logic.
+    public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_Sex
     {
         private int ticksLeft;
         private TargetIndex BedInd = TargetIndex.A;
@@ -50,10 +52,7 @@ namespace Maux36.RimPsyche.Relationship
                     Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
                     ticksLeft = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
                     Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
-                    if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, Partner) && InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(pawn, Partner) && (PawnUtility.ShouldSendNotificationAbout(pawn) || PawnUtility.ShouldSendNotificationAbout(Partner)))
-                    {
-                        Find.LetterStack.ReceiveLetter("LetterPsychicBondCreatedLovinLabel".Translate(), "LetterPsychicBondCreatedLovinText".Translate(pawn.Named("BONDPAWN"), Partner.Named("OTHERPAWN")), LetterDefOf.PositiveEvent, new LookTargets(pawn, Partner));
-                    }
+                    PsychicBonidng(pawn, Partner);
                     //Prevent New Lovin toil from starting for 5000 ticks
                     pawn.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
                     Partner.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
@@ -81,7 +80,13 @@ namespace Maux36.RimPsyche.Relationship
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
             });
-            toil2.AddLovinOutcome(PartnerInd);
+            toil2.AddFinishAction(delegate
+            {
+                GiveMemory(pawn, Partner);
+                Record(pawn, Partner);
+                ApplyTickCooldown(pawn, Partner);
+                PregnancyCheck(pawn, Partner);
+            });
             toil2.socialMode = RandomSocialMode.Off;
             yield return toil2;
         }

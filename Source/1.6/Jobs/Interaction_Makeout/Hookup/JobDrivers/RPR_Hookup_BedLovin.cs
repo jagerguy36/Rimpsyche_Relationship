@@ -5,20 +5,22 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_Hookup_BedLovin : RPR_MakeoutJobDriver
+    public class RPR_Hookup_BedLovin : RPR_Hookup_Sex
     {
         private const TargetIndex PartnerInd = TargetIndex.A;
         private const TargetIndex BedInd = TargetIndex.B;
         private const TargetIndex PositionInd = TargetIndex.C;
         private Pawn Partner => job.GetTarget(PartnerInd).Pawn;
-        private Thing Bed => job.GetTarget(BedInd).Thing;
+        private Building_Bed Bed => (Building_Bed)(Thing)job.GetTarget(BedInd);
         private IntVec3 Position => job.GetTarget(PositionInd).Cell;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            Log.Message($"Making Resrevation for Necking for {pawn.LabelShort}. JobDef : {job.def.defName}");
-            return pawn.Reserve(Partner, job, errorOnFailed: errorOnFailed);
-            //return true;
+            if (pawn.Reserve(Partner, job, 1, -1, null, errorOnFailed))
+            {
+                return pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed);
+            }
+            return false;
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -27,8 +29,7 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);
             this.AddEndCondition(() => (LordJob == null) ? JobCondition.Incompletable : JobCondition.Ongoing);
-            yield return Toils_Reserve.Reserve(BedInd, 2, 0);
-            yield return MakeGatherToil(Position, false);
+            yield return MakeGatherToil(Position, reserve:false);
             yield return MakeMillAroundToil(Position);
             yield return Toils_Goto.GotoCell(Position, PathEndMode.OnCell);
             yield return GetReadyAndWait(IntVec3.Invalid);
@@ -47,6 +48,12 @@ namespace Maux36.RimPsyche.Relationship
             yield return layDown;
             Toil lovin = ToilMaker.MakeToil("Lovin");
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
+            lovin.initAction = delegate
+            {
+                if (LordJob.Initiator != pawn) return;
+                Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
+                PsychicBonidng(pawn, Partner);
+            };
             lovin.tickIntervalAction = delegate (int delta)
             {
                 if (pawn.IsHashIntervalTick(100, delta))
@@ -55,7 +62,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 pawn.GainComfortFromCellIfPossible(delta);
             };
-            lovin.AddLovinOutcome(PartnerInd);
+            AddLovinOutcome(lovin, PartnerInd);
             lovin.socialMode = RandomSocialMode.Off;
             yield return lovin;
         }

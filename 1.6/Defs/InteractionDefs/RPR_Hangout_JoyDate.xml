@@ -5,7 +5,7 @@
     <label>Hangout</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_JoyDate_HangoutWorker</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Hangout</symbol>
-    <romSymbol>Things/Mote/SpeechSymbols/Romance</romSymbol>
+    <romSymbol>Things/Mote/SpeechSymbols/Date</romSymbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>

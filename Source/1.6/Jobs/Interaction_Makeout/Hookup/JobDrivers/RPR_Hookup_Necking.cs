@@ -42,27 +42,22 @@ namespace Maux36.RimPsyche.Relationship
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
             };
-            lovin.AddFinishAction(delegate
-            {
-                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.GotSomeLovin);
-                if ((pawn.health != null && pawn.health.hediffSet != null && pawn.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)) || (Partner.health != null && Partner.health.hediffSet != null && Partner.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)))
-                {
-                    thought_Memory.moodPowerFactor = 0.75f;
-                }
-                else
-                {
-                    thought_Memory.moodPowerFactor = 0.5f;
-                }    
-                pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
-                pawn.mindState.canLovinTick = Find.TickManager.TicksGame + RPR_LovinUtility.GenerateRandomMinTicksToNextLovin(base.pawn);
-                Log.Message($"{pawn.LabelShort} can lovin tick became: {pawn.mindState.canLovinTick} (+ {pawn.mindState.canLovinTick - Find.TickManager.TicksGame})");
-                //TODO: Tale
-                //Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.GotLovin, pawn.Named(HistoryEventArgsNames.Doer)));
-                //HistoryEventDef def = (pawn.relations.DirectRelationExists(PawnRelationDefOf.Spouse, Partner) ? HistoryEventDefOf.GotLovin_Spouse : HistoryEventDefOf.GotLovin_NonSpouse);
-                //Find.HistoryEventsManager.RecordEvent(new HistoryEvent(def, base.pawn.Named(HistoryEventArgsNames.Doer)));
-            });
+            AddLovinOutcome(lovin, PartnerInd);
             lovin.socialMode = RandomSocialMode.Off;
             yield return lovin;
+        }
+        public override void GiveMemory(Pawn pawn, Pawn partner)
+        {
+            Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.GotSomeLovin);
+            if ((pawn.health != null && pawn.health.hediffSet != null && pawn.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)) || (Partner.health != null && Partner.health.hediffSet != null && Partner.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)))
+            {
+                thought_Memory.moodPowerFactor = 0.75f;
+            }
+            else
+            {
+                thought_Memory.moodPowerFactor = 0.5f;
+            }
+            pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
         }
     }
 

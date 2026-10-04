@@ -23,10 +23,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             this.EndOnDespawnedOrNull(BuildingInd);
             this.AddEndCondition(() => (LordJob == null) ? JobCondition.Incompletable : JobCondition.Ongoing);
-            yield return Toils_General.DoAtomic(delegate
-            {
-                Log.Message("logged condition");
-            });
             yield return MakeGatherToil(job.GetTarget(SeatIndex).Cell);
             yield return MakeMillAroundToil(job.GetTarget(SeatIndex).Cell);
             yield return Toils_Goto.GotoCell(job.GetTarget(SeatIndex).Cell, PathEndMode.OnCell);

@@ -113,7 +113,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override Texture2D IconFromPOV(Thing pov)
         {
-            return hangoutDef.Symbol;
+            if (isRomantic)
+                return hangoutDef.RomSymbol;
+            else
+                return hangoutDef.Symbol;
         }
 
         public override string GetTipString()

@@ -219,9 +219,9 @@ namespace Maux36.RimPsyche.Relationship
                 if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directPawnRelation.def))
                 {
                     if (directPawnRelation.otherPawn == second) return 1f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Date) factorBase += 1f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Sweetheart) factorBase += 0.5f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += 0.2f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Date) factorBase += 3f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Sweetheart) factorBase += 1f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += 0.5f;
                 }
             }
             return 1f / (1f + 3f  * factorBase);

@@ -167,6 +167,18 @@
   </RulePackDef>
 
   <InteractionDef>
+    <defName>RPR_MakeOfficial</defName>
+    <label>ask to move in</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to make it official.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
     <defName>RPR_AskToMoveIn</defName>
     <label>ask to move in</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_AskToMoveIn</workerClass>
