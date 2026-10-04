@@ -61,9 +61,13 @@ namespace Maux36.RimPsyche.Relationship
 
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }
-
+        private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
+            if (initiator.CurJob?.def == JobDefOf.TryRomance)
+            {
+                initiator.relations.romanceEnableTick = Find.TickManager.TicksGame + TryRomanceCooldownTicks;
+            }
             letterText = null;
             letterLabel = null;
             letterDef = null;
@@ -81,7 +85,7 @@ namespace Maux36.RimPsyche.Relationship
             RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore;
-            if (isSweet && convoCount < 4)
+            if (isSweet && convoCount < 4 && initiator.CurJob?.def != JobDefOf.TryRomance)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                 return;
