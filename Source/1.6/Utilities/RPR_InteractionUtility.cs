@@ -8,12 +8,6 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_InteractionUtility
     {
-        public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
-        public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
-        {
-            if(initPsyche.Sexuality.HasValidRainCheck(recipient) || reciPsyche.Sexuality.HasValidRainCheck(initiator)) return true;
-            return false;
-        }
         public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
         {
             if (initiator == null || recipient == null || initiator == recipient) return false;
@@ -248,6 +242,36 @@ namespace Maux36.RimPsyche.Relationship
             initPsyche?.Sexuality.Notify_Hangout();
             var reciPsyche = recipient.compPsyche();
             reciPsyche?.Sexuality.Notify_Hangout();
+        }
+        public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
+        public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
+        {
+            if (initPsyche.Sexuality.HasValidRainCheck(recipient) || reciPsyche.Sexuality.HasValidRainCheck(initiator)) return true;
+            return false;
+        }
+        public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
+        {
+            if (!RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
+            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
+
+            bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)
+                        || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
+
+            // The promise resolves here either way: kept, or proven impossible.
+            initPsyche.Sexuality.ConsumeRainCheck(recipient);
+            reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+
+            if (started)
+            {
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Raincheck, initiator, recipient, packs));
+            }
+            else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+            {
+                Messages.Message("RPR_MingleFailed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")),
+                    new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
+            }
+
+            return true;
         }
     }
 }

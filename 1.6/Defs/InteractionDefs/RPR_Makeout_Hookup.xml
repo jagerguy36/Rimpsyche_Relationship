@@ -4,7 +4,7 @@
     <defName>RPR_Hookup</defName>
     <label>Hookup</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_Hookup_MakeoutWorker</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_interaction->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hooked up.</li>

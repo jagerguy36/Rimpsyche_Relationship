@@ -77,7 +77,7 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
-            if (RPR_FlirtUtility.TryRedeemRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
+            if (RPR_InteractionUtility.TryRedeemRaincheck(initiator, initPsyche, recipient, reciPsyche, extraSentencePacks))
             {
                 return;
             }

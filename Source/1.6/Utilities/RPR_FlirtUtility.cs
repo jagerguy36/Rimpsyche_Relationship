@@ -272,30 +272,6 @@ namespace Maux36.RimPsyche.Relationship
                 return true;
             return false;
         }
-        public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
-        {
-            if (!RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
-            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
-
-            bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)
-                        || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
-
-            // The promise resolves here either way: kept, or proven impossible.
-            initPsyche.Sexuality.ConsumeRainCheck(recipient);
-            reciPsyche.Sexuality.ConsumeRainCheck(initiator);
-
-            if (started)
-            {
-                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Raincheck, initiator, recipient, packs));
-            }
-            else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
-            {
-                Messages.Message("RPR_MingleFailed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")),
-                    new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
-            }
-
-            return true;
-        }
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             initPsyche.Sexuality.Notify_Flirted();

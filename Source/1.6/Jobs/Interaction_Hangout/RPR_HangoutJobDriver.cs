@@ -6,8 +6,8 @@ namespace Maux36.RimPsyche.Relationship
 {
     public abstract class RPR_HangoutJobDriver : RPR_Interaction_JobDriver
     {
-        protected const int BaseChatIntervalTicks = 320;
-        protected float chatIntervalTicks = 320f;
+        protected const int BaseChatIntervalTicks = 400;
+        protected float chatIntervalTicks = 400f;
 
         /// Shared social behaviour. Never self-completes — the lord decides when it's over.
         protected Toil MakeSocializeToil(IntVec3 faceSpot)
@@ -21,6 +21,7 @@ namespace Maux36.RimPsyche.Relationship
                 var compPsyche = pawn.compPsyche();
                 if (compPsyche?.Enabled == true)
                     chatIntervalTicks = BaseChatIntervalTicks * pawn.compPsyche().Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
+                Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
             };
             toil.tickIntervalAction = delegate (int delta)
             {

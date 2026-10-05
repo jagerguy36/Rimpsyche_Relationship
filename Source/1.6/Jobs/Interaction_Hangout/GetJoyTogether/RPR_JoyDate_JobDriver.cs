@@ -21,6 +21,7 @@ namespace Maux36.RimPsyche.Relationship
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled == true)
                 chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
+            Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
         }
 
         /// Joy while not bored, plus the periodic chat roll. 

@@ -5,7 +5,7 @@
     <defName>RPR_DevolopCrush</defName>
     <label>develop crush</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_DevelopCrush</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Smitten</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Smitten</symbol>
     <initiatorThought>RPR_Smitten</initiatorThought>
     <logRulesInitiator>
       <rulesStrings>
@@ -21,7 +21,7 @@
     <defName>RPR_RomanticInteraction_StartFlirt</defName>
     <label>flirt</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_Flirt</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Flirt</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->(Flirted)</li>
@@ -33,7 +33,7 @@
     <defName>RPR_RomanticInteraction_SweetFlirt</defName>
     <label>sweet flirt</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Flirt</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] flirted warmly with [RECIPIENT_nameDef].</li>
@@ -50,7 +50,7 @@
     <defName>RPR_RomanticInteraction_SteamyFlirt</defName>
     <label>steamy flirt</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Flirt</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] flirted boldly with [RECIPIENT_nameDef].</li>
@@ -67,7 +67,7 @@
     <defName>RPR_RomanticInteraction_Raincheck</defName>
     <label>hangout</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] decided to make good of their raincheck.</li>
@@ -208,6 +208,47 @@
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] wasn't ready yet.</li>
         <li>sent->[RECIPIENT_nameDef] asked for a little more time.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+
+
+  <InteractionDef>
+    <defName>RPR_Interaction_Hangout</defName>
+    <label>hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_GoHangout</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to spend some time together.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipHangoutReject</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] declined the offer.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipHangoutAccept</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] accepted the offer.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationshipHangoutNothingToDo</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] accepted the offer, but there was no good place to hang out.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>

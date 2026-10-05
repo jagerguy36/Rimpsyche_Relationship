@@ -55,6 +55,7 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(entry);
             }
         }
+        //TODO
         public static int GetRandomLovindurationTick(Pawn initiator, Pawn recipient)
         {
             return 2500;
