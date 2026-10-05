@@ -23,8 +23,9 @@ namespace Maux36.RimPsyche.Relationship
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
             if (initiator.lord != null || recipient.lord != null) return false;
+            if (initiator.mindState.duty != null || recipient.mindState.duty != null) return false;
             if (ActivitiesOnCoolDown(initiator, recipient)) return false;
-            if (initiator.mindState?.duty?.def == DutyDefOf.TravelOrLeave || recipient.mindState?.duty?.def == DutyDefOf.TravelOrLeave) return false;
+            if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
@@ -50,12 +51,32 @@ namespace Maux36.RimPsyche.Relationship
             if (!CanEverDoActivities(initiator, recipient)) return false;
             return CanDoActivitiesNow(initiator, recipient);
         }
+        public static bool PawnScheduleAlright(Pawn pawn)
+        {
+            TimeAssignmentDef timeAssignmentDef = ((pawn.timetable == null) ? TimeAssignmentDefOf.Anything : pawn.timetable.CurrentAssignment);
+            if (timeAssignmentDef == TimeAssignmentDefOf.Work || timeAssignmentDef == TimeAssignmentDefOf.Meditate)
+            {
+                return false;
+            }
+            return true;
+        }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
             if (pawn.Drafted || pawn.InMentalState) return false;
             if (pawn.jobs?.curJob is Job curJob)
             {
-                if (curJob.playerForced || !RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
+                if (curJob.playerForced) return false;
+                if (RimpsycheRelationshipSettings.PermissiveInterruptibleJobs)
+                {
+                    var workGiverDef = curJob.workGiverDef;
+                    if (workGiverDef == null) return true; // Not Doctor or emoergency giver, so gets a pass.
+                    if (workGiverDef.emergency) return false;
+                    if (workGiverDef.workType == WorkTypeDefOf.Doctor) return false;
+                }
+                else if (!RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash))
+                {
+                    return false;
+                }
             }
             return true;
         }

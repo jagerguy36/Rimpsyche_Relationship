@@ -7,7 +7,7 @@ namespace Maux36.RimPsyche.Relationship
     public class ConversationHook
     {
         [HarmonyPatch(typeof(InteractionWorker_StartConversation), "InteractionHook")]
-        public class Patch_GetDrawParms
+        public class Patch_InteractionWorker_StartConversation_Hook
         {
             //InteractionHook(Pawn initiator, Pawn recipient, Topic convoTopic, float alignment, float initOpinionOffset, float reciOpinionOffset)
             public static void Postfix(Pawn initiator, Pawn recipient, float initOpinionOffset, float reciOpinionOffset)

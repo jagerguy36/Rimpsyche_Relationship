@@ -76,7 +76,6 @@
     <Compile Include="HarmonyPatches\LoveFriendPatches\LovePartnerRelationUtility_LovePartnerRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\ThoughtWorker_Affair_CurrentSocialStateInternal_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\Hediff_PsychicLove_Notify_RelationAdded_Patch.cs" />
-    <Compile Include="HarmonyPatches\PawnRenderer_GetDrawParms.cs" />
     <Compile Include="HarmonyPatches\ThoughtWorker_SharedBed_Patch.cs" />
     <Compile Include="HarmonyPatches\TryRomancePatch.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\JoyDate\RPR_BilliardTogether_JobDriver.cs" />
@@ -153,7 +152,6 @@
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
     <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
     <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.GetNewLoversLetter" />
-    <Publicize Include="Assembly-CSharp:Verse.PawnRenderer.pawn" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />

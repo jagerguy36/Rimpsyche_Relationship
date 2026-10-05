@@ -14,7 +14,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            Log.Message($"Making Resrevation for Necking for {pawn.LabelShort}. JobDef : {job.def.defName}");
             return pawn.Reserve(Partner, job, errorOnFailed: errorOnFailed);
             //return true;
         }
@@ -28,19 +27,14 @@ namespace Maux36.RimPsyche.Relationship
             yield return Toils_Goto.GotoCell(Position, PathEndMode.OnCell);
             yield return GetReadyAndWait(IntVec3.Invalid);
             Toil lovin = ToilMaker.MakeToil("Lovin");
-            lovin.initAction = delegate
-            {
-                //Nude Condition
-                //if (pawn.GetLord()?.LordJob is RPR_MakeoutLord makeoutLord)
-                //    makeoutLord.drawNude = true;
-            };
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
-            lovin.tickAction = delegate
+            lovin.tickIntervalAction = delegate (int delta)
             {
-                if (pawn.IsHashIntervalTick(100))
+                if (pawn.IsHashIntervalTick(100, delta))
                 {
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
+                pawn.GainComfortFromCellIfPossible(delta);
             };
             AddLovinOutcome(lovin, PartnerInd);
             lovin.socialMode = RandomSocialMode.Off;

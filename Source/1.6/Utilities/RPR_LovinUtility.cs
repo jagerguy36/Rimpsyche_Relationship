@@ -64,7 +64,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static float GetSexdrive(Pawn pawn)
         {
-            return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용.
+            return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this
         }
         public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
         {

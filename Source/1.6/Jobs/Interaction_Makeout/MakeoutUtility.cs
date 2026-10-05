@@ -20,7 +20,8 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         private const int sightDistance = 13; //Interaction HorDistance is 6, witnessed distance is 12, flee all pawn flee distance is 23
-        private const int runDistanceMax = 50; //How far the pawn will move
+        private const int runDistanceMax = 40; //How far the pawn will move
+        private const float runDistanceMaxFloat = 40f; //How far the pawn will move
         private const int runDistanceSquared = runDistanceMax * runDistanceMax;
         private const int maxDistSquared = (sightDistance + runDistanceMax) * (sightDistance + runDistanceMax);
         private const int sightDistSquared = sightDistance * sightDistance;
@@ -40,7 +41,6 @@ namespace Maux36.RimPsyche.Relationship
             List<Pawn> all_pawns = ScanPotentialObservers(pawn, partner, maxDistSquared);
 
             // Find best candidate
-            int bestScore = -100;
             var pawnBed = pawn.ownership.OwnedBed;
             var partnerBed = partner.ownership.OwnedBed;
             int pawnBedSpot = 0;
@@ -97,7 +97,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             //Unowned Bed
             int commonBedSpot = 0;
-            var tempBed = (Building_Bed)GenClosest.ClosestThingReachable(position, map, ThingRequest.ForGroup(ThingRequestGroup.Bed), PathEndMode.OnCell, TraverseParms.For(pawn), 50f,
+            var tempBed = (Building_Bed)GenClosest.ClosestThingReachable(position, map, ThingRequest.ForGroup(ThingRequestGroup.Bed), PathEndMode.OnCell, TraverseParms.For(pawn), runDistanceMaxFloat,
                 b =>
                 {
                     if (b is not Building_Bed commonBed)
@@ -125,11 +125,10 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 else if (commonBedSpot == 1)
                 {
-                    IntVec3 bedPosition = bed.Position;
                     bed = null;
                     pawnSpot = -1;
                     partnerSpot = -1;
-                    return bedPosition;
+                    return tempBed.Position;
                 }
             }
             //Spots
@@ -143,6 +142,7 @@ namespace Maux36.RimPsyche.Relationship
                     return false;
                 }
             );
+            float bestScore = -200f;
             for (int i = 0; i < 20; i++)
             {
                 Region region = regions.RandomElementByWeight(r => r.CellCount);
@@ -160,20 +160,22 @@ namespace Maux36.RimPsyche.Relationship
                 bool might_be_seen = MightBeSeen(all_pawns, candidate, pawn, sightDistSquared);
                 if (might_be_seen) continue;
 
-                int score = 0;
+                float score = 0;
+                float distanceRatioSquared = (candidate - position).LengthHorizontalSquared / (float)runDistanceSquared;
+                score += (1f - distanceRatioSquared) * 15f;
                 var candTemp = candidate.GetTemperature(map);
                 if (candTemp > temperatureA.min && candTemp < temperatureA.max && candTemp > temperatureB.min && candTemp < temperatureB.max)
-                    score += 20;
+                    score += 20f;
                 else
-                    score -= 20;
+                    score -= 25f;
                 if (pawnDanger == Danger.Some || partnerDanger == Danger.Some)
-                    score -= 25;
+                    score -= 30f;
                 else if (pawnDanger == Danger.None && partnerDanger == Danger.None)
-                    score += 5;
+                    score += 5f;
                 if (candidateTerrain == TerrainDefOf.WaterShallow ||
                     candidateTerrain == TerrainDefOf.WaterMovingShallow ||
                     candidateTerrain == TerrainDefOf.WaterOceanShallow)
-                    score -= 20;
+                    score -= 25f;
                 Room room = candidate.GetRoom(map);
                 bool ownedByPawn = false;
                 bool hasOwner = false;
@@ -187,18 +189,18 @@ namespace Maux36.RimPsyche.Relationship
                     }
                 }
                 if (!hasOwner)
-                    score += 10;
+                    score += 10f;
                 else if (ownedByPawn)
-                    score += 50;
+                    score += 70f;
                 if (room.IsDoorway)
-                    score -= 50;
+                    score -= 50f;
                 if (room.Role == RoomRoleDefOf.Bedroom)
-                    score += 10;
+                    score += 10f;
                 if (score > bestScore && pawn.CanReach(candidate, PathEndMode.OnCell, Danger.Some) && partner.CanReach(candidate, PathEndMode.OnCell, Danger.Some))
                 {
                     bestScore = score;
                     bestCell = candidate;
-                    if (score >= 50)
+                    if (score >= 57.15f) //base 35, bedroom 10, within 5 tile +12.15. This means if there is some safe bedroom within 5 tiles, we'll take that.
                     {
                         return bestCell;
                     }
