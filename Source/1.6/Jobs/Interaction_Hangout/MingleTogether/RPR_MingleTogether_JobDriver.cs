@@ -40,13 +40,12 @@ namespace Maux36.RimPsyche.Relationship
             yield return MakeMingleToil();
             Toil chooseCell = FindStrollPosition(TargetIndex.B);
             yield return chooseCell;
-            yield return Toils_Reserve.Reserve(TargetIndex.B);
             yield return Toils_Reserve.ReserveDestination(TargetIndex.B);
-            Toil gotoShotPlace = Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
-            gotoShotPlace.socialMode = RandomSocialMode.Off;
-            yield return gotoShotPlace;
+            Toil gotoSpot = Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+            gotoSpot.socialMode = RandomSocialMode.Off;
+            yield return gotoSpot;
             yield return MakeMingleToil();
-            yield return Toils_Reserve.Release(TargetIndex.B);
+            yield return Toils_Reserve.ReleaseDestination(TargetIndex.B);
             yield return Toils_Jump.Jump(chooseCell);
         }
 
@@ -54,9 +53,9 @@ namespace Maux36.RimPsyche.Relationship
         {
             Toil toil = ToilMaker.MakeToil("RPR_Mingle");
             toil.defaultCompleteMode = ToilCompleteMode.Delay;
-            toil.defaultDuration = Rand.Range(300, 600);
             toil.handlingFacing = true;
             toil.socialMode = RandomSocialMode.Off;
+            toil.initAction = () => ticksLeftThisToil = Rand.Range(300, 600);
             toil.tickIntervalAction = delegate (int delta)
             {
                 Pawn partner = LordJob?.Other(pawn);

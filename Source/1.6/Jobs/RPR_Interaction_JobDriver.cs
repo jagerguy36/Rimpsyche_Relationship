@@ -105,7 +105,10 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     IntVec3 c = RCellFinder.RandomWanderDestFor(pawn, destination, 4f, (p, dest, root) => dest.Standable(p.Map) && !dest.IsForbidden(p), Danger.None);
                     if (c.IsValid && c != pawn.Position)
+                    {
+                        pawn.Map.pawnDestinationReservationManager.Reserve(pawn, job, c);
                         pawn.pather.StartPath(c, PathEndMode.OnCell);
+                    }
                 }
                 if (LordJob?.CheckBothNearSpot() ?? false)
                 {
