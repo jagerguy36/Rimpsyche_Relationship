@@ -42,7 +42,7 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"toSecondToil postAction called");
                 RecordInteraction();
                 ApplyOutcome(lordToil);
-                if (!GoToHookup(Initiator, Recipient))
+                if (!isRomantic || !GoToHookup(Initiator, Recipient))
                 {
                     Log.Message($"GoToHookup false case entered");
                     lord.GotoToil(lordToil_End);
