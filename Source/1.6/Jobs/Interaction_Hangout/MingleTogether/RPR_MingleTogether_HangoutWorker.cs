@@ -29,15 +29,16 @@ namespace Maux36.RimPsyche.Relationship
             if (!TryFindGatherSpotCells(a, b, mid, out IntVec3 center, out IntVec3 cellA, out IntVec3 cellB)
                 && !TryFindFallbackCells(a, b, mid, out center, out cellA, out cellB))
                 return false;
-
-            var lordJob = new RPR_MingleTogether_HangoutLord(a, b);
+            
+            var jobDef = DefOfRPR.RPR_MingleTogether;
+            var lordJob = new RPR_MingleTogether_HangoutLord(a, b, jobDef);
             lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;
             lord.CurLordToil?.UpdateAllDuties();
 
-            Job jobA = JobMaker.MakeJob(DefOfRPR.RPR_MingleTogether, center, cellA);
-            Job jobB = JobMaker.MakeJob(DefOfRPR.RPR_MingleTogether, center, cellB);
+            Job jobA = JobMaker.MakeJob(jobDef, center, cellA);
+            Job jobB = JobMaker.MakeJob(jobDef, center, cellB);
 
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);

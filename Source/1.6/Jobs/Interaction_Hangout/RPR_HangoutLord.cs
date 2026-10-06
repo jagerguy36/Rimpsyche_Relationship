@@ -15,7 +15,7 @@ namespace Maux36.RimPsyche.Relationship
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
         protected RPR_HangoutLord() : base() { }
-        protected RPR_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient) { }
+        protected RPR_HangoutLord(Pawn initiator, Pawn recipient, JobDef ownedJob) : base(initiator, recipient, ownedJob) { }
         public override StateGraph CreateGraph()
         {
             StateGraph stateGraph = new StateGraph();
@@ -52,10 +52,6 @@ namespace Maux36.RimPsyche.Relationship
                 CleanState();
                 createdTick = Find.TickManager.TicksGame;
                 durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick(Initiator, Recipient);
-                foreach (var jobDef in RelationshipDatabase.HookupJobDefs)
-                {
-                    OwnJobDefs.Add(jobDef);
-                }
                 if (!StartMakeoutJobs(Initiator, Recipient))
                 {
                     lord.GotoToil(lordToil_End);
@@ -85,7 +81,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
         {
-            return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, false);
+            return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, true);
         }
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {

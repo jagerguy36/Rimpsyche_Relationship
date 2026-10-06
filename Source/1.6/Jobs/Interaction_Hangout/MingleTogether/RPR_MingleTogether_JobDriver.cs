@@ -45,7 +45,7 @@ namespace Maux36.RimPsyche.Relationship
             gotoSpot.socialMode = RandomSocialMode.Off;
             yield return gotoSpot;
             yield return MakeMingleToil();
-            yield return Toils_Reserve.ReleaseDestination(TargetIndex.B);
+            yield return Toils_Reserve.ReleaseDestination();
             yield return Toils_Jump.Jump(chooseCell);
         }
 

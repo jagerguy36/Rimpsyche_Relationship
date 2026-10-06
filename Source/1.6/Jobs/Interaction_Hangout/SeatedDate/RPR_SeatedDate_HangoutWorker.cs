@@ -118,7 +118,7 @@ namespace Maux36.RimPsyche.Relationship
                 default:
                     return false;
             }
-            var lordJob = new RPR_SeatedDate_HangoutLord(a, b, activityName);
+            var lordJob = new RPR_SeatedDate_HangoutLord(a, b, jobDef, activityName);
             lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
             if (lord == null) return false;

@@ -10,15 +10,10 @@ namespace Maux36.RimPsyche.Relationship
 
         public RPR_MingleTogether_HangoutLord() : base() { }
 
-        public RPR_MingleTogether_HangoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
+        public RPR_MingleTogether_HangoutLord(Pawn initiator, Pawn recipient, JobDef ownedJob) : base(initiator, recipient, ownedJob)
         {
             durationTicks = Rand.RangeInclusive(2000, 3500);
             logNameOverride = "Mingle";
-        }
-
-        protected override void AddJobs()
-        {
-            OwnJobDefs.Add(DefOfRPR.RPR_MingleTogether);
         }
     }
 }

@@ -124,7 +124,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             tmpCandidates.Clear();
             if (!seatA.IsValid || !seatB.IsValid) return (null, null);
-            var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.joyGiver.defName);
+            var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.job, opt.joyGiver.defName);
             lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, map, new List<Pawn> { a, b });
             if (lord == null) return (null, null);
@@ -182,7 +182,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             tmpCandidates.Clear();
             if (!spotA.IsValid || !spotB.IsValid) return (null, null);
-            var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.joyGiver.defName);
+            var lordJob = new RPR_JoyDate_HangoutLord(a, b, opt.job, opt.joyGiver.defName);
             lordJob.isRomantic = isRomantic;
             Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, map, new List<Pawn> { a, b });
             if (lord == null) return (null, null);

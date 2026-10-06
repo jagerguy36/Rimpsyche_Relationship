@@ -19,13 +19,13 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
-        public static bool TryStartHookup(Pawn a, Pawn b, bool newLord = true)
+        public static bool TryStartHookup(Pawn a, Pawn b, bool inheritLord = false)
         {
             IntVec3 position = MakeoutUtility.FindHookupLocation(a, b, out Building_Bed bed, out int pawnSpot, out int partnerSpot);
             if (!position.IsValid) return false;
-            return TryStartDateOfKind(a, b, position, bed, pawnSpot, partnerSpot, newLord);
+            return TryStartDateOfKind(a, b, position, bed, pawnSpot, partnerSpot, inheritLord);
         }
-        private static bool TryStartDateOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool newLord)
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool inheritLord)
         {
             string activityName = "Makeout";
             JobDef jobDef = DefOfRPR.RPR_Necking;
@@ -39,9 +39,13 @@ namespace Maux36.RimPsyche.Relationship
                 activityName = "Lovin";
                 jobDef = DefOfRPR.RPR_Quickie;
             }
-            if (newLord)
+            if (inheritLord && a.lord.LordJob is RPR_HangoutLord existingLordJob)
             {
-                var lordJob = new RPR_Hookup_MakeoutLord(a, b, activityName);
+                existingLordJob.OwnedJob = jobDef;
+            }
+            else
+            {
+                var lordJob = new RPR_Hookup_MakeoutLord(a, b, jobDef, activityName);
                 Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
                 if (lord == null) return false;
                 lord.CurLordToil?.UpdateAllDuties();

@@ -11,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship
         protected virtual RPR_MakeoutDef MakeoutDef => null;
         public TaleDef TaleDef => MakeoutDef?.taleDef;
         protected RPR_MakeoutLord() : base() { }
-        protected RPR_MakeoutLord(Pawn initiator, Pawn recipient) : base(initiator, recipient)
+        protected RPR_MakeoutLord(Pawn initiator, Pawn recipient, JobDef ownedJob) : base(initiator, recipient, ownedJob)
         {
             durationTicks = GetRandomLovindurationTick(Initiator, Recipient);
         }

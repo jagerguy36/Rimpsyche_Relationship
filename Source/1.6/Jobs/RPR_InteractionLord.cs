@@ -10,11 +10,11 @@ namespace Maux36.RimPsyche.Relationship
     public abstract class RPR_InteractionLord : LordJob
     {
         protected const int GatherTimeoutTicks = 7500;
-        public readonly HashSet<JobDef> OwnJobDefs = [];
 
         protected int createdTick = -1;
         public Pawn Initiator;
         public Pawn Recipient;
+        public JobDef OwnedJob;
         public float InitScore = 0f;
         public float ReciScore = 0f;
         protected int durationTicks = 2500;
@@ -44,16 +44,13 @@ namespace Maux36.RimPsyche.Relationship
             ending = false;
         }
 
-        protected RPR_InteractionLord()
-        {
-            AddJobs();
-        }
-        protected RPR_InteractionLord(Pawn initiator, Pawn recipient)
+        protected RPR_InteractionLord() { }
+        protected RPR_InteractionLord(Pawn initiator, Pawn recipient, JobDef ownedJob)
         {
             createdTick = Find.TickManager.TicksGame;
             Initiator = initiator;
             Recipient = recipient;
-            AddJobs();
+            OwnedJob = ownedJob;
         }
         public Pawn Other(Pawn p) => (p == Initiator) ? Recipient : Initiator;
         protected virtual LordToil CreateMainLordToil() => new RPR_Interaction_LordToil();
@@ -94,7 +91,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!IsOwnJob(p.jobs.curJob.def)) return;
             p.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
-        protected bool IsOwnJob(JobDef def) => OwnJobDefs.Contains(def);
+        protected bool IsOwnJob(JobDef def) => OwnedJob != def;
         protected bool IsInteracting(Pawn p) => p.jobs?.curJob != null && IsOwnJob(p.jobs.curJob.def);
 
         protected virtual bool ShouldBeCalledOff()
@@ -120,12 +117,12 @@ namespace Maux36.RimPsyche.Relationship
         }
         public abstract void ApplyOutcome(LordToil toil);
         protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
-        protected abstract void AddJobs();
         public override void ExposeData()
         {
             Scribe_Values.Look(ref createdTick, "createdTick", -1);
             Scribe_References.Look(ref Initiator, "initiator");
             Scribe_References.Look(ref Recipient, "recipient");
+            Scribe_Defs.Look(ref OwnedJob, "ownedJob");
             Scribe_Values.Look(ref InitScore, "initScore", 0f);
             Scribe_Values.Look(ref ReciScore, "reciScore", 0f);
             Scribe_Values.Look(ref durationTicks, "durationTicks", 2500);
