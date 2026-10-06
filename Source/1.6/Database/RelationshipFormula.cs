@@ -63,5 +63,23 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
+        //TODO: Formula work
+        public static RimpsycheFormula RPR_HangoutLowbound = new(
+            "RPR_HangoutLowbound",
+            (tracker) =>
+            {
+                return 0.3f;
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        public static RimpsycheFormula RPR_FriendlyHangoutFactor = new(
+            "RPR_FriendlyHangoutFactor",
+            (tracker) =>
+            {
+                float sociability = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //-1~1
+                return 1f + 0.25f * sociability;
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
     }
 }

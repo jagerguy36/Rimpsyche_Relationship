@@ -251,10 +251,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
         {
-            if (!RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
-            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return false;
+            if (!HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
+            if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
 
-            bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true)
+            bool started = TryExecuteHangout(initiator, recipient, true)
                         || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
 
             // The promise resolves here either way: kept, or proven impossible.
