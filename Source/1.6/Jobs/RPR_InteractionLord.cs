@@ -40,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
             reciReady = false;
             StartInteractionTick = -1;
             logNameOverride = null;
-            isRomantic = false;
+            //isRomantic is not cleaned because appending hookup does not change the source.
             ending = false;
         }
 
@@ -69,7 +69,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!initArrived || !reciArrived) return false;
             return true;
         }
-        /// Called every tick by both gather toils. First call that sees both present starts the clock.
+        // Called every tick by both gather toils. First call that sees both present starts the clock.
         public bool CheckForStart()
         {
             if (StartInteractionTick >= 0) return true;
@@ -91,7 +91,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!IsOwnJob(p.jobs.curJob.def)) return;
             p.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
-        protected bool IsOwnJob(JobDef def) => OwnedJob != def;
+        protected bool IsOwnJob(JobDef def) => OwnedJob == def;
         protected bool IsInteracting(Pawn p) => p.jobs?.curJob != null && IsOwnJob(p.jobs.curJob.def);
 
         protected virtual bool ShouldBeCalledOff()
