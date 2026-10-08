@@ -69,7 +69,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool AnyRomanticRelationExists(CompPsyche firstPsyche, Pawn second, bool includeLovebuddy = true)
         {
-            if (firstPsyche?.Sexuality.TryGetRomanticRelationDef(second, out var relation) == true)
+            if (firstPsyche?.TryGetRomanticRelationDef(second, out var relation) == true)
             {
                 if (!includeLovebuddy)
                 {
@@ -338,8 +338,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             pawn.needs?.mood?.thoughts.memories.RemoveMemoriesOfDefWhereOtherPawnIs(DefOfRPR.RPR_Smitten, otherPawn);
             var compPsyche = pawn.compPsyche();
-            compPsyche.Sexuality.crushPawnIdNumber = -1;
-            compPsyche.Sexuality.crushEndTick = -1;
+            compPsyche.Relationship.crushPawnIdNumber = -1;
+            compPsyche.Relationship.crushEndTick = -1;
         }
         public static bool HasAvailablePartnerSlot(Pawn pawn)
         {

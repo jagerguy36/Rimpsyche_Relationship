@@ -29,15 +29,15 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche == null || reciPsyche == null) return true;
-            if (initPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
-            if (reciPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            if (initPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
+            if (reciPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
             return false;
         }
         public static bool ActivitiesOnCoolDown(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             if (initPsyche == null || reciPsyche == null) return true;
-            if (initPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
-            if (reciPsyche.Sexuality.TicksSinceLastHangout <= 60000) return true;
+            if (initPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
+            if (reciPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
             return false;
         }
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
@@ -141,7 +141,7 @@ namespace Maux36.RimPsyche.Relationship
             float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
 
             //If they are dating: Make Official interaction chance
-            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             if (relationDef == DefOfRPR.RPR_Date)
             {
                 List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
@@ -180,7 +180,7 @@ namespace Maux36.RimPsyche.Relationship
                 return;
             }
             var initPsyche = initiator.compPsyche();
-            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             Log.Message($"relationDef: {relationDef?.defName}");
             //Progress relationsihp
             if (relationDef == null)
@@ -210,7 +210,7 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
-            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             //MakeoutSuccess only controls null to LoveBuddy
             if (relationDef != null) return 0f;
             // Bondable Highmates always gets success on makeout.
@@ -229,7 +229,7 @@ namespace Maux36.RimPsyche.Relationship
         public static void ApplyMakeoutRelationshipOutcome(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef);
+            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             if (relationDef == null)
             {
                 Log.Message("Become Lovebuddy");
@@ -239,14 +239,14 @@ namespace Maux36.RimPsyche.Relationship
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            initPsyche?.Sexuality.Notify_Hangout();
+            initPsyche?.Relationship.Notify_Hangout();
             var reciPsyche = recipient.compPsyche();
-            reciPsyche?.Sexuality.Notify_Hangout();
+            reciPsyche?.Relationship.Notify_Hangout();
         }
         public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
-            if (initPsyche.Sexuality.HasValidRainCheck(recipient) || reciPsyche.Sexuality.HasValidRainCheck(initiator)) return true;
+            if (initPsyche.Relationship.HasValidRainCheck(recipient) || reciPsyche.Relationship.HasValidRainCheck(initiator)) return true;
             return false;
         }
         public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
@@ -258,8 +258,8 @@ namespace Maux36.RimPsyche.Relationship
                         || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
 
             // The promise resolves here either way: kept, or proven impossible.
-            initPsyche.Sexuality.ConsumeRainCheck(recipient);
-            reciPsyche.Sexuality.ConsumeRainCheck(initiator);
+            initPsyche.Relationship.ConsumeRainCheck(recipient);
+            reciPsyche.Relationship.ConsumeRainCheck(initiator);
 
             if (started)
             {

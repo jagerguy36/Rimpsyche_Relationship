@@ -36,11 +36,11 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             //FlirtPacing
-            float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Sexuality.TicksSinceLastFlirt);
+            float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Relationship.TicksSinceLastFlirt);
 
             //Relationship based chance factor
             float relationMult = 1f;
-            if (initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef))
+            if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef))
             {
                 if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;

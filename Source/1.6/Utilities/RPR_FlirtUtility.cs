@@ -47,9 +47,9 @@ namespace Maux36.RimPsyche.Relationship
         {
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled != true) return -1;
-            var sexuality = compPsyche.Sexuality;
+            var relationship = compPsyche.Relationship;
             //Never accessed since save loaded
-            if (sexuality.crushEndTick == -1)
+            if (relationship.crushEndTick == -1)
             {
                 var memories = pawn.needs.mood.thoughts.memories.Memories;
                 for (int i = 0; i < memories.Count; i++)
@@ -58,19 +58,19 @@ namespace Maux36.RimPsyche.Relationship
                     if (thought_Memory.def == DefOfRPR.RPR_Smitten && thought_Memory is Thought_MemorySocial socialThought && !socialThought.otherPawn.Dead)
                     {
                         var ticksLeft = socialThought.DurationTicks - socialThought.age;
-                        sexuality.crushEndTick = Find.TickManager.TicksGame + ticksLeft;
-                        sexuality.crushPawnIdNumber = socialThought.otherPawn.thingIDNumber;
-                        return sexuality.crushPawnIdNumber;
+                        relationship.crushEndTick = Find.TickManager.TicksGame + ticksLeft;
+                        relationship.crushPawnIdNumber = socialThought.otherPawn.thingIDNumber;
+                        return relationship.crushPawnIdNumber;
                     }
                 }
                 //If no memory, then mark the current tick as the end tick.
-                sexuality.crushEndTick = Find.TickManager.TicksGame;
-                sexuality.crushPawnIdNumber = -1;
+                relationship.crushEndTick = Find.TickManager.TicksGame;
+                relationship.crushPawnIdNumber = -1;
                 return -1;
             }
-            else if (sexuality.crushEndTick > Find.TickManager.TicksGame)
+            else if (relationship.crushEndTick > Find.TickManager.TicksGame)
             {
-                return sexuality.crushPawnIdNumber;
+                return relationship.crushPawnIdNumber;
             }
             return -1;
         }
@@ -80,9 +80,9 @@ namespace Maux36.RimPsyche.Relationship
         {
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled != true) return 0f;
-            var sexuality = compPsyche.Sexuality;
+            var relationship = compPsyche.Relationship;
             //Never accessed since save loaded
-            if (sexuality.crushEndTick == -1)
+            if (relationship.crushEndTick == -1)
             {
                 var memories = pawn.needs.mood.thoughts.memories.Memories;
                 for (int i = 0; i < memories.Count; i++)
@@ -91,20 +91,20 @@ namespace Maux36.RimPsyche.Relationship
                     if (thought_Memory.def == DefOfRPR.RPR_Smitten && thought_Memory is Thought_MemorySocial socialThought && !socialThought.otherPawn.Dead)
                     {
                         var ticksLeft = socialThought.DurationTicks - socialThought.age;
-                        sexuality.crushEndTick = Find.TickManager.TicksGame + ticksLeft;
-                        sexuality.crushPawnIdNumber = socialThought.otherPawn.thingIDNumber;
+                        relationship.crushEndTick = Find.TickManager.TicksGame + ticksLeft;
+                        relationship.crushPawnIdNumber = socialThought.otherPawn.thingIDNumber;
                         float tickPCT = Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
                         return CrushScoreFactor * tickPCT;
                     }
                 }
                 //If no memory, then mark the current tick as the end tick.
-                sexuality.crushEndTick = Find.TickManager.TicksGame;
-                sexuality.crushPawnIdNumber = -1;
+                relationship.crushEndTick = Find.TickManager.TicksGame;
+                relationship.crushPawnIdNumber = -1;
                 return 0f;
             }
-            else if (sexuality.crushEndTick > Find.TickManager.TicksGame)
+            else if (relationship.crushEndTick > Find.TickManager.TicksGame)
             {
-                var ticksLeft = sexuality.crushEndTick - Find.TickManager.TicksGame;
+                var ticksLeft = relationship.crushEndTick - Find.TickManager.TicksGame;
                 float tickPCT = Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
                 return CrushScoreFactor * tickPCT;
             }
@@ -151,7 +151,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Relationship
             float relationMult = 1f;
-            if (reciPsyche.Sexuality.TryGetRomanticRelationDef(initiator, out relationDef))
+            if (reciPsyche.TryGetRomanticRelationDef(initiator, out relationDef))
             {
                 if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
@@ -274,8 +274,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
-            initPsyche.Sexuality.Notify_Flirted();
-            reciPsyche.Sexuality.Notify_Flirted();
+            initPsyche.Relationship.Notify_Flirted();
+            reciPsyche.Relationship.Notify_Flirted();
         }
         public static void ResolveSuccess(Pawn init, Pawn reci, List<RulePackDef> packs, RulePackDef sentence, InteractionDef logDef)
         {
@@ -314,7 +314,7 @@ namespace Maux36.RimPsyche.Relationship
             if (RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))
                 return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
 
-            initPsyche.Sexuality.GiveRainCheck(reci);
+            initPsyche.Relationship.GiveRainCheck(reci);
             return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater;
         }
         public static RulePackDef TryMakeoutOrGood(Pawn init, Pawn reci)

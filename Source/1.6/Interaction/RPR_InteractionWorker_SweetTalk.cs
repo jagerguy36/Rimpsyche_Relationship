@@ -15,7 +15,7 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
-            if (!initPsyche.Sexuality.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
+            if (!initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
             if (RelationshipDatabase.NonCommittedRelationsHash.Contains(relationDef)) return 0f;
             return 0f;
         }

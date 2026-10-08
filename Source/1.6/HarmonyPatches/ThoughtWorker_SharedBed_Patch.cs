@@ -18,7 +18,7 @@ namespace Maux36.RimPsyche.Relationship
             if (other != null)
             {
                 var compPsyche = p.compPsyche();
-                if(compPsyche?.Sexuality.TryGetRomanticRelationDef(other, out var relationDef) == true && relationDef == DefOfRPR.RPR_Lovefriend)
+                if(compPsyche?.TryGetRomanticRelationDef(other, out var relationDef) == true && relationDef == DefOfRPR.RPR_Lovefriend)
                 {
                     __result = ThoughtState.ActiveAtStage(1);
                 }

@@ -86,7 +86,7 @@ namespace Maux36.RimPsyche.Relationship
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            var canMakeout = (initPsyche.Sexuality.TryGetRomanticRelationDef(Recipient, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
+            var canMakeout = (initPsyche.TryGetRomanticRelationDef(Recipient, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
             Log.Message($"GoToHookup called. isDate: {canMakeout}");
             if (canMakeout) return RPR_LovinUtility.NeedyForMakeout(initiator, recipient);
             return false;
