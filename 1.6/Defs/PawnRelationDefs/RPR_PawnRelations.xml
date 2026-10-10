@@ -8,7 +8,7 @@
     <importance>142</importance>
     <opinionOffset>10</opinionOffset>
     <!-- patch lovers to lower the chance factor -->
-    <generationChanceFactor>0.05</generationChanceFactor>
+    <generationChanceFactor>0</generationChanceFactor>
     <implied>false</implied>
     <reflexive>true</reflexive>
   </PawnRelationDef>
@@ -26,8 +26,7 @@
       <li>SoldMyLovedOne</li>
     </soldThoughts>
     <opinionOffset>15</opinionOffset>
-    <!-- patch lovers to lower the chance factor -->
-    <generationChanceFactor>0.05</generationChanceFactor>
+    <generationChanceFactor>0</generationChanceFactor>
     <implied>false</implied>
     <reflexive>true</reflexive>
   </PawnRelationDef>
@@ -45,14 +44,13 @@
       <li>SoldMyLovedOne</li>
     </soldThoughts>
     <opinionOffset>20</opinionOffset>
-    <!-- patch lovers to lower the chance factor -->
-    <generationChanceFactor>0.1</generationChanceFactor>
+    <generationChanceFactor>0</generationChanceFactor>
     <implied>false</implied>
     <reflexive>true</reflexive>
   </PawnRelationDef>
 
   <PawnRelationDef>
-    <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_RPR_Lovefriend</workerClass>
+    <!-- <workerClass>Maux36.RimPsyche.Relationship.PawnRelationWorker_RPR_Lovefriend</workerClass> -->
     <defName>RPR_Lovefriend</defName>
     <label>boyfriend</label>
     <labelFemale>girlfriend</labelFemale>
@@ -66,22 +64,9 @@
       <li>SoldMyLovedOne</li>
     </soldThoughts>
     <opinionOffset>25</opinionOffset>
-    <!-- patch lovers to lower the chance factor -->
-    <generationChanceFactor>0.2</generationChanceFactor>
+    <generationChanceFactor>0</generationChanceFactor>
     <implied>false</implied>
     <reflexive>true</reflexive>
   </PawnRelationDef>
-
-  <!-- <PawnRelationDef>
-    <defName>RPR_ExLovefriend</defName>
-    <workerClass>PawnRelationWorker_ExSpouse</workerClass>
-    <label>ex-boyfriend</label>
-    <labelFemale>ex-girlfriend</labelFemale>
-    <importance>120</importance>
-    <opinionOffset>-15</opinionOffset>
-    <generationChanceFactor>0.12</generationChanceFactor>
-    <implied>false</implied>
-    <reflexive>true</reflexive>
-  </PawnRelationDef> -->
 
 </Defs>
