@@ -88,7 +88,7 @@ namespace Maux36.RimPsyche.Relationship
                 ApplyTickCooldown(pawn, Partner);
                 PregnancyCheck(pawn, Partner);
                 if (bondCreated)
-                    RPR_Utility.BondAndBecomeLovers(Partner, pawn, false);
+                    RPR_Utility.BondAndBecomeLovers(Partner, pawn, false); //The first pawns' bed is shared. Use the bed they are currently in.
             });
             toil2.socialMode = RandomSocialMode.Off;
             yield return toil2;

@@ -300,11 +300,6 @@ namespace Maux36.RimPsyche.Relationship
 
             // Create Bond
             InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(initiator, recipient);
-            Log.Message("Bed share logging");
-            Log.Message($"BedUtility.WillingToShareBed(initiator, recipient): {BedUtility.WillingToShareBed(initiator, recipient)}");
-            Log.Message($"BedUtility.WillingToShareBed(recipient, initiator): {BedUtility.WillingToShareBed(recipient, initiator)}");
-            Building_Bed ownedBed = initiator.ownership.OwnedBed;
-            Log.Message($"ownedBed.AnyUnownedSleepingSlot: {ownedBed.AnyUnownedSleepingSlot}");
             LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
 
             // Notify
