@@ -12,26 +12,34 @@ namespace Maux36.RimPsyche.Relationship
         public static PawnRelationDef RPR_Date;
         public static PawnRelationDef RPR_Lovefriend;
 
-        public static InteractionDef RPR_DevolopCrush;
+        public static InteractionDef RPR_RomanticInteraction_DevolopCrush;
         public static InteractionDef RPR_RomanticInteraction_StartFlirt;
         public static InteractionDef RPR_RomanticInteraction_SweetFlirt;
         public static InteractionDef RPR_RomanticInteraction_SteamyFlirt;
         public static InteractionDef RPR_RomanticInteraction_Raincheck;
-        public static InteractionDef RPR_MakeOfficial;
+        public static InteractionDef RPR_RomanticInteraction_PsychicLovers;
+        public static InteractionDef RPR_RomanticInteraction_MakeOfficial;
+        public static InteractionDef RPR_RomanticInteraction_AskToMoveIn;
+        public static InteractionDef RPR_RomanticInteraction_ShowAffection;
+        public static InteractionDef RPR_RomanticInteraction_Affection;
+        public static InteractionDef RPR_RomanticInteraction_AffectionStrained;
+        public static InteractionDef RPR_RomanticInteraction_AffectionHookup;
+        public static InteractionDef RPR_RomanticInteraction_AffectionDate;
 
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedGood;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedBad;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedSweetheart;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangout;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHangoutLater;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookup;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedHookupLater;
-        public static RulePackDef Sentence_RimpsycheRelationshipFlirtedFizzled;
-        public static RulePackDef Sentence_RimpsycheRelationshipMoveInAccepted;
-        public static RulePackDef Sentence_RimpsycheRelationshipMoveInDeclined;
-        public static RulePackDef Sentence_RimpsycheRelationshipHangoutAccept;
-        public static RulePackDef Sentence_RimpsycheRelationshipHangoutReject;
-        public static RulePackDef Sentence_RimpsycheRelationshipHangoutNothingToDo;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedGood;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedBad;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedSweetheart;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedHangout;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedHangoutLater;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedHookup;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedHookupLater;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedFizzled;
+        public static RulePackDef Sentence_RimpsycheRelationship_MakeOfficialAccepted;
+        public static RulePackDef Sentence_RimpsycheRelationship_MoveInAccepted;
+        public static RulePackDef Sentence_RimpsycheRelationship_MoveInDeclined;
+        public static RulePackDef Sentence_RimpsycheRelationship_HangoutAccept;
+        public static RulePackDef Sentence_RimpsycheRelationship_HangoutReject;
+        public static RulePackDef Sentence_RimpsycheRelationship_HangoutNothingToDo;
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith_Initiator;
@@ -42,6 +50,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_HadHangout;
         public static ThoughtDef RPR_DateChoseSomeoneElse;
         public static ThoughtDef RPR_MoveInDeclined;
+        //public static ThoughtDef RPR_AffectionateMoment;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
         public static RPR_HangoutDef RPR_JoyDateHangout;

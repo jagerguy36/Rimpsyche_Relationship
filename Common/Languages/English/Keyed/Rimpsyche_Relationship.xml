@@ -9,4 +9,6 @@
 
   <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>
 
+  <RPR_NeedDoubleBed>{PAWN1_labelShort} and {PAWN2_labelShort} will sometimes share a bed. Consider assigning them double beds.</RPR_NeedDoubleBed>
+
 </LanguageData>

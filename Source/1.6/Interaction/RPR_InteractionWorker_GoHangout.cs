@@ -15,17 +15,12 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche.Enabled != true) return 0f;
 
-            if (initiator.lord?.LordJob as RPR_InteractionLord != null) return 0;
-            if (recipient.lord?.LordJob as RPR_InteractionLord != null) return 0;
+            if (initiator.lord?.LordJob as RPR_InteractionLord != null) return 0f;
+            if (recipient.lord?.LordJob as RPR_InteractionLord != null) return 0f;
 
-            TimeAssignmentDef initSchedule = initiator.timetable?.CurrentAssignment;
-            float scheduleFactor;
-            if (initSchedule == TimeAssignmentDefOf.Joy) scheduleFactor = 1f;
-            else if (initSchedule == TimeAssignmentDefOf.Anything) scheduleFactor = 0.4f;
-            else return 0f;
-
-            TimeAssignmentDef reciSchedule = recipient.timetable?.CurrentAssignment;
-            if (reciSchedule != TimeAssignmentDefOf.Joy && reciSchedule != TimeAssignmentDefOf.Anything) return 0f;
+            float scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator);
+            if (scheduleFactor == 0f) return 0f;
+            if (!RPR_InteractionUtility.PawnScheduleAlright(recipient)) return 0f;
 
             //Couples go through flirting
             if (initPsyche.TryGetRomanticRelationDef(recipient, out _)) return 0f;
@@ -58,7 +53,7 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (Rand.Value < AcceptanceChance(initiator, recipient, reciPsyche))
             {
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipHangoutReject);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutReject);
                 return;
             }
 
@@ -67,13 +62,13 @@ namespace Maux36.RimPsyche.Relationship
 
             if (started)
             {
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipHangoutAccept);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }
             else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
             {
                 Messages.Message("RPR_MingleFailed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")),
                     new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipHangoutNothingToDo);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutNothingToDo);
             }
         }
         public static float AcceptanceChance(Pawn initiator, Pawn recipient, CompPsyche reciPsyche)

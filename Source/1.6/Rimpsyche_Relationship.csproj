@@ -79,7 +79,7 @@
     <Compile Include="HarmonyPatches\ThoughtWorker_SharedBed_Patch.cs" />
     <Compile Include="HarmonyPatches\TryRomancePatch.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_GoHangout.cs" />
-    <Compile Include="Interaction\RPR_InteractionWorker_SweetTalk.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_ShowAffection.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\JoyDate\RPR_BilliardTogether_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\JoyDate\RPR_ChessTogether_JobDriver.cs" />
     <Compile Include="Jobs\Interaction_Hangout\GetJoyTogether\RPR_JoyDate_HangoutLord.cs" />
@@ -121,10 +121,6 @@
     <Compile Include="Jobs\RPR_Interaction_JobGiver.cs" />
     <Compile Include="Jobs\RPR_Interaction_LordToil.cs" />
     <Compile Include="Utilities\RPR_FlirtUtility.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovebuddy.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Sweetheart.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Date.cs" />
-    <Compile Include="RelationWorker\PawnRelationWorker_RPR_Lovefriend.cs" />
     <Compile Include="RimpsycheRelationship.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RimpsycheRelationshipSettings.cs" />

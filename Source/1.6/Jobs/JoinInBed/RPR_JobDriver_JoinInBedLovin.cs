@@ -12,6 +12,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_Sex
     {
         private int ticksLeft;
+        private bool bondCreated = false;
         private TargetIndex BedInd = TargetIndex.A;
         private TargetIndex PartnerInd = TargetIndex.B;
         private Pawn Partner => (Pawn)(Thing)job.GetTarget(PartnerInd);
@@ -52,7 +53,7 @@ namespace Maux36.RimPsyche.Relationship
                     Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
                     ticksLeft = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
                     Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
-                    PsychicBonidng(pawn, Partner);
+                    bondCreated = PsychicBonidng(pawn, Partner);
                     //Prevent New Lovin toil from starting for 5000 ticks
                     pawn.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
                     Partner.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
@@ -86,6 +87,8 @@ namespace Maux36.RimPsyche.Relationship
                 Record(pawn, Partner);
                 ApplyTickCooldown(pawn, Partner);
                 PregnancyCheck(pawn, Partner);
+                if (bondCreated)
+                    RPR_Utility.BondAndBecomeLovers(Partner, pawn, false);
             });
             toil2.socialMode = RandomSocialMode.Off;
             yield return toil2;
@@ -94,6 +97,7 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref bondCreated, "bondCreated", false);
             Scribe_Values.Look(ref ticksLeft, "ticksLeft", 0);
         }
     }

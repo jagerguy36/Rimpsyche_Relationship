@@ -81,8 +81,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(ThoughtWorker_WantToSleepWithSpouseOrLover), "CurrentStateInternal")]
     public static class Patch_WantToSleepWithSpouseOrLover
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingLovePartners));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingShareBedPartners));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingLovePartners));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingShareBedPartners));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -90,9 +90,9 @@ namespace Maux36.RimPsyche.Relationship
             int swapped = 0;
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
@@ -145,8 +145,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.FindBedFor), new[] { typeof(Pawn), typeof(Pawn), typeof(bool), typeof(bool), typeof(GuestStatus?) })]
     public static class Patch_FindBedFor
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingMostLikedLovePartnerRel));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingMostLikedShareBedPartnerRel));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.ExistingMostLikedLovePartnerRel));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ExistingMostLikedShareBedPartnerRel));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -155,9 +155,9 @@ namespace Maux36.RimPsyche.Relationship
 
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
@@ -172,8 +172,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(LovePartnerRelationUtility), "GetMostDislikedNonPartnerBedOwner")]
     public static class Patch_GetMostDislikedNonPartnerBedOwner
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -182,9 +182,9 @@ namespace Maux36.RimPsyche.Relationship
 
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
@@ -199,8 +199,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(Pawn), "CheckForDisturbedSleep")]
     public static class Patch_CheckForDisturbedSleep
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -209,9 +209,9 @@ namespace Maux36.RimPsyche.Relationship
 
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
@@ -225,8 +225,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(Toils_LayDown), "ApplyBedRelatedEffects")]
     public static class Patch_ApplyBedRelatedEffects
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -235,9 +235,9 @@ namespace Maux36.RimPsyche.Relationship
 
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
@@ -251,8 +251,8 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(RestUtility), "IsAnyOwnerLovePartnerOf")]
     public static class Patch_IsAnyOwnerLovePartnerOf
     {
-        private static readonly MethodInfo from = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
-        private static readonly MethodInfo to = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(LovePartnerRelationUtility), nameof(LovePartnerRelationUtility.LovePartnerRelationExists));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.ShareBedPartnerRelationExists));
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var codes = new List<CodeInstruction>(instructions);
@@ -260,15 +260,44 @@ namespace Maux36.RimPsyche.Relationship
 
             for (int i = 0; i < codes.Count; i++)
             {
-                if (codes[i].Calls(from))
+                if (codes[i].Calls(fromM))
                 {
-                    codes[i].operand = to;
+                    codes[i].operand = toM;
                     swapped++;
                 }
                 yield return codes[i];
             }
             if (swapped == 0)
                 Log.Error("[Rimpsyche - Relationship] RestUtility.IsAnyOwnerLovePartnerOf: no call to LovePartnerRelationExists found. Patch had no effect.");
+        }
+    }
+
+    // 9. InteractionWorker_RomanceAttempt.GetNewLoversLetter
+    [HarmonyPatch(typeof(InteractionWorker_RomanceAttempt), "GetNewLoversLetter")]
+    public static class Patch_GetNewLoversLetter
+    {
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(BedUtility), nameof(BedUtility.WillingToShareBed));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(Patch_GetNewLoversLetter), nameof(RPR_WillingToShareBed));
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(fromM))
+                {
+                    codes[i].operand = toM;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] InteractionWorker_RomanceAttempt.GetNewLoversLetter: no call to WillingToShareBed found. Patch had no effect.");
+        }
+        public static bool RPR_WillingToShareBed(Pawn pawn1, Pawn pawn2)
+        {
+            return BedUtility.WillingToShareBed(pawn1, pawn2) && LoveFriendUtility.ShareBedPartnerRelationExists(pawn1, pawn2);
         }
     }
 }

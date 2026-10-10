@@ -13,7 +13,8 @@ namespace Maux36.RimPsyche.Relationship
         protected RPR_MakeoutLord() : base() { }
         protected RPR_MakeoutLord(Pawn initiator, Pawn recipient, JobDef ownedJob) : base(initiator, recipient, ownedJob)
         {
-            durationTicks = GetRandomLovindurationTick(Initiator, Recipient);
+            durationTicks = GetRandomLovindurationTick();
+            shouldCheckBond = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient);
         }
         public override StateGraph CreateGraph()
         {
@@ -56,12 +57,20 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         //TODO
-        public static int GetRandomLovindurationTick(Pawn initiator, Pawn recipient)
+        public static int GetRandomLovindurationTick()
         {
             return 2500;
         }
         public override void ApplyOutcome(LordToil toil)
         {
+        }
+        public override void Cleanup()
+        {
+            base.Cleanup();
+            Log.Message("Makeout cleanup called");
+            if (!shouldCheckBond) return;
+            if (!RPR_Utility.PsychicBondExistsBetween(Initiator, Recipient)) return;
+            RPR_Utility.BondAndBecomeLovers(Initiator, Recipient, false);
         }
     }
 }

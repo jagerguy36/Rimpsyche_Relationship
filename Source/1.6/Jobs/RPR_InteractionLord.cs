@@ -23,6 +23,7 @@ namespace Maux36.RimPsyche.Relationship
         public int StartInteractionTick = -1;
         public string logNameOverride;
         public bool isRomantic = false;
+        public bool shouldCheckBond = false;
         public bool drawNude = false;
         protected bool ending;
         protected bool Started => StartInteractionTick >= 0;
@@ -131,6 +132,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref StartInteractionTick, "startInteractionTick", -1);
             Scribe_Values.Look(ref logNameOverride, "logNameOverride");
             Scribe_Values.Look(ref isRomantic, "isRomantic", false);
+            Scribe_Values.Look(ref shouldCheckBond, "shouldCheckBond", false);
             Scribe_Values.Look(ref drawNude, "drawNude", false);
             Scribe_Values.Look(ref ending, "ending", false);
         }

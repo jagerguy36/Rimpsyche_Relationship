@@ -51,7 +51,7 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message("PostAction setting up hookup");
                 CleanState();
                 createdTick = Find.TickManager.TicksGame;
-                durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick(Initiator, Recipient);
+                durationTicks = RPR_MakeoutLord.GetRandomLovindurationTick();
                 if (!StartMakeoutJobs(Initiator, Recipient))
                 {
                     lord.GotoToil(lordToil_End);
@@ -83,6 +83,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, true);
         }
+        //TODO: Hookup after hangout chance
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();

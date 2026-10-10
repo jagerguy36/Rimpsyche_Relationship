@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             if (rel == null) return 0f;
-            if (initiator.Inhumanized()) return 0f;
+            if (initiator.Inhumanized() || recipient.Inhumanized()) return 0f;
             if (RPR_Utility.HasMemoryOf(initiator, recipient, DefOfRPR.RPR_MoveInDeclined)) return 0f;
 
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
@@ -44,7 +44,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public static float AcceptanceChance(Pawn initiator, Pawn recipient)
         {
-            if (recipient.Inhumanized()) return 0f;
             float chance = BaseAcceptanceChance * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
             if (RPR_Utility.HasMemoryOf(recipient, initiator, ThoughtDefOf.CheatedOnMe)) chance *= 0.2f;
             return chance;
@@ -66,19 +65,19 @@ namespace Maux36.RimPsyche.Relationship
 
                 RPR_Utility.RemoveMemoryBothWays(initiator, recipient, DefOfRPR.RPR_MoveInDeclined);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipMoveInAccepted);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_MoveInAccepted);
                 if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
                 {
+                    letterText = ("RPR_LetterMovedIn").Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT"));
                     letterLabel = "RPR_LetterLabelMovedIn".Translate();
                     letterDef   = LetterDefOf.PositiveEvent;
-                    letterText  = ("RPR_LetterMovedIn").Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT"));
                     lookTargets = new LookTargets(initiator, recipient);
                 }
             }
             else
             {
                 initiator.needs.mood?.thoughts.memories.TryGainMemory(DefOfRPR.RPR_MoveInDeclined, recipient);
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationshipMoveInDeclined);
+                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_MoveInDeclined);
             }
         }
     }

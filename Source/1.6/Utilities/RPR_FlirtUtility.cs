@@ -275,7 +275,6 @@ namespace Maux36.RimPsyche.Relationship
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             initPsyche.Relationship.Notify_Flirted();
-            reciPsyche.Relationship.Notify_Flirted();
         }
         public static void ResolveSuccess(Pawn init, Pawn reci, List<RulePackDef> packs, RulePackDef sentence, InteractionDef logDef)
         {
@@ -286,13 +285,13 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void ResolveFizzle(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef)
         {
-            packs.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedFizzled);
+            packs.Add(DefOfRPR.Sentence_RimpsycheRelationship_FlirtedFizzled);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
 
         public static void ResolveFailure(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef, float severity = 1f)
         {
-            packs.Add(DefOfRPR.Sentence_RimpsycheRelationshipFlirtedBad);
+            packs.Add(DefOfRPR.Sentence_RimpsycheRelationship_FlirtedBad);
             RPR_Utility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
@@ -302,32 +301,32 @@ namespace Maux36.RimPsyche.Relationship
         {
             Log.Message($"TryHangoutOrRaincheck called. CanEverDoActivities:{RPR_InteractionUtility.CanEverDoActivities(init, reci)} CanDoActivitiesNow:{RPR_InteractionUtility.CanDoActivitiesNow(init, reci)} HasValidRaincheck:{RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche)} | ActivitiesOnCoolDown:{RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche)}");
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_InteractionUtility.TryExecuteHangout(init, reci, true))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangout;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangout;
 
             if (RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             if (RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             initPsyche.Relationship.GiveRainCheck(reci);
-            return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHangoutLater;
+            return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangoutLater;
         }
         public static RulePackDef TryMakeoutOrGood(Pawn init, Pawn reci)
         {
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_LovinUtility.NeedyForMakeout(init, reci) &&
                 RPR_InteractionUtility.TryExecuteMakeout(init, reci))
-                return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedHookup;
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHookup;
 
-            return DefOfRPR.Sentence_RimpsycheRelationshipFlirtedGood;
+            return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
         }
     }
 }

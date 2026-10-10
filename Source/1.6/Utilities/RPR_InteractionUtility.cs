@@ -47,12 +47,17 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool PawnScheduleAlright(Pawn pawn)
         {
-            TimeAssignmentDef timeAssignmentDef = ((pawn.timetable == null) ? TimeAssignmentDefOf.Anything : pawn.timetable.CurrentAssignment);
-            if (timeAssignmentDef == TimeAssignmentDefOf.Work || timeAssignmentDef == TimeAssignmentDefOf.Meditate)
-            {
-                return false;
-            }
-            return true;
+            TimeAssignmentDef timeAssignmentDef = pawn.timetable?.CurrentAssignment;
+            if (timeAssignmentDef == TimeAssignmentDefOf.Joy) return true;
+            if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return true;
+            return false;
+        }
+        public static float PawnHangoutScheduleFactor(Pawn pawn)
+        {
+            TimeAssignmentDef timeAssignmentDef = pawn.timetable?.CurrentAssignment;
+            if (timeAssignmentDef == TimeAssignmentDefOf.Joy) return 1f;
+            if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return 0.8f;
+            return 0f;
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
@@ -138,6 +143,8 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
+            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient)) return 1f;
+            
             float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
 
             //If they are dating: Make Official interaction chance
@@ -176,7 +183,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     return;
                 }
-                RPR_Utility.PsychicBond(initiator, recipient);
+                RPR_Utility.BondAndBecomeLovers(initiator, recipient, true);
                 return;
             }
             var initPsyche = initiator.compPsyche();
@@ -238,10 +245,17 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
-            var initPsyche = initiator.compPsyche();
-            initPsyche?.Relationship.Notify_Hangout();
-            var reciPsyche = recipient.compPsyche();
-            reciPsyche?.Relationship.Notify_Hangout();
+            var initRelationship = initiator.compPsyche()?.Relationship;
+            initRelationship?.Notify_HangoutWith(recipient);
+            var reciRelationship = recipient.compPsyche()?.Relationship;
+            reciRelationship?.Notify_HangoutWith(initiator);
+        }
+        public static int TicksSinceLastHangoutWith(Pawn pawn, Pawn partner)
+        {
+            var relationship = pawn.compPsyche().Relationship;
+            if (relationship.LastHangoutTickWith.TryGetValue(partner.thingIDNumber, out int lastTick))
+                return Mathf.Max(0, Find.TickManager.TicksGame - lastTick);
+            return int.MaxValue;
         }
         public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)

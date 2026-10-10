@@ -21,13 +21,15 @@ namespace Maux36.RimPsyche.Relationship
             HistoryEventDef def = (pawn.relations.DirectRelationExists(PawnRelationDefOf.Spouse, partner) ? HistoryEventDefOf.GotLovin_Spouse : HistoryEventDefOf.GotLovin_NonSpouse);
             Find.HistoryEventsManager.RecordEvent(new HistoryEvent(def, pawn.Named(HistoryEventArgsNames.Doer)));
         }
-        public override void PsychicBonidng(Pawn pawn, Pawn partner)
+        public override bool PsychicBonidng(Pawn pawn, Pawn partner)
         {
-            //Psychic Bonding
-            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner) && InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(pawn, partner) && (PawnUtility.ShouldSendNotificationAbout(pawn) || PawnUtility.ShouldSendNotificationAbout(partner)))
+            //Psychic Bonding only. With hookup, the cleanup creates the LoversRelationship
+            bool bondCreated = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner) && InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(pawn, partner);
+            if (bondCreated && (PawnUtility.ShouldSendNotificationAbout(pawn) || PawnUtility.ShouldSendNotificationAbout(partner)))
             {
                 Find.LetterStack.ReceiveLetter("LetterPsychicBondCreatedLovinLabel".Translate(), "LetterPsychicBondCreatedLovinText".Translate(pawn.Named("BONDPAWN"), partner.Named("OTHERPAWN")), LetterDefOf.PositiveEvent, new LookTargets(pawn, partner));
             }
+            return bondCreated;
         }
         public override void PregnancyCheck(Pawn pawn, Pawn partner)
         {

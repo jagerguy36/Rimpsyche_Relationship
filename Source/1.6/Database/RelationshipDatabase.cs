@@ -16,6 +16,7 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<ushort> HookupJobHashes = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
 
+        public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> AboveDateRelationsHash = [];
 
@@ -44,6 +45,11 @@ namespace Maux36.RimPsyche.Relationship
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
 
+            CommittedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
+            CommittedRelationsHash.Add(PawnRelationDefOf.Lover);
+            CommittedRelationsHash.Add(PawnRelationDefOf.Fiance);
+            CommittedRelationsHash.Add(PawnRelationDefOf.Spouse);
+
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date);
@@ -62,6 +68,7 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Lovebuddy, 8 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Sweetheart, 12 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
+            RimpsycheDatabase.HangoutThoughtDef = DefOfRPR.RPR_HadHangout;
         }
     }
 

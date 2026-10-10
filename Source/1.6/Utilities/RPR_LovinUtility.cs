@@ -31,6 +31,10 @@ namespace Maux36.RimPsyche.Relationship
         {
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
         }
+        public static bool IdeoAllowsLovin(Pawn initiator, Pawn recipient)
+        {
+            return BedUtility.WillingToShareBed(initiator, recipient);
+        }
         public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
         {
             if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;

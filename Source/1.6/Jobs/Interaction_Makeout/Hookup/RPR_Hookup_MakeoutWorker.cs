@@ -27,18 +27,24 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static bool TryStartDateOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool inheritLord)
         {
+            //Choose Hookup Kind
             string activityName = "Makeout";
             JobDef jobDef = DefOfRPR.RPR_Necking;
-            if (bed != null)
+            if (RPR_LovinUtility.IdeoAllowsLovin(a, b))
             {
-                activityName = "Lovin";
-                jobDef = DefOfRPR.RPR_BedLovin;
+                if (bed != null)
+                {
+                    activityName = "Lovin";
+                    jobDef = DefOfRPR.RPR_BedLovin;
+                }
+                else if (RimpsycheRelationshipSettings.EnableHookupNudity)
+                {
+                    activityName = "Lovin";
+                    jobDef = DefOfRPR.RPR_Quickie;
+                }
             }
-            else if (RimpsycheRelationshipSettings.EnableHookupNudity)
-            {
-                activityName = "Lovin";
-                jobDef = DefOfRPR.RPR_Quickie;
-            }
+
+            //Build LordJob
             if (inheritLord && a.lord.LordJob is RPR_HangoutLord existingLordJob)
             {
                 existingLordJob.OwnedJob = jobDef;

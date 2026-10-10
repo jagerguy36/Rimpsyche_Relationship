@@ -2,7 +2,7 @@
 <Defs>
 
   <InteractionDef>
-    <defName>RPR_DevolopCrush</defName>
+    <defName>RPR_RomanticInteraction_DevolopCrush</defName>
     <label>develop crush</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_DevelopCrush</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Smitten</symbol>
@@ -76,7 +76,7 @@
   </InteractionDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedGood</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedGood</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] received the flirt well.</li>
@@ -88,7 +88,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedSweetheart</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedSweetheart</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->The flirt was a great success, and they became sweethearts.</li>
@@ -97,7 +97,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedHangout</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedHangout</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->The flirt went so well that they decided to spend some time together.</li>
@@ -108,7 +108,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedHangoutLater</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedHangoutLater</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->The flirt went well, and they decided to spend some time together later.</li>
@@ -119,7 +119,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedHookup</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedHookup</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->The flirt went so well that they decided to hook up.</li>
@@ -131,7 +131,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedHookupLater</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedHookupLater</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->The flirt went well, and they decided to hook up later.</li>
@@ -143,7 +143,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedBad</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedBad</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] did not welcome the attention.</li>
@@ -155,7 +155,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipFlirtedFizzled</defName>
+    <defName>Sentence_RimpsycheRelationship_FlirtedFizzled</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->It didn't quite land.</li>
@@ -167,7 +167,19 @@
   </RulePackDef>
 
   <InteractionDef>
-    <defName>RPR_MakeOfficial</defName>
+    <defName>RPR_RomanticInteraction_PsychicLovers</defName>
+    <label>became lovers</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] became Lovers after being psychically bonded.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_MakeOfficial</defName>
     <label>ask to move in</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
@@ -178,8 +190,17 @@
     </logRulesInitiator>
   </InteractionDef>
 
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_MakeOfficialAccepted</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] said yes, and they're now officially each other's lovers.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
   <InteractionDef>
-    <defName>RPR_AskToMoveIn</defName>
+    <defName>RPR_RomanticInteraction_AskToMoveIn</defName>
     <label>ask to move in</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_AskToMoveIn</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
@@ -192,7 +213,7 @@
   </InteractionDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipMoveInAccepted</defName>
+    <defName>Sentence_RimpsycheRelationship_MoveInAccepted</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] said yes, and they're moving in together.</li>
@@ -203,7 +224,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipMoveInDeclined</defName>
+    <defName>Sentence_RimpsycheRelationship_MoveInDeclined</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] wasn't ready yet.</li>
@@ -227,7 +248,7 @@
   </InteractionDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipHangoutReject</defName>
+    <defName>Sentence_RimpsycheRelationship_HangoutReject</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] declined the offer.</li>
@@ -236,7 +257,7 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipHangoutAccept</defName>
+    <defName>Sentence_RimpsycheRelationship_HangoutAccept</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] accepted the offer.</li>
@@ -245,12 +266,74 @@
   </RulePackDef>
 
   <RulePackDef>
-    <defName>Sentence_RimpsycheRelationshipHangoutNothingToDo</defName>
+    <defName>Sentence_RimpsycheRelationship_HangoutNothingToDo</defName>
     <rulePack>
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] accepted the offer, but there was no good place to hang out.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
+
+
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_ShowAffection</defName>
+    <label>canoodle</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_ShowAffection</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->(Showed affection)</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_Affection</defName>
+    <label>canoodle</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] canoodled with [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_AffectionStrained</defName>
+    <label>canoodle</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] tried to say something sweet with [RECIPIENT_nameDef]. But it was strained.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_AffectionHookup</defName>
+    <label>hookup</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] suggested having some intimate moment to [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_AffectionDate</defName>
+    <label>hangout</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] suggested having some intimate moment to [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
 
 </Defs>

@@ -24,7 +24,7 @@ namespace Maux36.RimPsyche.Relationship
             pawn.mindState.canLovinTick = Find.TickManager.TicksGame + RPR_LovinUtility.GenerateRandomMinTicksToNextLovin(base.pawn);
             Log.Message($"{pawn.LabelShort} can lovin tick became: {pawn.mindState.canLovinTick} (+ {pawn.mindState.canLovinTick - Find.TickManager.TicksGame})");
         }
-        public virtual void PsychicBonidng(Pawn pawn, Pawn partner) { }
+        public virtual bool PsychicBonidng(Pawn pawn, Pawn partner) {  return false; }
         public virtual void PregnancyCheck(Pawn pawn, Pawn partner) { }
     }
 }
