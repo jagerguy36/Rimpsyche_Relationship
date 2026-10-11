@@ -65,6 +65,7 @@
     <Compile Include="Libido\SexNeeds.cs" />
     <Compile Include="Makeout\RJW_SexUtility_Aftersex_Patch.cs" />
     <Compile Include="Makeout\RPR_Hookup_MakeoutWorker_Patch.cs" />
+    <Compile Include="RPR_RJW_Utility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
