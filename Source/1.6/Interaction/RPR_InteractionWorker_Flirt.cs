@@ -162,7 +162,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static RulePackDef ExtremeSuccess(bool isSweet, bool established, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
-            if (!isSweet) return RPR_FlirtUtility.TryMakeoutOrGood(init, reci);
+            if (!isSweet)
+                return RPR_FlirtUtility.TryMakeoutOrGood(init, reci);
+            if (!RPR_Utility.CanCreateRomanticRelation(init, reci))
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
             if (!established)
             {
                 RPR_Utility.MakeSweetHearts(init, reci);

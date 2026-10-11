@@ -11,13 +11,16 @@ namespace Maux36.RimPsyche.Relationship
         public static bool CanEverDoActivities(Pawn initiator, Pawn recipient)
         {
             if (initiator == null || recipient == null || initiator == recipient) return false;
-            if (initiator.Faction?.IsPlayer != true || recipient.Faction?.IsPlayer != true) return false;
+            //Allow Non-player faction 
+            //if (initiator.Faction?.IsPlayer != true || recipient.Faction?.IsPlayer != true) return false;
             return true;
         }
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
             if (initiator.lord != null || recipient.lord != null) return false;
             if (initiator.mindState.duty != null || recipient.mindState.duty != null) return false;
+            if (initiator.Drafted || recipient.Drafted) return false;
+            if (initiator.InMentalState || recipient.InMentalState) return false;
             if (ActivitiesOnCoolDown(initiator, recipient)) return false;
             if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
@@ -61,7 +64,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
-            if (pawn.Drafted || pawn.InMentalState) return false;
             if (pawn.jobs?.curJob is Job curJob)
             {
                 if (curJob.playerForced) return false;
@@ -212,36 +214,20 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         //TODO: Implement Chance.
-        public static float GetMakeoutSuccessChance(Pawn initiator, Pawn recipient)
+        public static float GetBecomeLoveBuddyAfterMakeoutChance(Pawn initiator, Pawn recipient)
         {
+            //Psychic bonding pawns should not reach here.
+            if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
             initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
-            //MakeoutSuccess only controls null to LoveBuddy
+            //Only null -> LoveBuddy progression is possible.
             if (relationDef != null) return 0f;
-            // Bondable Highmates always gets success on makeout.
-            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
-            {
-                if (initiator.IsQuestHelper() || recipient.IsQuestHelper())
-                {
-                    return 0f;
-                }
-                return 1f;
-            }
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
+            //Opinion, Relationship, Recent flirt memories, Recent lovin memories
             return 0f; //initRelationship * reciRelationship * GetBaseHangoutSuccesChance(convoScore + flirtedScore);
-        }
-        public static void ApplyMakeoutRelationshipOutcome(Pawn initiator, Pawn recipient)
-        {
-            var initPsyche = initiator.compPsyche();
-            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
-            if (relationDef == null)
-            {
-                Log.Message("Become Lovebuddy");
-                RPR_Utility.MakeLoveBuddies(initiator, recipient);
-            }
         }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {

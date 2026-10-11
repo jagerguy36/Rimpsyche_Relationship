@@ -66,6 +66,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void ApplyOutcome(LordToil toil)
         {
+            Log.Message($"MakeoutLord Applying outcome.");
+            if (shouldCheckBond) return; //Pawns who would have created bond should not become lovebuddies.
+            if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterMakeoutChance(Initiator, Recipient))
+                RPR_Utility.MakeLoveBuddies(Initiator, Recipient);
         }
         public override void Cleanup()
         {
