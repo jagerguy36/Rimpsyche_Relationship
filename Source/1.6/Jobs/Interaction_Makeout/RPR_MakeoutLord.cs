@@ -9,6 +9,7 @@ namespace Maux36.RimPsyche.Relationship
     public abstract class RPR_MakeoutLord : RPR_InteractionLord
     {
         protected virtual RPR_MakeoutDef MakeoutDef => null;
+        public bool logInteraction = false;
         public TaleDef TaleDef => MakeoutDef?.taleDef;
         protected RPR_MakeoutLord() : base() { }
         protected RPR_MakeoutLord(Pawn initiator, Pawn recipient, JobDef ownedJob) : base(initiator, recipient, ownedJob)
@@ -37,7 +38,7 @@ namespace Maux36.RimPsyche.Relationship
             transition2.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
             transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
-                Log.Message("Date finished.");
+                Log.Message("Makeout finished.");
                 ApplyOutcome(lordToil);
                 RecordInteraction();
             }));
@@ -46,6 +47,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
+            if (!logInteraction) return;
             if (TaleDef != null)
             {
                 TaleRecorder.RecordTale(TaleDef, Initiator, Recipient);
@@ -72,6 +74,11 @@ namespace Maux36.RimPsyche.Relationship
             if (!shouldCheckBond) return;
             if (!RPR_Utility.PsychicBondExistsBetween(Initiator, Recipient)) return;
             RPR_Utility.BondAndBecomeLovers(Initiator, Recipient, false);
+        }
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref logInteraction, "logInteraction", true);
         }
     }
 }
