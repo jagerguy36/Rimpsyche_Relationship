@@ -64,8 +64,6 @@ namespace Maux36.RimPsyche.Relationship
                 ShowAffection(initiator, recipient, extraSentencePacks);
                 return;
             }
-
-            Log.Message($"direct chance: {DirectHookupChance(initiator, recipient)}");
             if (Rand.Value < DirectHookupChance(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
             {
                 Log.Message($"Case 3");
@@ -105,6 +103,7 @@ namespace Maux36.RimPsyche.Relationship
             var sinceTick = RPR_InteractionUtility.TicksSinceLastHangoutWith(initiator, recipient);
             return Mathf.InverseLerp(LongingStartTicks, LongingFullTicks, sinceTick);
         }
+        //TODO: RJW, Intimacy needs patching
         public static float HookupPullWeight(Pawn initiator) //0~0.75
         {
             return 0.75f * Mathf.InverseLerp(0.5f, 0.1f, RPR_LovinUtility.GetSexNeed(initiator));
@@ -113,6 +112,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return StraghtToHookupInitiatedChance(initiator) * StraghtToHookupAcceptanceChance(recipient);
         }
+        //TODO: RJW, Intimacy needs patching
         private static float StraghtToHookupInitiatedChance(Pawn pawn)
         {
             var sexNeed = RPR_LovinUtility.GetSexNeed(pawn);
