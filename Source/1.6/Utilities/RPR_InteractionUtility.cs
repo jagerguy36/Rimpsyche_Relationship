@@ -51,6 +51,7 @@ namespace Maux36.RimPsyche.Relationship
         public static bool PawnScheduleAlright(Pawn pawn)
         {
             TimeAssignmentDef timeAssignmentDef = pawn.timetable?.CurrentAssignment;
+            if (timeAssignmentDef == null) return true;
             if (timeAssignmentDef == TimeAssignmentDefOf.Joy) return true;
             if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return true;
             return false;
@@ -58,6 +59,7 @@ namespace Maux36.RimPsyche.Relationship
         public static float PawnHangoutScheduleFactor(Pawn pawn)
         {
             TimeAssignmentDef timeAssignmentDef = pawn.timetable?.CurrentAssignment;
+            if (timeAssignmentDef == null) return 0.5f;
             if (timeAssignmentDef == TimeAssignmentDefOf.Joy) return 1f;
             if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return 0.8f;
             return 0f;
