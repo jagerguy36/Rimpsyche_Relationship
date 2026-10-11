@@ -322,7 +322,7 @@ namespace Maux36.RimPsyche.Relationship
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
-                RPR_LovinUtility.NeedyForMakeout(init, reci) &&
+                RPR_LovinUtility.WantsAndCanDoLovin(init, reci) &&
                 RPR_InteractionUtility.TryExecuteMakeout(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHookup;
 

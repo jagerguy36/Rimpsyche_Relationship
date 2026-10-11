@@ -75,7 +75,6 @@ namespace Maux36.RimPsyche.Relationship
             secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message("Date with hookup finished.");
-                //RollMakeoutRelationshipProgress();
             }));
             stateGraph.AddTransition(secondToilSuccess);
             return stateGraph;
@@ -85,13 +84,15 @@ namespace Maux36.RimPsyche.Relationship
             return RPR_Hookup_MakeoutWorker.TryStartHookup(initiator, recipient, true);
         }
         //TODO: Hookup after hangout chance
+        private const float afterHookupChance = 0.7f;
         public bool GoToHookup(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            var canMakeout = (initPsyche.TryGetRomanticRelationDef(Recipient, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
-            Log.Message($"GoToHookup called. isDate: {canMakeout}");
-            if (canMakeout) return RPR_LovinUtility.NeedyForMakeout(initiator, recipient);
-            return false;
+            var relationAllowsGoToHookup = (initPsyche.TryGetRomanticRelationDef(Recipient, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
+            Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
+            if (!relationAllowsGoToHookup) return false;
+            if (!RPR_LovinUtility.WantsAndCanDoLovin(initiator, recipient)) return false;
+            return Rand.Value < afterHookupChance;
         }
         protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {

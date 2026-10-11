@@ -1,8 +1,5 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using Unity.Jobs;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -11,15 +8,34 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_LovinUtility
     {
-        public static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
+        //Basic Check
+        public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
+        {
+            if (!CanDoLovinNow(pawn, partner)) return false;
+            if (!partner.health.capacities.CanBeAwake) return false;
+            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
+            if (!NeedyForMakeout(pawn, partner)) return false;
+            return true;
+        }
+        private static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
         {
             if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;
             return true;
         }
-        public static bool PawnCanLoveNow(Pawn pawn)
+        private static bool PawnCanLoveNow(Pawn pawn)
         {
             return pawn.mindState.canLovinTick <= Find.TickManager.TicksGame;
         }
+        private static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
+        {
+            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
+            return false;
+        }
+        private static bool NeedyForMakeout(Pawn pawn)
+        {
+            return GetSexNeed(pawn) <= 0.5f;
+        }
+        //TODO
         //Vanilla criteria: pawn should be willing to attempt romance to other pawn
         //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
         //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
@@ -34,16 +50,6 @@ namespace Maux36.RimPsyche.Relationship
         public static bool IdeoAllowsLovin(Pawn initiator, Pawn recipient)
         {
             return BedUtility.WillingToShareBed(initiator, recipient);
-        }
-        public static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
-        {
-            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
-            return false;
-        }
-        public static bool NeedyForMakeout(Pawn pawn)
-        {
-            if (GetSexNeed(pawn) >= 0.8f) return false;
-            return true;
         }
         public static float GetSexNeed(Pawn pawn)
         {
@@ -69,14 +75,6 @@ namespace Maux36.RimPsyche.Relationship
         public static float GetSexdrive(Pawn pawn)
         {
             return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this
-        }
-        public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
-        {
-            if (!CanDoLovinNow(pawn, partner)) return false;
-            if (!partner.health.capacities.CanBeAwake) return false;
-            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            //if pawn lovin need is not low enough return false;
-            return true;
         }
         public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
         {
@@ -152,7 +150,6 @@ namespace Maux36.RimPsyche.Relationship
             FailOnJoinedBedNoLongerUsable(gotoBed, bedIndex);
             return gotoBed;
         }
-
         public static Toil LayDownJoined(TargetIndex bedOrRestSpotIndex, bool lookForOtherJobs, bool canSleep = true, bool gainRestAndHealth = true)
         {
             Toil layDown = ToilMaker.MakeToil("LayDown");
