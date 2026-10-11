@@ -16,7 +16,6 @@ namespace Maux36.RimPsyche.Relationship
                 return RomanceWorkerInt;
             }
         }
-
         public static bool HasMemoryOf(Pawn pawn, Pawn other, ThoughtDef def)
         {
             List<Thought_Memory> memories = pawn.needs?.mood?.thoughts?.memories?.Memories;
@@ -48,6 +47,10 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
+        public static bool CanCreateRomanticRelation(Pawn first, Pawn second)
+        {
+            return (first.Faction?.IsPlayer == true && second.Faction?.IsPlayer == true);
+        }
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = true)
         {
             var firstPsyche = first.compPsyche();
@@ -57,10 +60,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (firstPsyche?.TryGetRomanticRelationDef(second, out var relation) == true)
             {
-                if (!includeLovebuddy)
-                {
-                    return relation != DefOfRPR.RPR_Lovebuddy;
-                }
+                if (!includeLovebuddy) return relation != DefOfRPR.RPR_Lovebuddy;
                 return true;
             }
             return false;
@@ -87,13 +87,9 @@ namespace Maux36.RimPsyche.Relationship
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddCheaterThought(directRelations[i].otherPawn, initiator, 0.5f);
-                    }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
-                    }
                 }
             }
             if (!HasAvailablePartnerSlot(recipient))
@@ -102,17 +98,13 @@ namespace Maux36.RimPsyche.Relationship
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddCheaterThought(directRelations[i].otherPawn, recipient, 0.5f);
-                    }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
-                    }
                 }
             }
-            //Send Notification about cheating
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
+            //TODO: Send Notification about cheating
         }
         public static void MakeLoveBuddies(Pawn initiator, Pawn recipient)
         {
@@ -125,13 +117,9 @@ namespace Maux36.RimPsyche.Relationship
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddCheaterThought(directRelations[i].otherPawn, initiator, 0.5f);
-                    }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
-                    }
                 }
             }
             if (!HasAvailablePartnerSlot(recipient))
@@ -140,17 +128,13 @@ namespace Maux36.RimPsyche.Relationship
                 for (int i = 0; i < directRelations.Count; i++)
                 {
                     if (LovePartnerRelationUtility.IsLovePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddCheaterThought(directRelations[i].otherPawn, recipient, 0.5f);
-                    }
                     else if ((directRelations[i].def == DefOfRPR.RPR_Date) && (!directRelations[i].otherPawn.Destroyed))
-                    {
                         TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
-                    }
                 }
             }
-            //Send Notification about cheating
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
+            //TODO: Send Notification about cheating
         }
         public static void MakeDates(Pawn initiator, Pawn recipient)
         {
@@ -208,12 +192,10 @@ namespace Maux36.RimPsyche.Relationship
                     }
                 }
             }
-            //TODO: LogLetter esp. extraSentencePacks
             if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
             {
                 List<RulePackDef> extraSentencePacks = new();
                 RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
-                //TODO: needs custom Accepted extra sentence that does not include "wants to share bed" part
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_MakeOfficialAccepted);
 
                 PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_MakeOfficial, initiator, recipient, extraSentencePacks);
@@ -367,6 +349,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.CheatedOnMe);
                 thought_Memory.moodPowerFactor = multiplier;
+                thought_Memory.durationTicksOverride = (int)(ThoughtDefOf.CheatedOnMe.DurationTicks * multiplier);
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, cheater);
             }
         }
