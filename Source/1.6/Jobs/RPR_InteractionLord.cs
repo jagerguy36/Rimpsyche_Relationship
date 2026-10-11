@@ -100,18 +100,18 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected void EndJobIfOwnInteraction(Pawn p)
         {
-            if (p?.jobs?.curJob == null) return;
-            if (!IsOwnJob(p.jobs.curJob.def)) return;
+            if (!IsOwnJob(p.jobs?.curJob?.def)) return;
             p.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
         protected bool IsOwnJob(JobDef def) => OwnedJob == def;
-        protected bool IsInteracting(Pawn p) => p.jobs?.curJob != null && IsOwnJob(p.jobs.curJob.def);
+        protected bool IsInteracting(Pawn p) => IsOwnJob(p.jobs?.curJob?.def);
 
         protected virtual bool ShouldBeCalledOff()
         {
             if (Initiator == null || Recipient == null) return true;
             if (Initiator.Dead || Recipient.Dead) return true;
             if (!Initiator.Spawned || !Recipient.Spawned) return true;
+            if (Initiator.Drafted || Recipient.Drafted) return true;
             if (Initiator.Map != Recipient.Map) return true;
             // Someone never made it to the rendezvous in time.
             int now = Find.TickManager.TicksGame;
@@ -126,7 +126,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public virtual bool IsRecipientInteracting()
         {
-            if (ignoreRecipientJob) return true;
+            if (ignoreRecipientJob) return Recipient.jobs?.curJob?.playerForced != true;
             return IsInteracting(Recipient);
         }
         protected virtual bool InteractionFinished()
