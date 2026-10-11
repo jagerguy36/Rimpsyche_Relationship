@@ -61,7 +61,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public static JobDef RPR_JoinInBed;
         public static JobDef RPR_JoinInBedLovin;
-        public static JobDef RPR_WaitNearPawn;
+        public static JobDef RPR_GoToPawn;
 
         //SeatedDate
         public static JobDef RPR_DineTogether;

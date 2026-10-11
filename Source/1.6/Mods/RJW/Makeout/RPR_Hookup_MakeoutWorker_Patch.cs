@@ -29,12 +29,13 @@ namespace Maux36.RimPsyche.Relationship
                 var lordJob = new RPR_Hookup_MakeoutLord(a, b, jobDef, activityName);
                 lordJob.shouldCheckDuration = false;
                 lordJob.ignoreRecipientJob = true;
+                lordJob.logInteraction = false;
                 Lord lord = LordMaker.MakeNewLord(a.Faction, lordJob, a.Map, new List<Pawn> { a, b });
                 if (lord == null) return false;
                 lord.CurLordToil?.UpdateAllDuties();
             }
             var jobA = JobMaker.MakeJob(jobDef, b);
-            var jobB = JobMaker.MakeJob(DefOfRPR.RPR_WaitNearPawn, a);
+            var jobB = JobMaker.MakeJob(DefOfRPR.RPR_GoToPawn, a);
             if (jobA == null || jobB == null) return false;
             // Recipient first — TryExecute runs inside the initiator's interaction tick.
             SexUtility.IncreaseTicksToNextHookup(a);
