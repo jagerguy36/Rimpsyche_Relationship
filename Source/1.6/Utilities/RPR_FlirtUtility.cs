@@ -145,7 +145,7 @@ namespace Maux36.RimPsyche.Relationship
             //Steamy Score
             float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
-            //Need should also affect this, so that desperate pawns prefer steamy
+            //TODO: Need should also affect this, so that desperate pawns have preference for steamy with mods that have actual needs.
             float initNeedFactor = 1f;
             float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 

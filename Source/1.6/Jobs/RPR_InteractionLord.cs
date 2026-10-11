@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using RimWorld;
+using System.Collections.Generic;
+using System.Linq;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -25,7 +27,9 @@ namespace Maux36.RimPsyche.Relationship
         public bool isRomantic = false;
         public bool shouldCheckBond = false;
         public bool drawNude = false;
-        protected bool ending;
+        protected bool ending = false;
+        public bool shouldCheckDuration = true;
+        public bool ignoreRecipientJob = false;
         protected bool Started => StartInteractionTick >= 0;
         protected void CleanState()
         {
@@ -39,8 +43,11 @@ namespace Maux36.RimPsyche.Relationship
             reciReady = false;
             StartInteractionTick = -1;
             logNameOverride = null;
-            //isRomantic is not cleaned because appending hookup does not change the source.
             ending = false;
+            //variables that should not be cleaned with appending hookup
+            //isRomantic
+            //shouldCheckBond
+            //shouldCheckDuration
         }
 
         protected RPR_InteractionLord() { }
@@ -53,6 +60,13 @@ namespace Maux36.RimPsyche.Relationship
         }
         public Pawn Other(Pawn p) => (p == Initiator) ? Recipient : Initiator;
         protected virtual LordToil CreateMainLordToil() => new RPR_Interaction_LordToil();
+
+        public const string ExternalJobDoneMemo = "RPR_ExternalJobDone";
+        public void Notify_ExternalJobFinished()
+        {
+            if (ending) return;
+            lord?.ReceiveMemo(ExternalJobDoneMemo);
+        }
         public void Notify_Arrived(Pawn p)
         {
             if (p == Initiator) initArrived = true;
@@ -103,14 +117,24 @@ namespace Maux36.RimPsyche.Relationship
             int now = Find.TickManager.TicksGame;
             if (!Started && now - createdTick > GatherTimeoutTicks) { Log.Message("5"); return true; }
             // Poll for job loss instead of hooking finish actions — no re-entrancy.
-            if (!IsInteracting(Initiator) || !IsInteracting(Recipient)) { Log.Message("6"); return true; }
+            if (!IsInitiatorInteracting() || !IsRecipientInteracting()) { Log.Message("6"); return true; }
             return false;
+        }
+        public virtual bool IsInitiatorInteracting()
+        {
+            return IsInteracting(Initiator);
+        }
+        public virtual bool IsRecipientInteracting()
+        {
+            if (ignoreRecipientJob) return true;
+            return IsInteracting(Recipient);
         }
         protected virtual bool InteractionFinished()
         {
             if (ending) return true;
-            int now = Find.TickManager.TicksGame;
+            if (!shouldCheckDuration) return false;
             // Date ran its course. Both pawns end on the same tick.
+            int now = Find.TickManager.TicksGame;
             if (Started && now - StartInteractionTick >= durationTicks) return true;
             return false;
         }
@@ -135,6 +159,8 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref shouldCheckBond, "shouldCheckBond", false);
             Scribe_Values.Look(ref drawNude, "drawNude", false);
             Scribe_Values.Look(ref ending, "ending", false);
+            Scribe_Values.Look(ref shouldCheckDuration, "shouldCheckDuration", true);
+            Scribe_Values.Look(ref ignoreRecipientJob, "ignoreRecipientJob", false);
         }
     }
 }

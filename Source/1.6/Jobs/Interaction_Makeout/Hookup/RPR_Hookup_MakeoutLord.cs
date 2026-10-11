@@ -12,6 +12,5 @@ namespace Maux36.RimPsyche.Relationship
         {
             logNameOverride = actName;
         }
-        public override void ApplyOutcome(LordToil toil){}
     }
 }

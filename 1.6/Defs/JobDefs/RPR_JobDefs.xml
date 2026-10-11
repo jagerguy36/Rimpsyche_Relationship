@@ -15,4 +15,10 @@
     <reportString>Lovin.</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
+
+    <JobDef>
+        <defName>RPR_WaitNearPawn</defName>
+        <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_GotoPawn</driverClass>
+        <reportString>going for a hookup.</reportString>
+    </JobDef>
 </Defs>

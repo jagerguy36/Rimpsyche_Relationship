@@ -113,6 +113,7 @@
     <Compile Include="Jobs\Interaction_Makeout\RPR_MakeoutDef.cs" />
     <Compile Include="Jobs\Interaction_Makeout\RPR_MakeoutLord.cs" />
     <Compile Include="Jobs\JoinInBed\RPR_JobDriver_JoinInBedLovin.cs" />
+    <Compile Include="Jobs\Misc\RPR_JobDriver_GotoPawn.cs" />
     <Compile Include="Jobs\RPR_InteractionLord.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_AskToMoveIn.cs" />

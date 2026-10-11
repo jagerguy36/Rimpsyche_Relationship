@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     public static class RPR_DebugActions
     {
         [TweakValue("Rimpsyche", 0, 0)]
-        public static bool TestActionsIsRomantic = false;
+        public static bool TestActionsIsRomantic = true;
 
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
         public static void ReportCrush(Pawn pawn)

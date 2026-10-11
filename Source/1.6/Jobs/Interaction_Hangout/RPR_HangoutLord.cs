@@ -71,6 +71,7 @@ namespace Maux36.RimPsyche.Relationship
 
             Transition secondToilSuccess = new Transition(lordToil2, lordToil_End);
             secondToilSuccess.AddTrigger(new Trigger_TickCondition(InteractionFinished));
+            secondToilSuccess.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
             secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message("Date with hookup finished.");

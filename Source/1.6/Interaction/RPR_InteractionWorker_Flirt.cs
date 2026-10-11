@@ -87,6 +87,7 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
 
             //Decide Sweet vs Steamy
+            //TODO: add randomness with spontaneity.
             bool isSweet = steamyScore < sweetScore;
             if (isSweet && convoCount < 4 && initiator.CurJob?.def != JobDefOf.TryRomance)
             {

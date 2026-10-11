@@ -15,17 +15,16 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryExecute(Pawn initiator, Pawn recipient)
         {
-            if (TryStartHookup(initiator, recipient)) return true;
-            return false;
+            return TryStartHookup(initiator, recipient);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
         public static bool TryStartHookup(Pawn a, Pawn b, bool inheritLord = false)
         {
             IntVec3 position = MakeoutUtility.FindHookupLocation(a, b, out Building_Bed bed, out int pawnSpot, out int partnerSpot);
             if (!position.IsValid) return false;
-            return TryStartDateOfKind(a, b, position, bed, pawnSpot, partnerSpot, inheritLord);
+            return TryStartHookupOfKind(a, b, position, bed, pawnSpot, partnerSpot, inheritLord);
         }
-        private static bool TryStartDateOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool inheritLord)
+        private static bool TryStartHookupOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool inheritLord)
         {
             //Choose Hookup Kind
             string activityName = "Makeout";
