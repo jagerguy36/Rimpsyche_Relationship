@@ -14,7 +14,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
             if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false; // Checks RJW settings. Also does the same thing as above for the partner
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            return xxx.is_hornyorfrustrated(pawn) || xxx.is_hornyorfrustrated(partner); //RJW only requires sexneed to go below for initiator. Since during the flirt either could suggest hookup, we're checking or relation.
+            return xxx.need_some_sex(pawn) > 1f || xxx.need_some_sex(partner) > 1f; //RJW only requires sexneed to go below for initiator. Since during the flirt either could suggest hookup, we're checking or relation.
         }
     }
 }
