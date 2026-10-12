@@ -143,11 +143,18 @@ namespace Maux36.RimPsyche.Relationship
             float sweetScore = Mathf.Max(0f, initConvoScore) * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
 
             //Steamy Score
-            float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
-            //TODO: Need should also affect this, so that desperate pawns have preference for steamy with mods that have actual needs.
-            float initNeedFactor = 1f;
-            float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float steamyScore;
+            if (!RPR_LovinUtility.IdeoAllowsLovin(initiator, recipient))
+                //If Ideo does not allow lovin, their only approach choice is romantic relationship, not quick physical love.
+                steamyScore = 0f;
+            else
+            {
+                float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+                float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
+                //TODO: Need should also affect this, so that desperate pawns have preference for steamy with mods that have actual needs.
+                float initNeedFactor = 1f;
+                steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            }
 
             //Relationship
             float relationMult = 1f;

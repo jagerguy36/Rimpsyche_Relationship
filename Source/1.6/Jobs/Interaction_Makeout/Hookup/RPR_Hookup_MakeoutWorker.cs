@@ -29,18 +29,15 @@ namespace Maux36.RimPsyche.Relationship
             //Choose Hookup Kind
             string activityName = "Makeout";
             JobDef jobDef = DefOfRPR.RPR_Necking;
-            if (RPR_LovinUtility.IdeoAllowsLovin(a, b))
+            if (bed != null)
             {
-                if (bed != null)
-                {
-                    activityName = "Lovin";
-                    jobDef = DefOfRPR.RPR_BedLovin;
-                }
-                else if (RimpsycheRelationshipSettings.EnableHookupNudity)
-                {
-                    activityName = "Lovin";
-                    jobDef = DefOfRPR.RPR_Quickie;
-                }
+                activityName = "Lovin";
+                jobDef = DefOfRPR.RPR_BedLovin;
+            }
+            else if (RimpsycheRelationshipSettings.EnableHookupNudity)
+            {
+                activityName = "Lovin";
+                jobDef = DefOfRPR.RPR_Quickie;
             }
 
             //Build LordJob
