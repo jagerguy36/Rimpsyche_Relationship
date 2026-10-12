@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using rjw;
+using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -8,10 +9,19 @@ namespace Maux36.RimPsyche.Relationship
     {
         public static void Postfix(SexProps props)
         {
-            if(props.pawn?.lord.LordJob is RPR_InteractionLord makeoutLord)
-            {
-                makeoutLord.Notify_ExternalJobFinished();
-            }
+            if (!IsSocialHookup(props)) return;
+            Log.Message("fell through social hookup check");
+            if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterMakeoutChance(props.pawn, props.partner))
+                RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
+        }
+        private static bool IsSocialHookup(SexProps props)
+        {
+            Pawn a = props.pawn, b = props.partner;
+            if (a == null || b == null) return false; // solo
+            if (a == b) return false; // solo
+            if (props.isRape || props.isWhoring || props.isCoreLovin) return false; // not consensual | cover lovin only possible between lovers.
+            if (!a.RaceProps.Humanlike || !b.RaceProps.Humanlike) return false;
+            return a.compPsyche()?.Enabled == true && b.compPsyche()?.Enabled == true;
         }
     }
 }

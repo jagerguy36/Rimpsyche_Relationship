@@ -218,6 +218,7 @@ namespace Maux36.RimPsyche.Relationship
         //TODO: Implement Chance.
         public static float GetBecomeLoveBuddyAfterMakeoutChance(Pawn initiator, Pawn recipient)
         {
+            Log.Message("GetBecomeLoveBuddyAfterMakeoutChance called");
             //Psychic bonding pawns should not reach here.
             if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();

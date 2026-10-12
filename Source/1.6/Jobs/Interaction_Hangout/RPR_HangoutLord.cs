@@ -29,6 +29,7 @@ namespace Maux36.RimPsyche.Relationship
             transition.AddTrigger(new Trigger_PawnLost());
             transition.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
+                RPR_InteractionUtility.NotifyHangout(Initiator, Recipient);
                 Messages.Message("Interaction has been called off", MessageTypeDefOf.NeutralEvent);
             }));
             stateGraph.AddTransition(transition);
@@ -40,6 +41,7 @@ namespace Maux36.RimPsyche.Relationship
             toSecondToil.AddPostAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message($"toSecondToil postAction called");
+                RPR_InteractionUtility.NotifyHangout(Initiator, Recipient);
                 RecordInteraction();
                 ApplyOutcome(lordToil);
                 if (!isRomantic || !GoToHookup(Initiator, Recipient))
@@ -135,12 +137,6 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
             if (Rand.Value < hangoutSuccessChance)
                 RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(Initiator, Recipient);
-        }
-        public override void Cleanup()
-        {
-            base.Cleanup();
-            Log.Message("Cleaning up Hangout: Interaction Notified");
-            RPR_InteractionUtility.NotifyHangout(Initiator, Recipient);
         }
         public override void ExposeData()
         {
