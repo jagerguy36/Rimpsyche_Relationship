@@ -35,7 +35,7 @@ namespace Maux36.RimPsyche.Relationship
             stateGraph.AddTransition(transition);
             Transition transition2 = new Transition(lordToil, lordToil_End);
             transition2.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-            transition2.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
+            //transition2.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
             transition2.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message("Makeout finished.");

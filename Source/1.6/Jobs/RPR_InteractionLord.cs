@@ -61,12 +61,12 @@ namespace Maux36.RimPsyche.Relationship
         public Pawn Other(Pawn p) => (p == Initiator) ? Recipient : Initiator;
         protected virtual LordToil CreateMainLordToil() => new RPR_Interaction_LordToil();
 
-        public const string ExternalJobDoneMemo = "RPR_ExternalJobDone";
-        public void Notify_ExternalJobFinished()
-        {
-            if (ending) return;
-            lord?.ReceiveMemo(ExternalJobDoneMemo);
-        }
+        //public const string ExternalJobDoneMemo = "RPR_ExternalJobDone";
+        //public void Notify_ExternalJobFinished()
+        //{
+        //    if (ending) return;
+        //    lord?.ReceiveMemo(ExternalJobDoneMemo);
+        //}
         public void Notify_Arrived(Pawn p)
         {
             if (p == Initiator) initArrived = true;

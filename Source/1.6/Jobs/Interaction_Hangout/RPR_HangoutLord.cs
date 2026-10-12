@@ -71,7 +71,7 @@ namespace Maux36.RimPsyche.Relationship
 
             Transition secondToilSuccess = new Transition(lordToil2, lordToil_End);
             secondToilSuccess.AddTrigger(new Trigger_TickCondition(InteractionFinished));
-            secondToilSuccess.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
+            //secondToilSuccess.AddTrigger(new Trigger_Memo(ExternalJobDoneMemo));
             secondToilSuccess.AddPreAction(new TransitionAction_Custom((Action)delegate
             {
                 Log.Message("Date with hookup finished.");
@@ -139,7 +139,7 @@ namespace Maux36.RimPsyche.Relationship
         public override void Cleanup()
         {
             base.Cleanup();
-            Log.Message("Hangout Interaction Notified");
+            Log.Message("Cleaning up Hangout: Interaction Notified");
             RPR_InteractionUtility.NotifyHangout(Initiator, Recipient);
         }
         public override void ExposeData()
