@@ -147,6 +147,8 @@ namespace Maux36.RimPsyche.Relationship
             if (!RPR_LovinUtility.IdeoAllowsLovin(initiator, recipient))
                 //If Ideo does not allow lovin, their only approach choice is romantic relationship, not quick physical love.
                 steamyScore = 0f;
+            else if (!RPR_LovinUtility.InitiatorWillingForSteamy(initiator, recipient))
+                steamyScore = 0f;
             else
             {
                 float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
