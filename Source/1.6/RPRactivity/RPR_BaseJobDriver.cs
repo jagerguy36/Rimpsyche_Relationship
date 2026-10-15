@@ -39,7 +39,9 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (pawn.compPsyche()?.NotifyJobStarted() != true) return false;
+            //if (pawn.compPsyche()?.NotifyJobStarted() != true) return false;
+            pawn.compPsyche()?.TryClaimBusy(); //Should already be checked
+            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy()); // For jobs that ends before makeToil runs
             if (!pawn.Reserve(Partner, job, 1, -1, null, errorOnFailed)) return false;
             return TryMakeActivityReservations(errorOnFailed);
         }
@@ -55,6 +57,7 @@ namespace Maux36.RimPsyche.Relationship
         protected abstract IEnumerable<Toil> MakeGatherToils();
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy());
             this.FailOnDespawnedOrNull(PartnerInd);
             this.FailOn(() => Partner.Downed);
             this.FailOn(() => shouldEnd);

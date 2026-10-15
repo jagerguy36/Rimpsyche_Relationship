@@ -1,26 +1,29 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using Verse;
 using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_RelaxTogether_JobDriver : RPR_HangoutJobDriver
+    public class RPR_RelaxTogether_JobDriver : RPR_BaseRelationJobDriver
     {
-        private const TargetIndex TableInd = TargetIndex.A;
-        private const TargetIndex ChairInd = TargetIndex.B;
+        private const TargetIndex TableInd = TargetIndex.B;
+        private const TargetIndex ChairInd = TargetIndex.C;
         private Thing Table => job.GetTarget(TableInd).Thing;
         private Thing Chair => job.GetTarget(ChairInd).Thing;
         private IntVec3 tableSurfaceCell = IntVec3.Invalid;
         private IntVec3 chairSeatCell = IntVec3.Invalid;
-        private bool ingestStarted = false;
 
-        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
             Log.Message($"Making Resrevation for Relax date for {pawn.LabelShort}. JobDef : {job.def.defName}");
-            if (!Toils_Ingest.TryFindFreeSittingSpotOnThing(job.GetTarget(TargetIndex.B).Thing, pawn, out var cell))
+            if (!Toils_Ingest.TryFindFreeSittingSpotOnThing(job.GetTarget(TargetIndex.C).Thing, pawn, out var cell))
             {
-                cell = job.GetTarget(TargetIndex.B).Cell;
+                cell = job.GetTarget(TargetIndex.C).Cell;
             }
             chairSeatCell = cell;
             tableSurfaceCell = Table.OccupiedRect().ClosestCellTo(cell);
@@ -48,5 +51,4 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref ingestStarted, "ingestStarted", false);
         }
     }
-
 }
