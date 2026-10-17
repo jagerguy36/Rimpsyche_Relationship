@@ -19,7 +19,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
         }
     }
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.WantsAndCanDoLovin))]
-    public static class RJW_RPR_LovinUtility_NeedyForMakeout_Patch
+    public static class RJW_RPR_LovinUtility_WantsAndCanDoLovin_Patch
     {
         public static bool Prefix(ref bool __result, Pawn pawn, Pawn partner)
         {

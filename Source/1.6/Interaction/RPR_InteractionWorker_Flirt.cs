@@ -11,12 +11,12 @@ namespace Maux36.RimPsyche.Relationship
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            if (initPsyche.Enabled != true) return 0f;
+            if (initPsyche?.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
-            if (reciPsyche.Enabled != true) return 0f;
+            if (reciPsyche?.Enabled != true) return 0f;
 
-            if (initiator.lord?.LordJob as RPR_InteractionLord != null) return 0;
-            if (recipient.lord?.LordJob as RPR_InteractionLord != null) return 0;
+            if (initPsyche.IsBusy) return 0f;
+            if (reciPsyche.IsBusy) return 0f;
 
             //Base flirt chance
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
@@ -72,7 +72,6 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             
             //Register
             initPsyche.Relationship.RegisterRomanceInteraction(recipient);
@@ -163,7 +162,7 @@ namespace Maux36.RimPsyche.Relationship
         private static RulePackDef ExtremeSuccess(bool isSweet, bool established, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
             if (!isSweet)
-                return RPR_FlirtUtility.TryMakeoutOrGood(init, reci);
+                return RPR_FlirtUtility.TryHookupOrGood(init, initPsyche, reci, reciPsyche);
             if (!RPR_Utility.CanCreateRomanticRelation(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
             if (!established)

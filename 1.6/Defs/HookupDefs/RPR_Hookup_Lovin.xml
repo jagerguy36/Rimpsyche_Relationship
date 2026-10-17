@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
-  <Maux36.RimPsyche.Relationship.RPR_MakeoutDef>
-    <defName>RPR_Hookup</defName>
+  <Maux36.RimPsyche.Relationship.RPR_HookupDef>
+    <defName>RPR_LovinHookup</defName>
     <label>Hookup</label>
-    <workerClass>Maux36.RimPsyche.Relationship.RPR_Hookup_MakeoutWorker</workerClass>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_Hookup_LovinWorker</workerClass>
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_interaction->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hooked up.</li>
       </rulesStrings>
     </logRulesInitiator>
-  </Maux36.RimPsyche.Relationship.RPR_MakeoutDef>
+  </Maux36.RimPsyche.Relationship.RPR_HookupDef>
 
   <JobDef>
     <defName>RPR_Necking</defName>

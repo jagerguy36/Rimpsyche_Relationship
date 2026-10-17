@@ -55,9 +55,7 @@ namespace Maux36.RimPsyche.Relationship
         public static RPR_HangoutDef RPR_SeatedDateHangout;
         public static RPR_HangoutDef RPR_JoyDateHangout;
         public static RPR_HangoutDef RPR_MingleHangout;
-        public static RPR_MakeoutDef RPR_Hookup;
-
-        public static DutyDef RPR_InteractionDuty;
+        public static RPR_HookupDef RPR_LovinHookup;
 
         public static JobDef RPR_JoinInBed;
         public static JobDef RPR_JoinInBedLovin;

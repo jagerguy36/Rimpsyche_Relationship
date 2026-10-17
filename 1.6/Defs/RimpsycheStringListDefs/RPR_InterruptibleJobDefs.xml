@@ -3,7 +3,7 @@
 
   <Maux36.RimPsyche.RimpsycheStringListDef>
     <!-- From RJW QuickieInterruptibleJobs-->
-    <defName>RPR_InterruptibleJobs</defName>
+    <defName>RPR_InterruptibleJobDefs</defName>
     <strings>
       <li>Wait_Wander</li>
       <li>GotoWander</li>

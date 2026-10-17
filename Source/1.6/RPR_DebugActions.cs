@@ -244,7 +244,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Hoookup test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!DefOfRPR.RPR_Hookup.Worker.TryExecute(initiator, recipient))
+                            if (!DefOfRPR.RPR_LovinHookup.Worker.TryExecute(initiator, recipient))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }

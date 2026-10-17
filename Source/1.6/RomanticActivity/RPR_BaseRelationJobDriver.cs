@@ -9,76 +9,96 @@ namespace Maux36.RimPsyche.Relationship
     public abstract class RPR_BaseRelationJobDriver : JobDriver
     {
         protected const TargetIndex PartnerInd = TargetIndex.A; // A: partner, B: location, C: additional
+        protected const TargetIndex LocationInd = TargetIndex.B;
+        protected const TargetIndex AdditionalInd = TargetIndex.C;
+        protected IntVec3 LocationCell => job.GetTarget(LocationInd).Cell;
         protected const float ArrivalRadius = 5f;
         private const int GatherTimeoutTicks = 7500;
+
+        //job settings
+        public bool isRomantic;
+        public bool skipLog;
+        public string activityName;
 
         // pawn and partner progress state
         public bool arrived;
         public bool ready;
         public bool partnerArrived;
         public bool partnerReady;
-        protected int activityStartTick = -1;
 
         // pawn state
         public float score;
-        public int convoCount;
-        public bool linked;
-        public bool isLeading;
-        public bool shouldEnd;
+        public bool partnerJobKilled = false;
+        // job state
+        protected int activityStartTick = -1;
+        protected int durationTicks = 0;
+        // end state
+        protected bool outcomeHandled = false;
 
         public override void Notify_Starting()
         {
             base.Notify_Starting();
-            isLeading = (RPR_RelationJobDef)job.def.isLead;
         }
         public Pawn Partner => job.GetTarget(PartnerInd).Pawn;
-        public RPR_BaseRelationJobDriver PartnerDriver => Partner?.jobs?.curDriver is RPR_BaseRelationJobDriver driver && driver.Partner == pawn && driver.isLeading != isLeading ? driver : null;
-        //private RPR_BaseRelationJobDriver LeadDriver => IsLead ? this : PartnerDriver;
-        //protected bool ActivityStarted => LeadDriver is { activityStartTick: >= 0 };
-        //protected bool ActivityElapsed => activityStartTick >= 0 && Find.TickManager.TicksGame - activityStartTick >= durationTicks;
+        public RPR_BaseRelationJobDriver PartnerDriver => Partner?.jobs?.curDriver is RPR_BaseRelationJobDriver driver && driver.Partner == pawn ? driver : null;
+        protected bool ActivityStarted => activityStartTick >= 0;
+        protected bool ActivityElapsed => activityStartTick >= 0 && Find.TickManager.TicksGame - activityStartTick >= durationTicks;
 
+
+        //TODO pawn lease should happen before the job is made
+        //if (pawn.compPsyche()?.NotifyJobStarted() != true) return false;
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            //if (pawn.compPsyche()?.NotifyJobStarted() != true) return false;
+            Log.Message($"Very base TryMakePreToilReservations called by {pawn.LabelShort}. jobdef: {job.def.defName}");
             pawn.compPsyche()?.TryClaimBusy(); //Should already be checked
             AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy()); // For jobs that ends before makeToil runs
-            if (!pawn.Reserve(Partner, job, 1, -1, null, errorOnFailed)) return false;
+            Log.Message("a");
+            Log.Message($"Partner exists? {Partner != null}");
+            if (!pawn.Reserve(Partner, job, 1, 0, null, errorOnFailed)) return false;
+            Log.Message("b");
             return TryMakeActivityReservations(errorOnFailed);
         }
         protected abstract bool TryMakeActivityReservations(bool errorOnFailed);
-        protected virtual int RollDurationTicks() => 2500;
-        protected abstract Toil MakeActivityToil();
-        protected abstract void ApplyOutcome(RPR_BaseRelationJobDriver partner);
-        protected virtual void MakeFollowUp(out Job leadNext, out Job partnerNext)
-        {
-            leadNext = null;
-            partnerNext = null;
-        }
-        protected abstract IEnumerable<Toil> MakeGatherToils();
+        protected virtual void SetupConditions() { }
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy());
+            this.AddFinishAction((condition) => {
+                pawn.compPsyche()?.ReleaseBusy();
+                if (condition != JobCondition.Succeeded && PartnerDriver != null)
+                    PartnerDriver.partnerJobKilled = true;
+            });
             this.FailOnDespawnedOrNull(PartnerInd);
-            this.FailOn(() => Partner.Downed);
-            this.FailOn(() => shouldEnd);
-            this.FailOn(() => !linked);
-            this.FailOn(CalledOff);
-
-            foreach (Toil toil in MakeGatherToils()) yield return toil;
-            //GatherForActivity
-            //MillAround
-            //GetReady
-            //GetReadyAndWait
-            //DoActivity
-            //Evaluate if isLeading
-            //Finish
-            yield return WrapActivity(MakeActivityToil());
-            //Should make it a conditional toil jump
-            if (isLeading) yield return FinishSessions();
+            this.FailOn(() => ShouldBeCalledOff());
+            this.AddEndCondition(() =>
+            {
+                if (ActivityElapsed)
+                {
+                    if (outcomeHandled)
+                        return JobCondition.Succeeded;
+                    ApplyOutcome();
+                    outcomeHandled = true;
+                    var partnerDriver = PartnerDriver;
+                    if (PartnerDriver != null)
+                    {
+                        partnerDriver.outcomeHandled = outcomeHandled;
+                        partnerDriver.EndJobWith(JobCondition.Succeeded);
+                    }
+                    return JobCondition.Succeeded;
+                }
+                return JobCondition.Ongoing;
+            });
+            SetupConditions();
+            foreach (Toil toil in MakeActivityToils()) yield return toil;
         }
-        protected Toil GatherForActivity(IntVec3 destination, bool reserve = true)
+        protected virtual int RollDurationTicks() => 2500;
+        protected abstract IEnumerable<Toil> MakeActivityToils();
+        protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
+        protected abstract void ApplyOutcome();
+
+        // Toils
+        protected Toil MakeGatherToil(IntVec3 destination, bool reserve = true)
         {
-            Toil toil = ToilMaker.MakeToil("GatherForActivity");
+            Toil toil = ToilMaker.MakeToil("RPR_GatherForActivity");
             toil.initAction = delegate
             {
                 Pawn actor = toil.actor;
@@ -90,13 +110,14 @@ namespace Maux36.RimPsyche.Relationship
                 actor.pather.StartPath(destination, PathEndMode.Touch);
             };
             toil.defaultCompleteMode = ToilCompleteMode.PatherArrival;
-            toil.AddFinishAction(NotifyArrived);
+            toil.AddFinishAction(() =>NotifyArrived());
             return toil;
         }
         protected void NotifyArrived()
         {
             arrived = true;
-            PartnerDriver.partnerArrived = true;
+            if(PartnerDriver != null)
+                PartnerDriver.partnerArrived = true;
         }
         protected Toil MakeMillAroundToil(IntVec3 destination)
         {
@@ -109,12 +130,6 @@ namespace Maux36.RimPsyche.Relationship
             };
             toil.tickIntervalAction = delegate (int delta)
             {
-                if (shouldEnd)
-                {
-                    Log.Message($"shouldEnd true for {GetActor().LabelShort}");
-                    EndJobWith(JobCondition.Incompletable);
-                    return;
-                }
                 if (!pawn.pather.Moving && pawn.IsHashIntervalTick(90, delta))
                 {
                     IntVec3 c = RCellFinder.RandomWanderDestFor(pawn, destination, 4f, (p, dest, root) => dest.Standable(p.Map) && !dest.IsForbidden(p), Danger.None);
@@ -124,6 +139,9 @@ namespace Maux36.RimPsyche.Relationship
                         pawn.pather.StartPath(c, PathEndMode.OnCell);
                     }
                 }
+            };
+            toil.tickAction = delegate
+            {
                 if (partnerArrived)
                 {
                     job.locomotionUrgency = LocomotionUrgency.Sprint;
@@ -133,18 +151,11 @@ namespace Maux36.RimPsyche.Relationship
             return toil;
         }
 
-        protected Toil GetReadyAndWait(IntVec3 destination)
+        protected Toil MakeGetReadyAndWaitToil(IntVec3 destination)
         {
             Toil toil = ToilMaker.MakeToil("RPR_GetReadyAndWait");
             toil.initAction = delegate
             {
-                Log.Message($"GetReadyAndWait initiated for {pawn.LabelShort}");
-                if (shouldEnd)
-                {
-                    Log.Message($"shouldEnd true for {GetActor().LabelShort}");
-                    EndJobWith(JobCondition.Incompletable);
-                    return;
-                }
                 NotifyReady();
                 pawn.pather.StopDead();
             };
@@ -154,12 +165,6 @@ namespace Maux36.RimPsyche.Relationship
                 toil.handlingFacing = true;
                 toil.tickAction = delegate
                 {
-                    if (shouldEnd)
-                    {
-                        Log.Message($"shouldEnd true for {GetActor().LabelShort}");
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
-                    }
                     pawn.rotationTracker.FaceTarget(destination);
                     if (CheckForStart())
                         pawn.jobs.curDriver.ReadyForNextToil();
@@ -169,12 +174,6 @@ namespace Maux36.RimPsyche.Relationship
             {
                 toil.tickAction = delegate
                 {
-                    if (shouldEnd)
-                    {
-                        Log.Message($"shouldEnd true for {GetActor().LabelShort}");
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
-                    }
                     if (CheckForStart())
                         pawn.jobs.curDriver.ReadyForNextToil();
                 };
@@ -188,70 +187,45 @@ namespace Maux36.RimPsyche.Relationship
         }
         public bool CheckForStart()
         {
-            if (activityStartTick >= 0) return true;
+            if (ActivityStarted) return true;
             if (!ready || !partnerReady) return false;
+            var duration = RollDurationTicks();
+            durationTicks = duration;
             activityStartTick = Find.TickManager.TicksGame;
+            PartnerDriver.durationTicks = durationTicks;
             PartnerDriver.activityStartTick = activityStartTick;
+            Log.Message($"Start checked on {pawn.LabelShort} side");
             return true;
         }
 
-        //-------Need to work from here----
-
-
-
-        private Toil WrapActivity(Toil toil)
+        // Conditions
+        protected virtual bool ShouldBeCalledOff()
         {
-            Action<int> inner = toil.tickIntervalAction;
-            toil.tickIntervalAction = delta =>
-            {
-                inner?.Invoke(delta);
-                if (isLeading && ActivityElapsed) ReadyForNextToil();
-            };
-            return toil;
-        }
-        // Success
-        private Toil FinishSessions()
-        {
-            Toil toil = ToilMaker.MakeToil("FinishSessions");
-            toil.defaultCompleteMode = ToilCompleteMode.Instant;
-            toil.initAction = () =>
-            {
-                RPR_BaseRelationJobDriver partnerDriver = PartnerDriver;
-                ApplyOutcome(partnerDriver);
-                MakeFollowUp(out Job leadNext, out Job partnerNext);
-                if (partnerDriver != null)
-                {
-                    if (partnerNext != null) Partner.jobs.jobQueue.EnqueueFirst(partnerNext);
-                    Partner.jobs.EndCurrentJob(JobCondition.Succeeded);
-                }
-                if (leadNext != null) pawn.jobs.jobQueue.EnqueueFirst(leadNext);
-            };
-            return toil;
-        }
-
-        // fail
-
-        private bool CalledOff()
-        {
-            if (!ActivityStarted && Find.TickManager.TicksGame - startTick > GatherTimeoutTicks) return true;
-            if (!GatheringsUtility.AcceptableGameConditionsToContinueGathering(pawn.Map)) return true;
+            if (partnerJobKilled) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 1"); return true; }
+            if (pawn.Map != Partner.Map) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 2"); return true; }
+            // Someone never made it to the rendezvous in time.
+            int now = Find.TickManager.TicksGame;
+            if (!ActivityStarted && now - startTick > GatherTimeoutTicks) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 3"); return true; }
             return false;
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref isRomantic, "isRomantic");
+            Scribe_Values.Look(ref skipLog, "skipLog");
+            Scribe_Values.Look(ref activityName, "activityName", "default");
+
             Scribe_Values.Look(ref arrived, "arrived");
             Scribe_Values.Look(ref ready, "ready");
             Scribe_Values.Look(ref partnerArrived, "partnerArrived");
             Scribe_Values.Look(ref partnerReady, "partnerReady");
+
             Scribe_Values.Look(ref score, "score");
-            Scribe_Values.Look(ref convoCount, "convoCount");
-            Scribe_Values.Look(ref linked, "linked");
+            Scribe_Values.Look(ref partnerJobKilled, "partnerJobKilled");
             Scribe_Values.Look(ref activityStartTick, "activityStartTick", -1);
+            Scribe_Values.Look(ref durationTicks, "durationTicks", 0);
         }
     }
 
-
-}
 }

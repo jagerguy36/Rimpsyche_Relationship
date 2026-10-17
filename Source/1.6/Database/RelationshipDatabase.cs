@@ -5,15 +5,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Verse;
+using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
     [StaticConstructorOnStartup]
     public class RelationshipDatabase
     {
-        public static HashSet<int> InterruptibleJobHashSet = new();
-        public static HashSet<JobDef> HookupJobDefs = new();
-        public static HashSet<ushort> HookupJobHashes = new();
+        public static HashSet<ushort> InterruptibleJobHashSet = new();
+        public static HashSet<ushort> UninterruptibleDutyHash = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
 
         public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
@@ -27,7 +27,7 @@ namespace Maux36.RimPsyche.Relationship
         public static void Initialize()
         {
             PregnancyUtility.BeingFatherWeightPerRelation.Add(DefOfRPR.RPR_Lovefriend, 0.15f);
-            foreach (var jobDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_InterruptibleJobs")?.strings)
+            foreach (var jobDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_InterruptibleJobDefs")?.strings)
             {
                 var jobdef = DefDatabase<JobDef>.GetNamed(jobDefName, false);
                 if (jobdef != null)
@@ -35,12 +35,13 @@ namespace Maux36.RimPsyche.Relationship
                     InterruptibleJobHashSet.Add(jobdef.shortHash);
                 }
             }
-            HookupJobDefs.Add(DefOfRPR.RPR_Necking);
-            HookupJobDefs.Add(DefOfRPR.RPR_Quickie);
-            HookupJobDefs.Add(DefOfRPR.RPR_BedLovin);
-            foreach (var jobdef in HookupJobDefs)
+            foreach (var jobDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_UninterruptibleDutyDefs")?.strings)
             {
-                HookupJobHashes.Add(jobdef.shortHash);
+                var jobdef = DefDatabase<DutyDef>.GetNamed(jobDefName, false);
+                if (jobdef != null)
+                {
+                    UninterruptibleDutyHash.Add(jobdef.shortHash);
+                }
             }
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);

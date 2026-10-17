@@ -16,9 +16,13 @@ namespace Maux36.RimPsyche.Relationship
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            if (initPsyche.Enabled != true) return 0f;
+            if (initPsyche?.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
-            if (reciPsyche.Enabled != true) return 0f;
+            if (reciPsyche?.Enabled != true) return 0f;
+
+            if (initPsyche.IsBusy) return 0f;
+            if (reciPsyche.IsBusy) return 0f;
+
             if (!initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
             if (RelationshipDatabase.NonCommittedRelationsHash.Contains(relationDef)) return 0f;
             if (recipient.relations.OpinionOf(initiator) < -25f) return 0f;
@@ -44,7 +48,6 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             initPsyche.Relationship.RegisterRomanceInteraction(recipient);
             reciPsyche.Relationship.RegisterRomanceInteraction(initiator);
 
@@ -64,9 +67,10 @@ namespace Maux36.RimPsyche.Relationship
                 ShowAffection(initiator, recipient, extraSentencePacks);
                 return;
             }
-            if (Rand.Value < DirectHookupChance(initiator, recipient) && RPR_InteractionUtility.TryExecuteMakeout(initiator, recipient))
+            if (Rand.Value < DirectHookupChance(initiator, recipient) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
                 Log.Message($"Case 3");
+                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
@@ -75,6 +79,7 @@ namespace Maux36.RimPsyche.Relationship
             if (Rand.Value < DatePullWeight(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
             {
                 Log.Message($"Case 4");
+                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;

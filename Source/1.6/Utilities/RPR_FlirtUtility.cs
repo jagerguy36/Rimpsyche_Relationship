@@ -314,7 +314,10 @@ namespace Maux36.RimPsyche.Relationship
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_InteractionUtility.TryExecuteHangout(init, reci, true))
+            {
+                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangout;
+            }
 
             if (RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
@@ -325,15 +328,18 @@ namespace Maux36.RimPsyche.Relationship
             initPsyche.Relationship.GiveRainCheck(reci);
             return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangoutLater;
         }
-        public static RulePackDef TryMakeoutOrGood(Pawn init, Pawn reci)
+        public static RulePackDef TryHookupOrGood(Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_LovinUtility.WantsAndCanDoLovin(init, reci) &&
-                RPR_InteractionUtility.TryExecuteMakeout(init, reci))
+                RPR_InteractionUtility.TryExecuteHookup(init, reci))
+            {
+                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHookup;
+            }
 
             return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
         }

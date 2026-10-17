@@ -11,12 +11,12 @@ namespace Maux36.RimPsyche.Relationship
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
-            if (initPsyche.Enabled != true) return 0f;
+            if (initPsyche?.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
-            if (reciPsyche.Enabled != true) return 0f;
+            if (reciPsyche?.Enabled != true) return 0f;
 
-            if (initiator.lord?.LordJob as RPR_InteractionLord != null) return 0f;
-            if (recipient.lord?.LordJob as RPR_InteractionLord != null) return 0f;
+            if (initPsyche.IsBusy) return 0f;
+            if (reciPsyche.IsBusy) return 0f;
 
             float scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator);
             if (scheduleFactor == 0f) return 0f;
@@ -50,6 +50,7 @@ namespace Maux36.RimPsyche.Relationship
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
+            var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (Rand.Value < AcceptanceChance(initiator, recipient, reciPsyche))
             {
@@ -58,10 +59,11 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, false)
-                        || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, false);
+                        || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, false);
 
             if (started)
             {
+                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }
             else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))

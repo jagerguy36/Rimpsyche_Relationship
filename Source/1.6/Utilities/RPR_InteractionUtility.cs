@@ -23,9 +23,15 @@ namespace Maux36.RimPsyche.Relationship
             if (initiator.InMentalState || recipient.InMentalState) return false;
             if (ActivitiesOnCoolDown(initiator, recipient)) return false;
             if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) return false;
+            if (!PawnDutyAlright(initiator) || !PawnDutyAlright(recipient)) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
+        }
+        public static void NotifyActivityGiven(CompPsyche initPsyche, CompPsyche reciPsyche)
+        {
+            if (!initPsyche.TryClaimBusy() || !reciPsyche.TryClaimBusy())
+                Log.Error("Invalid Lease");
         }
         public static bool ActivitiesOnCoolDown(Pawn initiator, Pawn recipient)
         {
@@ -64,22 +70,26 @@ namespace Maux36.RimPsyche.Relationship
             if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return 0.8f;
             return 0f;
         }
+        public static bool PawnDutyAlright (Pawn pawn)
+        {
+            var dutyDef = pawn.mindState?.duty?.def;
+            if (dutyDef == null) return true;
+            if (RelationshipDatabase.UninterruptibleDutyHash.Contains(dutyDef.shortHash)) return false;
+            return true;
+        }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
             if (pawn.jobs?.curJob is Job curJob)
             {
                 if (curJob.playerForced) return false;
-                if (RimpsycheRelationshipSettings.PermissiveInterruptibleJobs)
+                var workGiverDef = curJob.workGiverDef;
+                if (workGiverDef != null)
                 {
-                    var workGiverDef = curJob.workGiverDef;
-                    if (workGiverDef == null) return true; // Not Doctor or emoergency giver, so gets a pass.
                     if (workGiverDef.emergency) return false;
                     if (workGiverDef.workType == WorkTypeDefOf.Doctor) return false;
+                    if (workGiverDef.workType == WorkTypeDefOf.Firefighter) return false;
                 }
-                else if (!RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash))
-                {
-                    return false;
-                }
+                if (!RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
             }
             return true;
         }
@@ -119,26 +129,26 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message("TryExecuteHangout could not assing jobs");
             return false;
         }
-        private static readonly List<(RPR_MakeoutDef def, float weight)> makeoutCandidates = new();
-        public static bool TryExecuteMakeout(Pawn initiator, Pawn recipient)
+        private static readonly List<(RPR_HookupDef def, float weight)> hookupCandidates = new();
+        public static bool TryExecuteHookup(Pawn initiator, Pawn recipient)
         {
-            makeoutCandidates.Clear();
-            foreach (var makeout in DefDatabase<RPR_MakeoutDef>.AllDefsListForReading)
+            hookupCandidates.Clear();
+            foreach (var hookup in DefDatabase<RPR_HookupDef>.AllDefsListForReading)
             {
-                float weight = Mathf.Max(0f, makeout.Worker.SelectionWeight(initiator, recipient));
-                if (weight > 0f) makeoutCandidates.Add((makeout, weight));
+                float weight = Mathf.Max(0f, hookup.Worker.SelectionWeight(initiator, recipient));
+                if (weight > 0f) hookupCandidates.Add((hookup, weight));
             }
-            while (makeoutCandidates.Count > 0)
+            while (hookupCandidates.Count > 0)
             {
-                var chosen = makeoutCandidates.RandomElementByWeight(x => x.weight);
+                var chosen = hookupCandidates.RandomElementByWeight(x => x.weight);
                 if (chosen.def.Worker.TryExecute(initiator, recipient))
                 {
-                    makeoutCandidates.Clear();
+                    hookupCandidates.Clear();
                     return true;
                 }
-                makeoutCandidates.Remove(chosen);
+                hookupCandidates.Remove(chosen);
             }
-            makeoutCandidates.Clear();
+            hookupCandidates.Clear();
             return false;
         }
         public const int DateDurationTick = 5 * 60000; //Dates to Lovefriend typically takes a month to reach.
@@ -216,9 +226,9 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         //TODO: Implement Chance.
-        public static float GetBecomeLoveBuddyAfterMakeoutChance(Pawn initiator, Pawn recipient)
+        public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
-            Log.Message("GetBecomeLoveBuddyAfterMakeoutChance called");
+            Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
             //Psychic bonding pawns should not reach here.
             if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();
@@ -258,7 +268,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
 
             bool started = TryExecuteHangout(initiator, recipient, true)
-                        || RPR_MingleTogether_HangoutWorker.TryStartMingle(initiator, recipient, true);
+                        || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, true);
 
             // The promise resolves here either way: kept, or proven impossible.
             initPsyche.Relationship.ConsumeRainCheck(recipient);

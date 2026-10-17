@@ -14,7 +14,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!CanDoLovinNow(pawn, partner)) return false;
             if (!partner.health.capacities.CanBeAwake) return false;
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            if (!NeedyForMakeout(pawn, partner)) return false;
+            if (!NeedyForHookup(pawn, partner)) return false;
             return true;
         }
         private static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
@@ -26,12 +26,12 @@ namespace Maux36.RimPsyche.Relationship
         {
             return pawn.mindState.canLovinTick <= Find.TickManager.TicksGame;
         }
-        private static bool NeedyForMakeout(Pawn pawn, Pawn otherPawn)
+        private static bool NeedyForHookup(Pawn pawn, Pawn otherPawn)
         {
-            if (NeedyForMakeout(pawn) && NeedyForMakeout(otherPawn)) return true;
+            if (NeedyForHookup(pawn) && NeedyForHookup(otherPawn)) return true;
             return false;
         }
-        private static bool NeedyForMakeout(Pawn pawn)
+        private static bool NeedyForHookup(Pawn pawn)
         {
             return GetSexNeed(pawn) <= 0.5f;
         }
@@ -150,7 +150,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
             };
             gotoBed.defaultCompleteMode = ToilCompleteMode.PatherArrival;
-            FailOnJoinedBedNoLongerUsable(gotoBed, bedIndex);
+            gotoBed.FailOnJoinedBedNoLongerUsable(bedIndex);
             return gotoBed;
         }
         public static Toil LayDownJoined(TargetIndex bedOrRestSpotIndex, bool lookForOtherJobs, bool canSleep = true, bool gainRestAndHealth = true)
@@ -202,7 +202,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
             };
             layDown.defaultCompleteMode = ToilCompleteMode.Never;
-            FailOnJoinedBedNoLongerUsable(layDown, bedOrRestSpotIndex);
+            layDown.FailOnJoinedBedNoLongerUsable(bedOrRestSpotIndex);
 
             layDown.AddFinishAction(delegate
             {
@@ -210,7 +210,7 @@ namespace Maux36.RimPsyche.Relationship
             });
             return layDown;
         }
-        public static void FailOnJoinedBedNoLongerUsable(Toil toil, TargetIndex bedIndex)
+        public static void FailOnJoinedBedNoLongerUsable(this Toil toil, TargetIndex bedIndex)
         {
             toil.FailOn(() => !CanUseRomanceParterBedNow(toil.actor.CurJob.GetTarget(bedIndex).Thing as Building_Bed, toil.actor));
             toil.AddFinishAction(delegate

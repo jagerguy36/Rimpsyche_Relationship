@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <Maux36.RimPsyche.RimpsycheStringListDef>
+    <!-- From RJW ThinkNode_ConditionalSexChecks-->
+    <defName>RPR_UninterruptibleDutyDefs</defName>
+    <strings>
+      <li>SleepForever</li>
+      <li>EnterTransporter</li>
+      <li>EnterTransporterAndDefendSelf</li>
+      <li>ExitMapBest</li>
+      <li>ExitMapBestAndDefendSelf</li>
+      <li>ExitMapNearDutyTarget</li>
+      <li>ExitMapRandom</li>
+      <li>PrepareCaravan_CollectAnimals</li>
+      <li>PrepareCaravan_GatherAnimals</li>
+      <li>PrepareCaravan_GatherDownedPawns</li>
+      <li>PrepareCaravan_GatherItems</li>
+    </strings>
+  </Maux36.RimPsyche.RimpsycheStringListDef>
+
+</Defs>

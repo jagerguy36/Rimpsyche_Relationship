@@ -4,9 +4,8 @@
     <defName>RPR_JoinInBed</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBed</driverClass>
     <reportString>joining in bed.</reportString>
-    <casualInterruptible>false</casualInterruptible>
-    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
-    <neverShowWeapon>true</neverShowWeapon>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
   </JobDef>
 
   <JobDef>
@@ -16,9 +15,9 @@
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
 
-    <JobDef>
-        <defName>RPR_GoToPawn</defName>
-        <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_GotoPawn</driverClass>
-        <reportString>going for a hookup.</reportString>
-    </JobDef>
+  <JobDef>
+      <defName>RPR_GoToPawn</defName>
+      <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_GotoPawn</driverClass>
+      <reportString>going for a hookup.</reportString>
+  </JobDef>
 </Defs>

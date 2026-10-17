@@ -63,9 +63,9 @@
   <ItemGroup>
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Libido\SexNeeds.cs" />
-    <Compile Include="Makeout\RJW_SexUtility_Aftersex_Patch.cs" />
-    <Compile Include="Makeout\RPR_HangoutLordStartMakeoutJobs_Patch.cs" />
-    <Compile Include="Makeout\RPR_Hookup_MakeoutWorker_Patch.cs" />
+    <Compile Include="Hookup\RJW_SexUtility_Aftersex_Patch.cs" />
+    <Compile Include="Hookup\RPR_HangoutLordStartMakeoutJobs_Patch.cs" />
+    <Compile Include="Hookup\RPR_Hookup_MakeoutWorker_Patch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

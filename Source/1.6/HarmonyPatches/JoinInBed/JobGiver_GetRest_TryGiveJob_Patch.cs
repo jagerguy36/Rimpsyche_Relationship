@@ -37,7 +37,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (RPR_LovinUtility.WantsAndCanDoLovin(pawn, partner) && RPR_LovinUtility.CanUseRomanceParterBedNow(bed, pawn))
             {
-                return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, bed, partner);
+                return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, partner, bed);
             }
             return null;
         }

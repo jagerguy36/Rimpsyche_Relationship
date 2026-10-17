@@ -11,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (!IsSocialHookup(props)) return;
             Log.Message("fell through social hookup check");
-            if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterMakeoutChance(props.pawn, props.partner))
+            if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(props.pawn, props.partner))
                 RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
         }
         private static bool IsSocialHookup(SexProps props)
