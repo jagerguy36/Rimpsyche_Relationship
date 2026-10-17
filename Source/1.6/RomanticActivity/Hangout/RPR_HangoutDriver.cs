@@ -14,6 +14,50 @@ namespace Maux36.RimPsyche.Relationship
         public int TotalConvoCount => convoCount + PartnerHangoutDriver.convoCount;
         protected const int BaseChatIntervalTicks = 400;
         protected float chatIntervalTicks = 400f;
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.AddFinishAction((condition) => {
+                pawn.compPsyche()?.ReleaseBusy();
+                if (condition != JobCondition.Succeeded && PartnerDriver != null)
+                    PartnerDriver.partnerJobKilled = true;
+            });
+            this.FailOnDespawnedOrNull(PartnerInd);
+            this.FailOn(() => ShouldBeCalledOff());
+            this.AddEndCondition(() =>
+            {
+                if (ActivityElapsed)
+                {
+                    if (outcomeHandled)
+                        return JobCondition.Succeeded;
+                    ApplyOutcome();
+                    outcomeHandled = true;
+                    var partnerDriver = PartnerDriver;
+                    if (PartnerDriver != null)
+                    {
+                        partnerDriver.outcomeHandled = outcomeHandled;
+                    }
+                    if (!isRomantic || !GoToHookup())
+                    {
+                        partnerDriver?.EndJobWith(JobCondition.Succeeded);
+                        return JobCondition.Succeeded;
+                    }
+                    if (!StartMakeoutJobs(pawn, Partner))
+                    {
+                        partnerDriver?.EndJobWith(JobCondition.Succeeded);
+                        return JobCondition.Succeeded;
+                    }
+                    partnerDriver?.EndJobWith(JobCondition.Succeeded);
+                    return JobCondition.Succeeded;
+                }
+                return JobCondition.Ongoing;
+            });
+            SetupConditions();
+            foreach (Toil toil in MakeActivityToils()) yield return toil;
+        }
+        public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
+        {
+            return RPR_Hookup_LovinWorker.TryStartHookup(initiator, recipient, true);
+        }
         protected Toil MakeInitChatIntervalToil()
         {
             Toil toil = Toils_General.DoAtomic(delegate

@@ -33,7 +33,7 @@ namespace Maux36.RimPsyche.Relationship
         protected int activityStartTick = -1;
         protected int durationTicks = 0;
         // end state
-        protected bool outcomeHandled = false;
+        public bool outcomeHandled = false;
 
         public override void Notify_Starting()
         {

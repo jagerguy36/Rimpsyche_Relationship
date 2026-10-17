@@ -18,13 +18,13 @@ namespace Maux36.RimPsyche.Relationship
             return TryStartHookup(initiator, recipient);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
-        public static bool TryStartHookup(Pawn a, Pawn b, bool inheritLord = false)
+        public static bool TryStartHookup(Pawn a, Pawn b, bool continued = false)
         {
             IntVec3 position = RPR_HookupUtility.FindHookupLocation(a, b, out Building_Bed bed, out int pawnSpot, out int partnerSpot);
             if (!position.IsValid) return false;
-            return TryStartHookupOfKind(a, b, position, bed, pawnSpot, partnerSpot, inheritLord);
+            return TryStartHookupOfKind(a, b, position, bed, pawnSpot, partnerSpot, continued);
         }
-        private static bool TryStartHookupOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool inheritLord)
+        private static bool TryStartHookupOfKind(Pawn a, Pawn b, IntVec3 position, Building_Bed bed, int pawnSpot, int partnerSpot, bool continued)
         {
             //Choose Hookup Kind
             string activityName = "Makeout";
@@ -54,16 +54,16 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             // Recipient first — TryExecute runs inside the initiator's interaction tick.
-            a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
-            b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
+            a.jobs.StartJob(jobA, continued ? JobCondition.Succeeded : JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
+            b.jobs.StartJob(jobB, continued ? JobCondition.Succeeded : JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_HookupDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_HookupDriver bDriver) return false;
             //aDriver
             aDriver.activityName = activityName;
-            aDriver.skipLog = inheritLord;
+            aDriver.skipLog = continued;
             //bDriver
             bDriver.activityName = activityName;
-            bDriver.skipLog = inheritLord;
+            bDriver.skipLog = continued;
             return true;
         }
     }

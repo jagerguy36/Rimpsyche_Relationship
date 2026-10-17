@@ -9,10 +9,12 @@ namespace Maux36.RimPsyche.Relationship
     {
         protected virtual RPR_HookupDef HookupDef => DefOfRPR.RPR_LovinHookup;
         public TaleDef TaleDef => HookupDef?.taleDef;
+        public bool drawNude = false;
         public bool shouldCheckBond = false;
         public RPR_HookupDriver PartnerHookupDriver => Partner?.jobs?.curDriver is RPR_HookupDriver driver && driver.Partner == pawn ? driver : null;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
+            Log.Message("RPR_HookupDriver called activity reservation");
             shouldCheckBond = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, Partner);
             return true;
         }
@@ -59,6 +61,12 @@ namespace Maux36.RimPsyche.Relationship
             if (shouldCheckBond) return; //Pawns who would have created bond should not become lovebuddies.
             if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, Partner))
                 RPR_Utility.MakeLoveBuddies(pawn, Partner);
+        }
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref drawNude, "drawNude");
+            Scribe_Values.Look(ref shouldCheckBond, "shouldCheckBond");
         }
     }
 }
