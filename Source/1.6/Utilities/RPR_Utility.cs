@@ -49,7 +49,19 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanCreateRomanticRelation(Pawn first, Pawn second)
         {
-            return (first.Faction?.IsPlayer == true && second.Faction?.IsPlayer == true);
+            bool firstColonist = first.IsColonist;
+            bool secondColonist = second.IsColonist;
+            // Colonist <-> Colonist
+            if (firstColonist && secondColonist) return true;
+
+            bool firstPrisoner = first.IsPrisoner;
+            bool secondPrisoner = second.IsPrisoner;
+            // Colonist <-> Prisoner
+            if ((firstColonist && secondPrisoner) || (firstPrisoner && secondColonist)) return RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner;
+            // Prisoner <-> Prisoner
+            if (firstPrisoner && secondPrisoner) return RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner;
+
+            return false;
         }
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second, bool includeLovebuddy = true)
         {

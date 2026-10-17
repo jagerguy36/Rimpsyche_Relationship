@@ -8,7 +8,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RPR_Hookup_Necking : RPR_HookupDriver
     {
         protected override IEnumerable<Toil> MakeActivityToils()
-        {;
+        {
             yield return MakeGatherToil(LocationCell, false);
             yield return MakeMillAroundToil(LocationCell);
             yield return Toils_Goto.GotoCell(LocationCell, PathEndMode.OnCell);

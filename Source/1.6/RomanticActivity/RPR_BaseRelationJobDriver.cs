@@ -90,7 +90,10 @@ namespace Maux36.RimPsyche.Relationship
             SetupConditions();
             foreach (Toil toil in MakeActivityToils()) yield return toil;
         }
-        protected virtual int RollDurationTicks() => 2500;
+        protected virtual void SetupDurationTicks()
+        {
+            durationTicks = 2500;
+        }
         protected abstract IEnumerable<Toil> MakeActivityToils();
         protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
         protected abstract void ApplyOutcome();
@@ -189,8 +192,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (ActivityStarted) return true;
             if (!ready || !partnerReady) return false;
-            var duration = RollDurationTicks();
-            durationTicks = duration;
+            SetupDurationTicks();
             activityStartTick = Find.TickManager.TicksGame;
             PartnerDriver.durationTicks = durationTicks;
             PartnerDriver.activityStartTick = activityStartTick;
