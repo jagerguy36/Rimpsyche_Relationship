@@ -45,7 +45,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
         {
-            //This should be technically checked
+            //IdeoAllowsLovin should be technically checked
             //But since RecipientWillingForSteamy is only used for flirt, and the steamy scoring before already checks this, so skipping it for performance reason.
             //if (!IdeoAllowsLovin(initiator, recipient)) return false;
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;

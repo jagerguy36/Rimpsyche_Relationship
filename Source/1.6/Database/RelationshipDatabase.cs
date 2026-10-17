@@ -1,9 +1,5 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Verse;
 using Verse.AI;
 
@@ -18,6 +14,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
+        public static HashSet<PawnRelationDef> ConsummatedRelationsHash = [];
         public static HashSet<PawnRelationDef> AboveDateRelationsHash = [];
 
         static RelationshipDatabase()
@@ -54,6 +51,13 @@ namespace Maux36.RimPsyche.Relationship
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date);
+
+            ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
+            ConsummatedRelationsHash.Add(DefOfRPR.RPR_Date);
+            ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
+            ConsummatedRelationsHash.Add(PawnRelationDefOf.Lover);
+            ConsummatedRelationsHash.Add(PawnRelationDefOf.Fiance);
+            ConsummatedRelationsHash.Add(PawnRelationDefOf.Spouse);
 
             AboveDateRelationsHash.Add(DefOfRPR.RPR_Date);
             AboveDateRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
