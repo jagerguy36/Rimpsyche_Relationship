@@ -44,9 +44,6 @@ namespace Maux36.RimPsyche.Relationship
         protected bool ActivityStarted => activityStartTick >= 0;
         protected bool ActivityElapsed => activityStartTick >= 0 && Find.TickManager.TicksGame - activityStartTick >= durationTicks;
 
-
-        //TODO pawn lease should happen before the job is made
-        //if (pawn.compPsyche()?.NotifyJobStarted() != true) return false;
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
             Log.Message($"Very base TryMakePreToilReservations called by {pawn.LabelShort}. jobdef: {job.def.defName}");

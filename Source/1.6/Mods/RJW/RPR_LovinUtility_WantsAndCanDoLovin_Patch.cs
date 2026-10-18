@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
         public static bool RJW_WantsAndCanDoLovin(Pawn pawn, Pawn partner)
         {
             if (!pawn.HasParts()) return false; // For some reason RJW only checks this for the initiator.
-            //if (!SexUtility.ReadyForHookup(pawn)) return false; // This is to stop excessive scan in RJW. Not needed here because ours is based on interaction.
+            //if (!SexUtility.ReadyForHookup(pawn)) return false; // 1. checks the timetable, if it is work time follow the mod setting. 2 stops excessive scan in RJW. >> Not needed here because our scehdule check does not allow work time anyway and our approach is based on interaction.
             if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false; // canLovinTick check with Need Overriding
             if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false; // Checks RJW settings. Also does the same thing as above for the partner
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally

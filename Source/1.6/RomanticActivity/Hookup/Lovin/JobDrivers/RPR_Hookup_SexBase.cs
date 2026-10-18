@@ -23,7 +23,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override bool PsychicBonidng(Pawn pawn, Pawn partner)
         {
-            //Psychic Bonding only. With hookup, the cleanup creates the LoversRelationship
             bool bondCreated = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner) && InteractionWorker_RomanceAttempt.TryCreatePsychicBondBetween(pawn, partner);
             if (bondCreated && (PawnUtility.ShouldSendNotificationAbout(pawn) || PawnUtility.ShouldSendNotificationAbout(partner)))
             {
