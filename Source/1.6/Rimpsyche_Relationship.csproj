@@ -83,6 +83,9 @@
     <Compile Include="Jobs\RPR_JobDriver_GotoPawn.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBedLovin.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBed.cs" />
+    <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HorseshoesTogether_Jobdriver.cs" />
+    <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_WatchBuilding_BaseDriver.cs" />
+    <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_PokerTogether_JobDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_BilliardsTogether_JobDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_ChessTogether_JobDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\RPR_JoyDate_HangoutWorker.cs" />
@@ -147,5 +150,8 @@
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.FinalizeLayingJob" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.CalculateAllowedDirections" />
+	<Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.GetWatchCellRect" />
+	<Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
   </ItemGroup>
 </Project>

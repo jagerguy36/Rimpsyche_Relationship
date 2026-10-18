@@ -24,6 +24,7 @@ namespace Maux36.RimPsyche.Relationship
         protected bool JoyAndChatTick(int delta)
         {
             JoyKindDef kind = job.def.joyKind;
+            //TODO: JoyTickCheckEnd 안끝나는 걸로 바꾸기
             if (kind == null || pawn.needs?.joy == null || !pawn.needs.joy.tolerances.BoredOf(kind))
                 JoyUtility.JoyTickCheckEnd(pawn, delta, JoyTickFullJoyAction.None, 1f, JoyBuilding);
 

@@ -18,13 +18,6 @@ namespace Maux36.RimPsyche.Relationship
             return true;
         }
 
-        protected void InitChatInterval()
-        {
-            var compPsyche = pawn.compPsyche();
-            if (compPsyche?.Enabled == true)
-                chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
-        }
-
         protected override IEnumerable<Toil> MakeActivityToils()
         {
             yield return MakeGatherToil(Center, false);

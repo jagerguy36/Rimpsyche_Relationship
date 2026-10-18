@@ -21,6 +21,18 @@
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
 
   <JobDef>
+    <defName>RPR_HorseshoesTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_HorseshoesTogether_Jobdriver</driverClass>
+    <reportString>playing horseshoes together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.003</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>3</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
     <defName>RPR_GameOfUrTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
     <reportString>playing game of ur together.</reportString>
@@ -43,6 +55,19 @@
     <joyMaxParticipants>2</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
+
+  <JobDef>
+    <defName>RPR_PokerTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_PokerTogether_JobDriver</driverClass>
+    <reportString>playing poker together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.004</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>4</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
 
   <JobDef>
     <defName>RPR_BilliardsTogether</defName>

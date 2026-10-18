@@ -12,8 +12,9 @@ namespace Maux36.RimPsyche.Relationship
         public TaleDef TaleDef => HangoutDef?.taleDef;
         public RPR_HangoutDriver PartnerHangoutDriver => Partner?.jobs?.curDriver is RPR_HangoutDriver driver && driver.Partner == pawn ? driver : null;
         public int TotalConvoCount => convoCount + PartnerHangoutDriver.convoCount;
-        protected const int BaseChatIntervalTicks = 400;
-        protected float chatIntervalTicks = 400f;
+        protected const int BaseNonRomanticChatIntervalTicks = 1000;
+        protected const int BaseRomanticChatIntervalTicks = 600;
+        protected float chatIntervalTicks = 1000f;
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.AddFinishAction((condition) => {
@@ -62,12 +63,18 @@ namespace Maux36.RimPsyche.Relationship
         {
             Toil toil = Toils_General.DoAtomic(delegate
             {
-                var compPsyche = pawn.compPsyche();
-                if (compPsyche?.Enabled == true)
-                    chatIntervalTicks = BaseChatIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
-                Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
+                InitChatInterval();
             });
             return toil;
+        }
+        protected void InitChatInterval()
+        {
+            var compPsyche = pawn.compPsyche();
+            if (compPsyche?.Enabled != true) return;
+            float baseIntervalTicks = BaseNonRomanticChatIntervalTicks;
+            if (isRomantic) baseIntervalTicks = BaseRomanticChatIntervalTicks;
+            chatIntervalTicks = baseIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
+            Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
         }
         protected Toil MakeSocializeToil(IntVec3 faceSpot)
         {

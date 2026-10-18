@@ -66,8 +66,10 @@ namespace Maux36.RimPsyche.Relationship
         public static JobDef RPR_DrinkTogether;
         public static JobDef RPR_RelaxTogether;
         //JoyDate
+        public static JobDef RPR_HorseshoesTogether;
         public static JobDef RPR_GameOfUrTogether;
         public static JobDef RPR_ChessTogether;
+        public static JobDef RPR_PokerTogether;
         public static JobDef RPR_BilliardsTogether;
 
         public static JobDef RPR_MingleTogether;
@@ -79,7 +81,7 @@ namespace Maux36.RimPsyche.Relationship
 
         //Vanila Defs
         public static TraitDef Gourmand;
-        public static JoyGiverDef Play_Chess;
+        public static JoyGiverDef Play_Horseshoes;
         public static JoyGiverDef Play_GameOfUr;
         public static JoyGiverDef Play_Billiards;
 

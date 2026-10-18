@@ -11,8 +11,8 @@ namespace Maux36.RimPsyche.Relationship
     {
         private enum JoyGiverKind
         {
-            BuildingSitAdjacent,
             WatchBuilding,
+            BuildingSitAdjacent,
             ViweArt,
             Billiard
         }
@@ -24,8 +24,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static readonly List<Option> Options =
         [
+            new( DefOfRPR.Play_Horseshoes, DefOfRPR.RPR_HorseshoesTogether, JoyGiverKind.WatchBuilding),
             new( DefOfRPR.Play_GameOfUr, DefOfRPR.RPR_GameOfUrTogether, JoyGiverKind.BuildingSitAdjacent),
-            new( DefOfRPR.Play_Chess, DefOfRPR.RPR_ChessTogether, JoyGiverKind.BuildingSitAdjacent),
+            new( JoyGiverDefOf.Play_Chess, DefOfRPR.RPR_ChessTogether, JoyGiverKind.BuildingSitAdjacent),
+            new( JoyGiverDefOf.Play_Poker, DefOfRPR.RPR_PokerTogether, JoyGiverKind.BuildingSitAdjacent),
             new( DefOfRPR.Play_Billiards, DefOfRPR.RPR_BilliardsTogether, JoyGiverKind.Billiard),
         ];
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
@@ -74,12 +76,12 @@ namespace Maux36.RimPsyche.Relationship
             }
             for (int j = 0; j < joyGiverChances.Count; j++)
             {
-                if (!Options.TryRandomElementByWeight((Option o) => joyGiverChances[o.joyGiver], out var result))
+                if (!Options.TryRandomElementByWeight(o => joyGiverChances[o.joyGiver], out var result))
                 {
                     break;
                 }
                 Log.Message($"loop TryMakeJoyJobsForTwoPawns trying: {result.joyGiver.defName}");
-                (Job jobA, Job jobB) = TryMakeJoyJobsForTwoPawns(result, a, b, isRomantic);
+                (Job jobA, Job jobB) = TryMakeJoyJobsForTwoPawns(result, a, b);
                 if (jobA != null)
                 {
                     Log.Message($"Job starts: {jobA.def.defName}");
@@ -98,14 +100,45 @@ namespace Maux36.RimPsyche.Relationship
             }
             return false;
         }
-        private static (Job, Job) TryMakeJoyJobsForTwoPawns(Option opt, Pawn a, Pawn b, bool isRomantic)
+        private static (Job, Job) TryMakeJoyJobsForTwoPawns(Option opt, Pawn a, Pawn b)
         {
-            if (opt.kind == JoyGiverKind.BuildingSitAdjacent) return TryGiveTwoJobsBuildingSitAdjacent(opt, a, b, isRomantic);
-            if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b, isRomantic);
+            if (opt.kind == JoyGiverKind.WatchBuilding) return TryGiveTwoJobsWatchBuilding(opt, a, b);
+            if (opt.kind == JoyGiverKind.BuildingSitAdjacent) return TryGiveTwoJobsBuildingSitAdjacent(opt, a, b);
+            if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b);
             return (null, null);
         }
         private static List<Thing> tmpCandidates = new List<Thing>();
-        private static (Job, Job) TryGiveTwoJobsBuildingSitAdjacent(Option opt, Pawn a, Pawn b, bool isRomantic)
+        private static (Job, Job) TryGiveTwoJobsWatchBuilding(Option opt, Pawn a, Pawn b)
+        {
+            Map map = a.Map;
+            IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
+            Thing bestBuilding = null;
+            IntVec3 seatA = IntVec3.Invalid, seatB = IntVec3.Invalid;
+            float bestScore = float.MaxValue;
+
+            tmpCandidates.Clear();
+            for (int i = 0; i < opt.joyGiver.thingDefs.Count; i++)
+            {
+                tmpCandidates.AddRange(map.listerThings.ThingsOfDef(opt.joyGiver.thingDefs[i]));
+            }
+            if (tmpCandidates.Count == 0) return (null, null);
+            for (int i = 0; i < tmpCandidates.Count; i++)
+            {
+                Thing t = tmpCandidates[i];
+                float score = t.Position.DistanceToSquared(mid);
+                if (score >= bestScore) continue;
+                if (!BothCanInteractWith(t, opt, a, b)) continue;
+                if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 cA, out IntVec3 cB, out Building charA, out Building chairB)) continue;
+                bestBuilding = t; seatA = cA; seatB = cB; bestScore = score;
+            }
+            tmpCandidates.Clear();
+            if (!seatA.IsValid || !seatB.IsValid) return (null, null);
+            Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
+            Job jobA = JobMaker.MakeJob(opt.job, b, seatA, bestBuilding);
+            Job jobB = JobMaker.MakeJob(opt.job, a, seatB, bestBuilding);
+            return (jobA, jobB);
+        }
+        private static (Job, Job) TryGiveTwoJobsBuildingSitAdjacent(Option opt, Pawn a, Pawn b)
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
@@ -135,7 +168,7 @@ namespace Maux36.RimPsyche.Relationship
             Job jobB = JobMaker.MakeJob(opt.job, a, seatB, bestBuilding);
             return (jobA, jobB);
         }
-        private static (Job, Job) TryGiveTwoJobsBilliards(Option opt, Pawn a, Pawn b, bool isRomantic)
+        private static (Job, Job) TryGiveTwoJobsBilliards(Option opt, Pawn a, Pawn b)
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
@@ -217,6 +250,81 @@ namespace Maux36.RimPsyche.Relationship
             if (opt.joyGiver.unroofedOnly && t.Position.Roofed(t.Map)) return false;
             if (!BothCanClaimSlot(a, b, t, opt.job)) return false;
             return true;
+        }
+        public static bool TryFindTwoBestWatchCells(Thing toWatch, Pawn a, Pawn b, bool desireSit, out IntVec3 cellA, out IntVec3 cellB, out Building chairA, out Building chairB)
+        {
+            //TODO: make sure the two cells are within conversation range
+            if (WatchBuildingUtility.TryFindBestWatchCell(toWatch, a, desireSit, out IntVec3 tCellA, out Building tChairA))
+            {
+                if (TryFindBestWatchCellWithExecption(toWatch, b, tCellA, desireSit, out IntVec3 tCellB, out Building tChairB))
+                {
+                    cellA = tCellA;
+                    cellB = tCellB;
+                    chairA = tChairA;
+                    chairB = tChairB;
+                    return true;
+                }
+            }
+            cellA = cellB = IntVec3.Invalid;
+            chairA = chairB = null;
+            return false;
+        }
+        public static bool TryFindBestWatchCellWithExecption(Thing toWatch, Pawn pawn, IntVec3 exception, bool desireSit, out IntVec3 result, out Building chair)
+        {
+            Map pawnMap = pawn.Map;
+            List<int> list = WatchBuildingUtility.CalculateAllowedDirections(toWatch.def, toWatch.Rotation);
+            list.Shuffle();
+            IntVec3 intVec = IntVec3.Invalid;
+            for (int i = 0; i < list.Count; i++)
+            {
+                CellRect watchCellRect = WatchBuildingUtility.GetWatchCellRect(toWatch.def, toWatch.Position, toWatch.Rotation, list[i]);
+                IntVec3 centerCell = watchCellRect.CenterCell;
+                int num = watchCellRect.Area * 4;
+                for (int j = 0; j < num; j++)
+                {
+                    IntVec3 intVec2 = centerCell + GenRadial.RadialPattern[j];
+                    if (intVec2 == exception || !watchCellRect.Contains(intVec2))
+                    {
+                        continue;
+                    }
+                    bool flag = false;
+                    Building building = null;
+                    if (WatchBuildingUtility.EverPossibleToWatchFrom(intVec2, toWatch.Position, toWatch.Map, bedAllowed: false, toWatch.def) && !intVec2.IsForbidden(pawn) && pawn.CanReserveSittableOrSpot(intVec2) && pawnMap.pawnDestinationReservationManager.CanReserve(intVec2, pawn))
+                    {
+                        if (desireSit)
+                        {
+                            building = intVec2.GetEdifice(pawnMap);
+                            if (building != null && building.def.building.isSittable && pawn.CanReserve(building))
+                            {
+                                flag = true;
+                            }
+                        }
+                        else
+                        {
+                            flag = true;
+                        }
+                    }
+                    if (flag)
+                    {
+                        if (!desireSit || !(building.Rotation != new Rot4(list[i]).Opposite))
+                        {
+                            result = intVec2;
+                            chair = building;
+                            return true;
+                        }
+                        intVec = intVec2;
+                    }
+                }
+            }
+            if (intVec.IsValid)
+            {
+                result = intVec;
+                chair = intVec.GetEdifice(pawnMap);
+                return true;
+            }
+            result = IntVec3.Invalid;
+            chair = null;
+            return false;
         }
         private static bool TryFindTwoSeats(Thing building, Pawn a, Pawn b, bool requireChair, out IntVec3 cellA, out IntVec3 cellB)
         {
