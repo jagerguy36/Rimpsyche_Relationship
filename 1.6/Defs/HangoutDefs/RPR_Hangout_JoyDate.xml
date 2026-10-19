@@ -21,6 +21,18 @@
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
 
   <JobDef>
+    <defName>RPR_HoopstoneTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_HorseshoesTogether_Jobdriver</driverClass>
+    <reportString>playing hoopstone together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.003</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>3</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
     <defName>RPR_HorseshoesTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_HorseshoesTogether_Jobdriver</driverClass>
     <reportString>playing horseshoes together.</reportString>

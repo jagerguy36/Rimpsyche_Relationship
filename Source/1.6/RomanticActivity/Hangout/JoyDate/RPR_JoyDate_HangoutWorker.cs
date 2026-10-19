@@ -24,6 +24,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static readonly List<Option> Options =
         [
+            new( DefOfRPR.Play_Hoopstone, DefOfRPR.RPR_HoopstoneTogether, JoyGiverKind.WatchBuilding),
             new( DefOfRPR.Play_Horseshoes, DefOfRPR.RPR_HorseshoesTogether, JoyGiverKind.WatchBuilding),
             new( DefOfRPR.Play_GameOfUr, DefOfRPR.RPR_GameOfUrTogether, JoyGiverKind.BuildingSitAdjacent),
             new( JoyGiverDefOf.Play_Chess, DefOfRPR.RPR_ChessTogether, JoyGiverKind.BuildingSitAdjacent),
@@ -107,7 +108,7 @@ namespace Maux36.RimPsyche.Relationship
             if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b);
             return (null, null);
         }
-        private static List<Thing> tmpCandidates = new List<Thing>();
+        private static readonly List<Thing> tmpCandidates = [];
         private static (Job, Job) TryGiveTwoJobsWatchBuilding(Option opt, Pawn a, Pawn b)
         {
             Map map = a.Map;
@@ -128,7 +129,7 @@ namespace Maux36.RimPsyche.Relationship
                 float score = t.Position.DistanceToSquared(mid);
                 if (score >= bestScore) continue;
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
-                if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 cA, out IntVec3 cB, out Building charA, out Building chairB)) continue;
+                if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 cA, out Building charA, out IntVec3 cB, out Building chairB)) continue;
                 bestBuilding = t; seatA = cA; seatB = cB; bestScore = score;
             }
             tmpCandidates.Clear();
@@ -251,80 +252,103 @@ namespace Maux36.RimPsyche.Relationship
             if (!BothCanClaimSlot(a, b, t, opt.job)) return false;
             return true;
         }
-        public static bool TryFindTwoBestWatchCells(Thing toWatch, Pawn a, Pawn b, bool desireSit, out IntVec3 cellA, out IntVec3 cellB, out Building chairA, out Building chairB)
+        private struct Candidate
         {
-            //TODO: make sure the two cells are within conversation range
-            if (WatchBuildingUtility.TryFindBestWatchCell(toWatch, a, desireSit, out IntVec3 tCellA, out Building tChairA))
-            {
-                if (TryFindBestWatchCellWithExecption(toWatch, b, tCellA, desireSit, out IntVec3 tCellB, out Building tChairB))
-                {
-                    cellA = tCellA;
-                    cellB = tCellB;
-                    chairA = tChairA;
-                    chairB = tChairB;
-                    return true;
-                }
-            }
+            public IntVec3 cell;
+            public Building chair;
+            public int rank;
+        }
+        private const int FallbackPenalty = 100000;
+        private static readonly List<int> tmpDirections = [];
+        private static readonly List<Candidate> tmpA = [];
+        private static readonly List<Candidate> tmpB = [];
+        private static readonly List<Candidate> tmpFallback = [];
+        public static bool TryFindTwoBestWatchCells(Thing toWatch, Pawn a, Pawn b, bool desireSit, out IntVec3 cellA, out Building chairA, out IntVec3 cellB, out Building chairB)
+        {
             cellA = cellB = IntVec3.Invalid;
             chairA = chairB = null;
-            return false;
-        }
-        public static bool TryFindBestWatchCellWithExecption(Thing toWatch, Pawn pawn, IntVec3 exception, bool desireSit, out IntVec3 result, out Building chair)
-        {
-            Map pawnMap = pawn.Map;
-            List<int> list = WatchBuildingUtility.CalculateAllowedDirections(toWatch.def, toWatch.Rotation);
-            list.Shuffle();
-            IntVec3 intVec = IntVec3.Invalid;
-            for (int i = 0; i < list.Count; i++)
+            tmpDirections.Clear();
+            tmpDirections.AddRange(WatchBuildingUtility.CalculateAllowedDirections(toWatch.def, toWatch.Rotation));
+            tmpDirections.Shuffle();
+
+            CollectCandidates(toWatch, a, desireSit, tmpA);
+            if (tmpA.Count == 0) return false;
+            CollectCandidates(toWatch, b, desireSit, tmpB);
+            if (tmpB.Count == 0) return false;
+
+            Map map = a.Map;
+            int bestSum = int.MaxValue, bestI = -1, bestJ = -1;
+
+            for (int i = 0; i < tmpA.Count && tmpA[i].rank < bestSum; i++)
             {
-                CellRect watchCellRect = WatchBuildingUtility.GetWatchCellRect(toWatch.def, toWatch.Position, toWatch.Rotation, list[i]);
-                IntVec3 centerCell = watchCellRect.CenterCell;
-                int num = watchCellRect.Area * 4;
-                for (int j = 0; j < num; j++)
+                for (int j = 0; j < tmpB.Count && tmpA[i].rank + tmpB[j].rank < bestSum; j++)
                 {
-                    IntVec3 intVec2 = centerCell + GenRadial.RadialPattern[j];
-                    if (intVec2 == exception || !watchCellRect.Contains(intVec2))
+                    if (!IsCompatiblePair(tmpA[i], tmpB[j], map)) continue;
+                    bestSum = tmpA[i].rank + tmpB[j].rank;
+                    bestI = i;
+                    bestJ = j;
+                    break;
+                }
+            }
+
+            if (bestI < 0) return false;
+            cellA = tmpA[bestI].cell;
+            chairA = tmpA[bestI].chair;
+            cellB = tmpB[bestJ].cell;
+            chairB = tmpB[bestJ].chair;
+            return true;
+        }
+        private static void CollectCandidates(Thing toWatch, Pawn pawn, bool desireSit, List<Candidate> output)
+        {
+            output.Clear();
+            tmpFallback.Clear();
+            Map map = pawn.Map;
+            int order = 0;
+
+            for (int d = 0; d < tmpDirections.Count; d++)
+            {
+                CellRect rect = WatchBuildingUtility.GetWatchCellRect(toWatch.def, toWatch.Position, toWatch.Rotation, tmpDirections[d]);
+                IntVec3 center = rect.CenterCell;
+                Rot4 facing = new Rot4(tmpDirections[d]);
+                int num = rect.Area * 4;
+
+                for (int r = 0; r < num; r++)
+                {
+                    IntVec3 c = center + GenRadial.RadialPattern[r];
+                    if (!rect.Contains(c)) continue;
+                    if (!IsValidWatchCell(c, toWatch, pawn, map, desireSit, out Building chair)) continue;
+
+                    var candidate = new Candidate { cell = c, chair = chair, rank = order++ };
+                    if (desireSit && chair.Rotation != facing.Opposite)
                     {
-                        continue;
+                        candidate.rank += FallbackPenalty;
+                        tmpFallback.Add(candidate);
                     }
-                    bool flag = false;
-                    Building building = null;
-                    if (WatchBuildingUtility.EverPossibleToWatchFrom(intVec2, toWatch.Position, toWatch.Map, bedAllowed: false, toWatch.def) && !intVec2.IsForbidden(pawn) && pawn.CanReserveSittableOrSpot(intVec2) && pawnMap.pawnDestinationReservationManager.CanReserve(intVec2, pawn))
+                    else
                     {
-                        if (desireSit)
-                        {
-                            building = intVec2.GetEdifice(pawnMap);
-                            if (building != null && building.def.building.isSittable && pawn.CanReserve(building))
-                            {
-                                flag = true;
-                            }
-                        }
-                        else
-                        {
-                            flag = true;
-                        }
-                    }
-                    if (flag)
-                    {
-                        if (!desireSit || !(building.Rotation != new Rot4(list[i]).Opposite))
-                        {
-                            result = intVec2;
-                            chair = building;
-                            return true;
-                        }
-                        intVec = intVec2;
+                        output.Add(candidate);
                     }
                 }
             }
-            if (intVec.IsValid)
-            {
-                result = intVec;
-                chair = intVec.GetEdifice(pawnMap);
-                return true;
-            }
-            result = IntVec3.Invalid;
+            output.AddRange(tmpFallback);   // keeps the list sorted by rank
+        }
+        private static bool IsValidWatchCell(IntVec3 c, Thing toWatch, Pawn pawn, Map map, bool desireSit, out Building chair)
+        {
             chair = null;
-            return false;
+            if (!WatchBuildingUtility.EverPossibleToWatchFrom(c, toWatch.Position, map, bedAllowed: false, toWatch.def)) return false;
+            if (c.IsForbidden(pawn)) return false;
+            if (!pawn.CanReserveSittableOrSpot(c)) return false;
+            if (!map.pawnDestinationReservationManager.CanReserve(c, pawn)) return false;
+            if (!desireSit) return true;
+
+            chair = c.GetEdifice(map);
+            return chair != null && chair.def.building.isSittable && pawn.CanReserve(chair);
+        }
+        private static bool IsCompatiblePair(Candidate x, Candidate y, Map map)
+        {
+            if (x.cell == y.cell) return false;
+            if (x.chair != null && x.chair == y.chair && !x.chair.def.building.multiSittable) return false;
+            return SocialInteractionUtility.IsGoodPositionForInteraction(x.cell, y.cell, map);
         }
         private static bool TryFindTwoSeats(Thing building, Pawn a, Pawn b, bool requireChair, out IntVec3 cellA, out IntVec3 cellB)
         {
