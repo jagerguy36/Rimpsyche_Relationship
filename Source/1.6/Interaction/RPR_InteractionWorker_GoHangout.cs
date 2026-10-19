@@ -40,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
             var HangoutLowbound = initPsyche.Evaluate(RelationshipFormula.RPR_HangoutLowbound);
             weight *= Mathf.Lerp(HangoutLowbound, 1f, Mathf.InverseLerp(0f, 40f, opinion));
             weight *= initPsyche.Evaluate(RelationshipFormula.RPR_FriendlyHangoutFactor);
-
+            if (weight <= 0f) return 0f;
             if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return 0f;
             return weight;
         }
