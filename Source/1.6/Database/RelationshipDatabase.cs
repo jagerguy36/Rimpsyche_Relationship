@@ -73,7 +73,6 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Lovebuddy, 8 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Sweetheart, 12 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
-            RimpsycheDatabase.HangoutThoughtDef = DefOfRPR.RPR_HadHangout;
             RimpsycheDatabase.DateThoughtDef = DefOfRPR.RPR_HadDate;
         }
     }

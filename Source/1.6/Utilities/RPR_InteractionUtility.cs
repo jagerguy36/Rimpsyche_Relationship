@@ -38,15 +38,15 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche == null || reciPsyche == null) return true;
-            if (initPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
-            if (reciPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
+            if (initPsyche.Relationship.TicksSinceLastDateHangout <= 60000) return true;
+            if (reciPsyche.Relationship.TicksSinceLastDateHangout <= 60000) return true;
             return false;
         }
         public static bool ActivitiesOnCoolDown(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             if (initPsyche == null || reciPsyche == null) return true;
-            if (initPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
-            if (reciPsyche.Relationship.TicksSinceLastHangout <= 60000) return true;
+            if (initPsyche.Relationship.TicksSinceLastDateHangout <= 60000) return true;
+            if (reciPsyche.Relationship.TicksSinceLastDateHangout <= 60000) return true;
             return false;
         }
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
@@ -121,6 +121,10 @@ namespace Maux36.RimPsyche.Relationship
                 if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
                 {
                     hangoutCandidates.Clear();
+                    if (isRomantic)
+                        NotifyDate(initiator, recipient);
+                    else
+                        NotifyHangout(initiator, recipient);
                     return true;
                 }
                 hangoutCandidates.Remove(chosen);
@@ -245,14 +249,21 @@ namespace Maux36.RimPsyche.Relationship
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
             var initRelationship = initiator.compPsyche()?.Relationship;
-            initRelationship?.Notify_HangoutWith(recipient);
+            initRelationship?.Notify_Hangout();
             var reciRelationship = recipient.compPsyche()?.Relationship;
-            reciRelationship?.Notify_HangoutWith(initiator);
+            reciRelationship?.Notify_Hangout();
         }
-        public static int TicksSinceLastHangoutWith(Pawn pawn, Pawn partner)
+        public static void NotifyDate(Pawn initiator, Pawn recipient)
+        {
+            var initRelationship = initiator.compPsyche()?.Relationship;
+            initRelationship?.Notify_DateWith(recipient);
+            var reciRelationship = recipient.compPsyche()?.Relationship;
+            reciRelationship?.Notify_DateWith(initiator);
+        }
+        public static int TicksSinceLastDateWith(Pawn pawn, Pawn partner)
         {
             var relationship = pawn.compPsyche().Relationship;
-            if (relationship.LastHangoutTickWith.TryGetValue(partner.thingIDNumber, out int lastTick))
+            if (relationship.LastDateTickWith.TryGetValue(partner.thingIDNumber, out int lastTick))
                 return Mathf.Max(0, Find.TickManager.TicksGame - lastTick);
             return int.MaxValue;
         }
