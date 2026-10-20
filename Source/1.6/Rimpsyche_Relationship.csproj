@@ -76,6 +76,7 @@
     <Compile Include="HarmonyPatches\LoveFriendPatches\LovePartnerRelationUtility_LovePartnerRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\ThoughtWorker_Affair_CurrentSocialStateInternal_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\Hediff_PsychicLove_Notify_RelationAdded_Patch.cs" />
+    <Compile Include="HarmonyPatches\InteractionWorker_RomanceAttempt_TryCreatePsychicBondBetween_Patch.cs" />
     <Compile Include="HarmonyPatches\ThoughtWorker_SharedBed_Patch.cs" />
     <Compile Include="HarmonyPatches\TryRomancePatch.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_GoHangout.cs" />
@@ -151,7 +152,7 @@
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.FinalizeLayingJob" />
     <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.CalculateAllowedDirections" />
-	<Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.GetWatchCellRect" />
-	<Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.GetWatchCellRect" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
   </ItemGroup>
 </Project>
