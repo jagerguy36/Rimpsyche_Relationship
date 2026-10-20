@@ -119,17 +119,26 @@ namespace Maux36.RimPsyche.Relationship
             float pawnScore = score;
             float partnerScore = partnerDriver.score;
             int totalCount = TotalConvoCount;
-            int initStage = StageFor(pawnScore, totalCount);
-            Thought_Memory initThought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, initStage);
+            int initStage;
+            int reciStage;
+            ThoughtDef thoughtDefToGive;
+            if (isRomantic)
+            {
+                initStage = StageFor(pawnScore, totalCount);
+                reciStage = StageFor(partnerScore, totalCount);
+                thoughtDefToGive = DefOfRPR.RPR_HadDate;
+            }
+            else
+            {
+                initStage = FriendlyStageFor(pawnScore, totalCount);
+                reciStage = FriendlyStageFor(partnerScore, totalCount);
+                thoughtDefToGive = DefOfRPR.RPR_HadHangout;
+            }
+            Thought_Memory initThought = ThoughtMaker.MakeThought(thoughtDefToGive, initStage);
+            Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
             pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
-
-            int reciStage = StageFor(partnerScore, totalCount);
-            Thought_Memory reciTthought = ThoughtMaker.MakeThought(DefOfRPR.RPR_HadHangout, reciStage);
             Partner.needs.mood.thoughts.memories.TryGainMemory(reciTthought, pawn);
-            
-            Log.Message($"isRomantic: {isRomantic}");
-            if (totalCount <= 0) return;
-            if (isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after unless they are dates.
+            if (totalCount <= 0 || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after unless they are dates.
             float meanScore = 0.5f * (pawnScore + partnerScore) / totalCount;
 
             if (meanScore < 3f) return;
@@ -142,13 +151,22 @@ namespace Maux36.RimPsyche.Relationship
         protected static int StageFor(float Score, int conversationCount)
         {
             if (conversationCount <= 0) return 0;
-            float meanScore = Score / conversationCount;
             if (conversationCount < MinConversationsToJudge) return 1;
+            float meanScore = Score / conversationCount;
             if (meanScore < 0f) return 0;
             if (meanScore < 2f) return 1;
             if (meanScore < 4f) return 2;
             if (meanScore < 8f) return 3;
             return 4;
+        }
+        public static int FriendlyStageFor(float score, int conversationCount)
+        {
+            if (conversationCount <= 0) return 0;
+            if (conversationCount < MinConversationsToJudge) return 1;
+            float meanScore = score / conversationCount;
+            if (meanScore < 0f) return 0;
+            if (meanScore < 4f) return 1;
+            return 2;
         }
         //TODO: Hookup after hangout chance
         private const float afterHookupChance = 0.7f;
