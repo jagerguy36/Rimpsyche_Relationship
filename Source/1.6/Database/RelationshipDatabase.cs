@@ -70,9 +70,11 @@ namespace Maux36.RimPsyche.Relationship
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Date);
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovefriend);
 
-            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Lovebuddy, 8 * 60000);
-            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Sweetheart, 12 * 60000);
-            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
+            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Lovebuddy, 10 * 60000);
+            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Sweetheart, 5 * 60000);
+            RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Date, 5 * 60000);
+            RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Sweetheart, 10 * 60000);
+            RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
             RimpsycheDatabase.DateThoughtDef = DefOfRPR.RPR_HadDate;
         }
     }
