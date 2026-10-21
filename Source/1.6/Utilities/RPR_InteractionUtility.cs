@@ -226,7 +226,7 @@ namespace Maux36.RimPsyche.Relationship
             else if (relationDef == DefOfRPR.RPR_Date)
             {
                 Log.Message("relationDef dating case");
-                RPR_Utility.MakeLoveFriends(initiator, recipient);
+                RPR_Utility.MakeLoveFriendsFromDate(initiator, recipient);
             }
         }
         //TODO: Review

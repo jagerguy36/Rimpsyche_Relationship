@@ -161,7 +161,7 @@ namespace Maux36.RimPsyche.Relationship
             ExpireCrush(initiator, recipient);
             ExpireCrush(recipient, initiator);
         }
-        public static void MakeLoveFriends(Pawn initiator, Pawn recipient)
+        public static void MakeLoveFriendsFromDate(Pawn initiator, Pawn recipient)
         {
             Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
             RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
@@ -179,51 +179,31 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            if (!TryCullCasualRelations(initiator, out var culledA))
+                initiator.compPsyche()?.EvalShouldTick();
+            if (!TryCullCasualRelations(recipient, out var culledB))
+                recipient.compPsyche()?.EvalShouldTick();
+            LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
 
-            //cull other non-committed relationships at make official point
-            List<DirectPawnRelation> directRelations;
-            if (!HasAvailablePartnerSlot(initiator))
-            {
-                directRelations = initiator.relations.DirectRelations;
-                for (int i = 0; i < directRelations.Count; i++)
-                {
-                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
-                        if (directRelations[i].def == DefOfRPR.RPR_Date)
-                            TryAddDisappointedThought(directRelations[i].otherPawn, initiator);
-                        initiator.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
-                    }
-                }
-            }
-            if (!HasAvailablePartnerSlot(recipient))
-            {
-                directRelations = recipient.relations.DirectRelations;
-                for (int i = 0; i < directRelations.Count; i++)
-                {
-                    if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed))
-                    {
-                        if (directRelations[i].def == DefOfRPR.RPR_Date)
-                            TryAddDisappointedThought(directRelations[i].otherPawn, recipient);
-                        recipient.relations.TryRemoveDirectRelation(directRelations[i].def, directRelations[i].otherPawn);
-                    }
-                }
-            }
-            if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
-            {
-                List<RulePackDef> extraSentencePacks = new();
-                RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
-                extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_MakeOfficialAccepted);
+            if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
 
-                PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_MakeOfficial, initiator, recipient, extraSentencePacks);
-                Find.PlayLog.Add(playLogEntry_Interaction);
-                string text = playLogEntry_Interaction.ToGameStringFromPOV(initiator);
-                letterText += "RPR_NeedDoubleBed".Translate();
-                if (!letterText.NullOrEmpty())
-                {
-                    text = text + "\n\n" + letterText;
-                }
-                Find.LetterStack.ReceiveLetter(letterLabel, text, letterDef, lookTargets ?? ((LookTargets)initiator));
+            PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_MakeOfficial, initiator, recipient, [DefOfRPR.Sentence_RimpsycheRelationship_MakeOfficialAccepted]);
+            Find.PlayLog.Add(playLogEntry_Interaction);
+            RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
+            var sb = new StringBuilder(playLogEntry_Interaction.ToGameStringFromPOV(initiator));
+            if (!letterText.NullOrEmpty()) sb.Append("\n\n").Append(letterText);
+            if (!letterText.NullOrEmpty())
+            for (int i = 0; i < culledA.Count; i++)
+            {
+                if (culledA[i].Dead) continue;
+                sb.Append("\n\n").Append("RPR_LetterEndedCasual".Translate(initiator.Named("PAWN1"), culledA[i].Named("PAWN2")).Resolve());
             }
+            for (int i = 0; i < culledB.Count; i++)
+            {
+                if (culledB[i].Dead) continue;
+                sb.Append("\n\n").Append("RPR_LetterEndedCasual".Translate(recipient.Named("PAWN1"), culledB[i].Named("PAWN2")).Resolve());
+            }
+            Find.LetterStack.ReceiveLetter(letterLabel, sb.ToString(), letterDef, lookTargets);
         }
         public enum PromotionStep: byte
         {
@@ -243,16 +223,16 @@ namespace Maux36.RimPsyche.Relationship
             if (step == PromotionStep.OnlyBond)
             {
                 if (bonded) Find.LetterStack.ReceiveLetter("LetterPsychicBondCreatedLovinLabel".Translate(), "LetterPsychicBondCreatedLovinText".Translate(initiator.Named("BONDPAWN"), recipient.Named("OTHERPAWN")), LetterDefOf.PositiveEvent, new LookTargets(initiator, recipient));
-                return;
             }
-            if (step == PromotionStep.MoveIn)
+            else if (step == PromotionStep.MoveIn)
             {
                 var sb = new StringBuilder("RPR_LetterMovedIn".Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT")).Resolve());
                 var letterLabel = "RPR_LetterLabelMovedIn".Translate();
                 if (bonded) sb.Append("\n\n").Append(BondParagraph(initiator, recipient));
                 Find.LetterStack.ReceiveLetter(letterLabel, sb.ToString(), LetterDefOf.PositiveEvent, new LookTargets(initiator, recipient));
             }
-            else {
+            else
+            {
                 RomanceWorker.GetNewLoversLetter(initiator, recipient, exesA, exesB, false, out string letterText, out string letterLabel, out LetterDef letterDef, out var lookTargets);
                 var sb = new StringBuilder(asking.ToGameStringFromPOV(initiator));
                 if (!letterText.NullOrEmpty()) sb.Append("\n\n").Append(letterText);
@@ -322,9 +302,9 @@ namespace Maux36.RimPsyche.Relationship
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
                 initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
                 initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
-                if(!TryCullCasualRelations(initiator, culledA))
+                if(!TryCullCasualRelations(initiator, out culledA))
                     initiator.compPsyche()?.EvalShouldTick();
-                if(!TryCullCasualRelations(recipient, culledB))
+                if(!TryCullCasualRelations(recipient, out culledB))
                     recipient.compPsyche()?.EvalShouldTick();
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
                 return PromotionStep.NewLovers;
@@ -339,8 +319,9 @@ namespace Maux36.RimPsyche.Relationship
             }
             return PromotionStep.OnlyBond;
         }
-        private static bool TryCullCasualRelations(Pawn pawn, List<Pawn> culled)
+        private static bool TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
         {
+            culled = new List<Pawn>();
             if (HasAvailablePartnerSlot(pawn)) return false;
             List<DirectPawnRelation> rels = pawn.relations.DirectRelations;
             var toRemove = new List<DirectPawnRelation>();
@@ -509,14 +490,14 @@ namespace Maux36.RimPsyche.Relationship
                 Find.LetterStack.ReceiveLetter(letterLabel, text, letterDef, lookTargets ?? ((LookTargets)initiator));
             }
         }
-        //TODO: multiplier for lessen cheated on or make new thought
         public static void TryAddCheaterThought(Pawn pawn, Pawn cheater, float multiplier = 1f)
         {
             if (!pawn.Dead && pawn.needs?.mood != null)
             {
-                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.CheatedOnMe);
+                var def = ThoughtDefOf.CheatedOnMe;
+                Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(def);
                 thought_Memory.moodPowerFactor = multiplier;
-                thought_Memory.durationTicksOverride = (int)(ThoughtDefOf.CheatedOnMe.DurationTicks * multiplier);
+                thought_Memory.durationTicksOverride = (int)(def.DurationTicks * multiplier);
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, cheater);
             }
         }
@@ -525,7 +506,6 @@ namespace Maux36.RimPsyche.Relationship
             if (!pawn.Dead && pawn.needs?.mood != null)
             {
                 Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(DefOfRPR.RPR_DateChoseSomeoneElse);
-                thought_Memory.moodPowerFactor = 0.25f;
                 pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, cheater);
             }
         }
