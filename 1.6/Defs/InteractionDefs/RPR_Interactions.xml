@@ -173,7 +173,7 @@
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
-        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] became Lovers after being psychically bonded.</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] became lovers after being psychically bonded.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>

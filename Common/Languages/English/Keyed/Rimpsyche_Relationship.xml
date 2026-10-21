@@ -11,4 +11,6 @@
 
   <RPR_NeedDoubleBed>{PAWN1_labelShort} and {PAWN2_labelShort} will sometimes share a bed. Consider assigning them double beds.</RPR_NeedDoubleBed>
 
+  <RPR_LetterEndedCasual>{PAWN1_nameDef} has ended things with {PAWN2_nameDef}.</RPR_LetterEndedCasual>
+
 </LanguageData>
