@@ -23,15 +23,35 @@ namespace Maux36.RimPsyche.Relationship
         /// Joy while not bored, plus the periodic chat roll. 
         protected bool JoyAndChatTick(int delta)
         {
-            JoyKindDef kind = job.def.joyKind;
-            //TODO: JoyTickCheckEnd 안끝나는 걸로 바꾸기
-            if (kind == null || pawn.needs?.joy == null || !pawn.needs.joy.tolerances.BoredOf(kind))
-                JoyUtility.JoyTickCheckEnd(pawn, delta, JoyTickFullJoyAction.None, 1f, JoyBuilding);
-
+            DateJoyTick(delta);
             if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                 pawn.interactions.TryInteractWith(Partner, DefOfRimpsyche.Rimpsyche_StartConversation);
 
             return true;
+        }
+        private const float SocialFallbackFactor = 0.75f;
+        protected void DateJoyTick(int delta)
+        {
+            JoyKindDef kind = job.def.joyKind;
+            if (kind == null) return;
+
+            Need_Joy joy = pawn.needs?.joy;
+            if (joy == null) return;
+            float factor;
+            if (!joy.tolerances.BoredOf(kind))
+            {
+                factor = JoyBuilding != null ? JoyBuilding.GetStatValue(StatDefOf.JoyGainFactor) : 1f;
+            }
+            else
+            {
+                if (joy.tolerances.BoredOf(JoyKindDefOf.Social)) return;
+                kind = JoyKindDefOf.Social;
+                factor = SocialFallbackFactor;
+            }
+            joy.GainJoy(factor * job.def.joyGainRate * 0.36f / 2500f * delta, kind);
+            if (job.def.joySkill != null)
+                pawn.skills?.GetSkill(job.def.joySkill)?.Learn(job.def.joyXpPerTick * delta);
+
         }
         public override object[] TaleParameters()
         {
