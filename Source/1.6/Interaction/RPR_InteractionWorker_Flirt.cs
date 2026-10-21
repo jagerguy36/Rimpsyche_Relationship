@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship
@@ -60,6 +61,7 @@ namespace Maux36.RimPsyche.Relationship
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }
         private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
+        //TODO: Cheated on thought for full relationship when hookup happens.
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
             if (initiator.CurJob?.def == JobDefOf.TryRomance)
@@ -83,11 +85,11 @@ namespace Maux36.RimPsyche.Relationship
             //Flirt
             RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
             (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
+            var spontaneityFactor = 0.15f * (1f + initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Spontaneity)) * Rand.Range(-1f, 1f);
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
 
             //Decide Sweet vs Steamy
-            //TODO: add randomness with spontaneity.
-            bool isSweet = steamyScore < sweetScore;
+            bool isSweet = steamyScore < sweetScore + spontaneityFactor;
             if (isSweet && convoCount < 4 && initiator.CurJob?.def != JobDefOf.TryRomance)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
