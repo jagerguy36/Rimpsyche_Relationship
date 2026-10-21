@@ -35,8 +35,8 @@ namespace Maux36.RimPsyche.Relationship
             relationship.crushPawnIdNumber = recipient.thingIDNumber;
             if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
             {
-                letterLabel = "LetterLabelSmitten".Translate();
-                letterText = "LetterSmitten".Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT")).Resolve();
+                letterLabel = "RPR_LetterLabelSmitten".Translate();
+                letterText = "RPR_LetterSmitten".Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT")).Resolve();
                 letterDef = LetterDefOf.PositiveEvent;
                 lookTargets = new LookTargets(initiator, recipient);
             }
