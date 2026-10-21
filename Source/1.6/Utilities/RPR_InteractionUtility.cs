@@ -229,7 +229,7 @@ namespace Maux36.RimPsyche.Relationship
                 RPR_Utility.MakeLoveFriends(initiator, recipient);
             }
         }
-        //TODO: Implement Chance.
+        //TODO: Review
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
             Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
@@ -243,8 +243,25 @@ namespace Maux36.RimPsyche.Relationship
             if (relationDef != null) return 0f;
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
-            //Opinion, Relationship, Recent flirt memories, Recent lovin memories
-            return 0f; //initRelationship * reciRelationship * GetBaseHangoutSuccesChance(convoScore + flirtedScore);
+            float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));
+            float reciOpinionFactor = Mathf.InverseLerp(0, 40, recipient.relations.OpinionOf(initiator));
+            float initLovinMemoryFactor = 0;
+            float reciLovinMemoryFactor = 0;
+            var initMemories = initiator.needs.mood.thoughts.memories.Memories;
+            for (int i = 0; i < initMemories.Count; i++)
+            {
+                var mem = initMemories[i];
+                if (mem.otherPawn == recipient && mem.def == ThoughtDefOf.GotSomeLovin)
+                    initLovinMemoryFactor += mem.age / (float)mem.DurationTicks;
+            }
+            var reciMemories = recipient.needs.mood.thoughts.memories.Memories;
+            for (int i = 0; i < reciMemories.Count; i++)
+            {
+                var mem = reciMemories[i];
+                if (mem.otherPawn == initiator && mem.def == ThoughtDefOf.GotSomeLovin)
+                    reciLovinMemoryFactor += mem.age / (float)mem.DurationTicks;
+            }
+            return initOpinionFactor * reciOpinionFactor * (0.1f + 0.1f * (initLovinMemoryFactor + reciLovinMemoryFactor)) * initRelationship * reciRelationship;
         }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
