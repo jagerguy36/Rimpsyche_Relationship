@@ -51,6 +51,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_HadDate;
         public static ThoughtDef RPR_DateChoseSomeoneElse;
         public static ThoughtDef RPR_MoveInDeclined;
+        public static ThoughtDef RPR_WentNowhere;
         //public static ThoughtDef RPR_AffectionateMoment;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
@@ -60,7 +61,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public static JobDef RPR_JoinInBed;
         public static JobDef RPR_JoinInBedLovin;
-        public static JobDef RPR_GoToPawn;
+        public static JobDef RPR_AwaitPawn;
 
         //SeatedDate
         public static JobDef RPR_DineTogether;

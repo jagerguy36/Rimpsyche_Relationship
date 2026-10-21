@@ -18,7 +18,7 @@ namespace Maux36.RimPsyche.Relationship
             var jobDef = xxx.quick_sex;
             //Build LordJob
             var jobA = JobMaker.MakeJob(jobDef, b);
-            var jobB = JobMaker.MakeJob(DefOfRPR.RPR_GoToPawn, a);
+            var jobB = JobMaker.MakeJob(DefOfRPR.RPR_AwaitPawn, a);
             if (jobA == null || jobB == null) return false;
             // Recipient first — TryExecute runs inside the initiator's interaction tick.
             SexUtility.IncreaseTicksToNextHookup(a);

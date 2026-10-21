@@ -76,7 +76,7 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Sweetheart, 10 * 60000);
             RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
             RimpsycheDatabase.DateThoughtDef = DefOfRPR.RPR_HadDate;
-            RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNoWhere;
+            RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
         }
     }
 

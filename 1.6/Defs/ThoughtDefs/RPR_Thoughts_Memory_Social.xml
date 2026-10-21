@@ -145,48 +145,6 @@
   </ThoughtDef>
 
   <ThoughtDef>
-    <defName>RPR_KilledMySweetheart</defName>
-    <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>120</durationDays>
-    <stackLimit>300</stackLimit>
-    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
-    <stages>
-      <li>
-        <label>killed my sweetheart</label>
-        <baseOpinionOffset>-30</baseOpinionOffset>
-      </li>
-    </stages>
-  </ThoughtDef>
-
-  <ThoughtDef>
-    <defName>RPR_KilledMyDate</defName>
-    <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>120</durationDays>
-    <stackLimit>300</stackLimit>
-    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
-    <stages>
-      <li>
-        <label>killed my loved one</label>
-        <baseOpinionOffset>-40</baseOpinionOffset>
-      </li>
-    </stages>
-  </ThoughtDef>
-
-  <ThoughtDef>
-    <defName>RPR_KilledMyLovefriend</defName>
-    <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>120</durationDays>
-    <stackLimit>300</stackLimit>
-    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
-    <stages>
-      <li>
-        <label>killed my loved one</label>
-        <baseOpinionOffset>-50</baseOpinionOffset>
-      </li>
-    </stages>
-  </ThoughtDef>
-
-  <ThoughtDef>
     <defName>RPR_HadDate</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
@@ -257,7 +215,6 @@
     </stages>
   </ThoughtDef>
 
-
   <ThoughtDef>
     <defName>RPR_DateChoseSomeoneElse</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
@@ -289,6 +246,21 @@
   </ThoughtDef>
 
   <ThoughtDef>
+    <defName>RPR_WentNowhere</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>15</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>went nowhere</label>
+        <baseOpinionOffset>-1</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
     <defName>RPR_MoveInDeclined</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>10</durationDays>
@@ -299,6 +271,48 @@
       <li>
         <label>not ready to move in</label>
         <baseOpinionOffset>-3</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMySweetheart</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my sweetheart</label>
+        <baseOpinionOffset>-30</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMyDate</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my loved one</label>
+        <baseOpinionOffset>-40</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMyLovefriend</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my loved one</label>
+        <baseOpinionOffset>-50</baseOpinionOffset>
       </li>
     </stages>
   </ThoughtDef>
