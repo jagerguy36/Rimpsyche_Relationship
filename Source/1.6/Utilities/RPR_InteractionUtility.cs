@@ -229,7 +229,7 @@ namespace Maux36.RimPsyche.Relationship
                 RPR_Utility.MakeLoveFriendsFromDate(initiator, recipient);
             }
         }
-        //TODO: Review
+        //TODO: Adding Developing Relationship Pressure at least on external path side
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
             Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
@@ -238,30 +238,30 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
-            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             //Only null -> LoveBuddy progression is possible.
-            if (relationDef != null) return 0f;
+            if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
             float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));
             float reciOpinionFactor = Mathf.InverseLerp(0, 40, recipient.relations.OpinionOf(initiator));
             float initLovinMemoryFactor = 0;
             float reciLovinMemoryFactor = 0;
-            var initMemories = initiator.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < initMemories.Count; i++)
+            float momentum = 0.1f + 0.1f * (RecentLovinWeight(initiator, recipient) + RecentLovinWeight(recipient, initiator));
+            
+            return Mathf.Clamp01(initOpinionFactor * reciOpinionFactor * momentum * initRelationship * reciRelationship);
+        }
+        private static float RecentLovinWeight(Pawn pawn, Pawn partner)
+        {
+            var memories = pawn.needs?.mood?.thoughts?.memories?.Memories;
+            if (memories == null) return 0f;
+            float weight = 0f;
+            for (int i = 0; i < memories.Count; i++)
             {
-                var mem = initMemories[i];
-                if (mem.otherPawn == recipient && mem.def == ThoughtDefOf.GotSomeLovin)
-                    initLovinMemoryFactor += mem.age / (float)mem.DurationTicks;
+                var mem = memories[i];
+                if (mem.def == ThoughtDefOf.GotSomeLovin && mem.otherPawn == partner)
+                    weight += 1f - mem.age / (float)mem.DurationTicks;
             }
-            var reciMemories = recipient.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < reciMemories.Count; i++)
-            {
-                var mem = reciMemories[i];
-                if (mem.otherPawn == initiator && mem.def == ThoughtDefOf.GotSomeLovin)
-                    reciLovinMemoryFactor += mem.age / (float)mem.DurationTicks;
-            }
-            return initOpinionFactor * reciOpinionFactor * (0.1f + 0.1f * (initLovinMemoryFactor + reciLovinMemoryFactor)) * initRelationship * reciRelationship;
+            return weight;
         }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {

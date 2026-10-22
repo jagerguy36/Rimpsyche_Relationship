@@ -54,6 +54,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return BedUtility.WillingToShareBed(initiator, recipient);
         }
+        // Used for NeedyForHookup, ShowAffection(HookupPullWeight, StraghtToHookup)
         public static float GetSexNeed(Pawn pawn)
         {
             //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
@@ -75,6 +76,7 @@ namespace Maux36.RimPsyche.Relationship
 
             }
         }
+        // Used for steamy score calculation only
         public static float GetSexdrive(Pawn pawn)
         {
             return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this
