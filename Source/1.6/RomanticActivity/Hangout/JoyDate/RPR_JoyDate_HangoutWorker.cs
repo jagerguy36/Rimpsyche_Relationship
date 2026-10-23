@@ -113,84 +113,68 @@ namespace Maux36.RimPsyche.Relationship
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
-            Thing bestBuilding = null;
-            IntVec3 seatA = IntVec3.Invalid, seatB = IntVec3.Invalid;
-            float bestScore = float.MaxValue;
 
             tmpCandidates.Clear();
             for (int i = 0; i < opt.joyGiver.thingDefs.Count; i++)
             {
                 tmpCandidates.AddRange(map.listerThings.ThingsOfDef(opt.joyGiver.thingDefs[i]));
             }
-            if (tmpCandidates.Count == 0) return (null, null);
+            tmpCandidates.SortBy(t => t.Position.DistanceToSquared(mid));
             for (int i = 0; i < tmpCandidates.Count; i++)
             {
                 Thing t = tmpCandidates[i];
-                float score = t.Position.DistanceToSquared(mid);
-                if (score >= bestScore) continue;
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
-                if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 cA, out Building charA, out IntVec3 cB, out Building chairB)) continue;
-                bestBuilding = t; seatA = cA; seatB = cB; bestScore = score;
+                if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 seatA, out Building chairA, out IntVec3 seatB, out Building chairB)) continue;
+                tmpCandidates.Clear();
+                Log.Message($"TryGiveTwoJobsWatchBuilding assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
+                Job jobA = JobMaker.MakeJob(opt.job, b, seatA, t);
+                Job jobB = JobMaker.MakeJob(opt.job, a, seatB, t);
+                return (jobA, jobB);
             }
             tmpCandidates.Clear();
-            if (!seatA.IsValid || !seatB.IsValid) return (null, null);
-            Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
-            Job jobA = JobMaker.MakeJob(opt.job, b, seatA, bestBuilding);
-            Job jobB = JobMaker.MakeJob(opt.job, a, seatB, bestBuilding);
-            return (jobA, jobB);
+            return (null, null);
         }
         private static (Job, Job) TryGiveTwoJobsBuildingSitAdjacent(Option opt, Pawn a, Pawn b)
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
-            Thing bestBuilding = null;
-            IntVec3 seatA = IntVec3.Invalid, seatB = IntVec3.Invalid;
-            float bestScore = float.MaxValue;
 
             tmpCandidates.Clear();
             for (int i = 0; i < opt.joyGiver.thingDefs.Count; i++)
             {
                 tmpCandidates.AddRange(map.listerThings.ThingsOfDef(opt.joyGiver.thingDefs[i]));
             }
-            if (tmpCandidates.Count == 0) return (null, null);
+            tmpCandidates.SortBy(t => t.Position.DistanceToSquared(mid));
             for (int i = 0; i < tmpCandidates.Count; i++)
             {
                 Thing t = tmpCandidates[i];
-                float score = t.Position.DistanceToSquared(mid);
-                if (score >= bestScore) continue;
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
-                if (!TryFindTwoSeats(t, a, b, opt.joyGiver.requireChair, out IntVec3 cA, out IntVec3 cB)) continue;
-                bestBuilding = t; seatA = cA; seatB = cB; bestScore = score;
+                if (!TryFindTwoSeats(t, a, b, opt.joyGiver.requireChair, out IntVec3 seatA, out IntVec3 seatB)) continue;
+                tmpCandidates.Clear();
+                Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
+                Job jobA = JobMaker.MakeJob(opt.job, b, seatA, t);
+                Job jobB = JobMaker.MakeJob(opt.job, a, seatB, t);
+                return (jobA, jobB);
             }
             tmpCandidates.Clear();
-            if (!seatA.IsValid || !seatB.IsValid) return (null, null);
-            Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
-            Job jobA = JobMaker.MakeJob(opt.job, b, seatA, bestBuilding);
-            Job jobB = JobMaker.MakeJob(opt.job, a, seatB, bestBuilding);
-            return (jobA, jobB);
+            return (null, null);
         }
         private static (Job, Job) TryGiveTwoJobsBilliards(Option opt, Pawn a, Pawn b)
         {
             Map map = a.Map;
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
-            Thing bestBuilding = null;
-            IntVec3 spotA = IntVec3.Invalid, spotB = IntVec3.Invalid;
-            float bestScore = float.MaxValue;
 
             tmpCandidates.Clear();
             for (int i = 0; i < opt.joyGiver.thingDefs.Count; i++)
             {
                 tmpCandidates.AddRange(map.listerThings.ThingsOfDef(opt.joyGiver.thingDefs[i]));
             }
-            if (tmpCandidates.Count == 0) return (null, null);
+            tmpCandidates.SortBy(t => t.Position.DistanceToSquared(mid));
             for (int i = 0; i < tmpCandidates.Count; i++)
             {
                 Thing t = tmpCandidates[i];
-                float score = t.Position.DistanceToSquared(mid);
-                if (score >= bestScore) continue;
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
                 if (!JoyGiver_PlayBilliards.ThingHasStandableSpaceOnAllSides(t)) continue;
-                bestBuilding = t; bestScore = score;
                 List<IntVec3> cells = GenAdj.CellsAdjacent8Way(t).InRandomOrder().ToList();
                 foreach (IntVec3 cellA in cells)
                 {
@@ -205,20 +189,15 @@ namespace Maux36.RimPsyche.Relationship
                         if (!b.CanReserve(cellB)) continue;
                         if (!b.CanReach(cellB, PathEndMode.OnCell, Danger.Deadly)) continue;
 
-                        spotA = cellA;
-                        spotB = cellB;
-                        break;
+                        tmpCandidates.Clear();
+                        Job jobA = JobMaker.MakeJob(opt.job, b, cellA, t);
+                        Job jobB = JobMaker.MakeJob(opt.job, a, cellB, t);
+                        return (jobA, jobB);
                     }
-
-                    if (spotA.IsValid)
-                        break;
                 }
             }
             tmpCandidates.Clear();
-            if (!spotA.IsValid || !spotB.IsValid) return (null, null);
-            Job jobA = JobMaker.MakeJob(opt.job, b, spotA, bestBuilding);
-            Job jobB = JobMaker.MakeJob(opt.job, a, spotB, bestBuilding);
-            return (jobA, jobB);
+            return (null, null);
         }
 
         private static bool BothCanClaimSlot(Pawn a, Pawn b, Thing building, JobDef jobDef)
