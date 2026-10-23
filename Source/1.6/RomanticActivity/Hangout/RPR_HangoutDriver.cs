@@ -132,7 +132,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 initStage = FriendlyStageFor(pawnScore, totalCount);
                 reciStage = FriendlyStageFor(partnerScore, totalCount);
-                thoughtDefToGive = DefOfRPR.RPR_HadHangout;
+                thoughtDefToGive = DefOfRPR.RPR_HadFriendlyHangout;
             }
             Thought_Memory initThought = ThoughtMaker.MakeThought(thoughtDefToGive, initStage);
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
