@@ -76,7 +76,7 @@ namespace Maux36.RimPsyche.Relationship
             float weight = 1f;
             float currentHour = GenLocalDate.HourFloat(a);
             if (currentHour >= 3f && currentHour < 17f) return 0f;
-            if (a.drugs != null || b.drugs != null) return 0f;
+            if (a.drugs == null || b.drugs == null) return 0f;
             if (a.IsTeetotaler() || b.IsTeetotaler()) return 0f;
             if (a.story?.traits?.DegreeOfTrait(TraitDefOf.DrugDesire) > 0 || b.story?.traits?.DegreeOfTrait(TraitDefOf.DrugDesire) > 0)
             {

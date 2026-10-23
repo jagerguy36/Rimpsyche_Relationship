@@ -58,8 +58,8 @@ namespace Maux36.RimPsyche.Relationship
                 Thing t = spots[i].parent;
                 IntVec3 p = t.Position;
                 if (t.Position.DistanceToSquared(mid) > MaxSpotDist * MaxSpotDist) continue;
-                if (t.IsForbidden(a) && a.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
-                if (t.IsForbidden(b) && b.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
+                if (t.IsForbidden(a) || !a.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
+                if (t.IsForbidden(b) || !b.CanReach(p, PathEndMode.Touch, Danger.None)) continue;
                 tmpSpots.Add(p);
             }
             tmpSpots.SortBy(p => p.DistanceToSquared(mid));
