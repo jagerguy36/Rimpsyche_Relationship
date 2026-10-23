@@ -198,7 +198,6 @@ namespace Maux36.RimPsyche.Relationship
             RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
             var sb = new StringBuilder(playLogEntry_Interaction.ToGameStringFromPOV(initiator));
             if (!letterText.NullOrEmpty()) sb.Append("\n\n").Append(letterText);
-            if (!letterText.NullOrEmpty())
             for (int i = 0; i < culledA.Count; i++)
             {
                 if (culledA[i].Dead) continue;

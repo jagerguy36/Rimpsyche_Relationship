@@ -29,7 +29,7 @@ namespace Maux36.RimPsyche.Relationship
             //Base weight
             float weight = BaseWeight * Mathf.Lerp(0.1f, 1f, Mathf.InverseLerp(0f, 60f, initiator.relations.OpinionOf(recipient)));
             // Activity pull factor
-            var scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator) * RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator); //0~0.8~1 * 0~0.8~1
+            var scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator) * RPR_InteractionUtility.PawnHangoutScheduleFactor(recipient); //0~0.8~1 * 0~0.8~1
             if (scheduleFactor <= 0f) return weight;
             float recencyCalm = Mathf.InverseLerp(AffectionCalmTicks, AffectionCalmExpireTicks, initPsyche.Relationship.GetTickSinceLastRomanticInteractionWith(recipient));
             if (recencyCalm <= 0f) return weight;
