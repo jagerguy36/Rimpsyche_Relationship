@@ -22,6 +22,10 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     __result = ThoughtState.ActiveAtStage(1);
                 }
+                else
+                {
+                    __result = ThoughtState.ActiveAtStage(0);
+                }
             }
             return false;
         }
