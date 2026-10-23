@@ -14,6 +14,10 @@ namespace Maux36.RimPsyche.Relationship
                 thought_Memory.moodPowerFactor = 1.5f;
             }
             pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, partner);
+            //Each pawn's driver adds its own side of the relationship.
+            var pawnPsyche = pawn.compPsyche();
+            if (pawnPsyche?.Enabled == true && partner.compPsyche()?.Enabled == true)
+                pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
         }
         public override void RecordHistory(Pawn pawn, Pawn partner)
         {
