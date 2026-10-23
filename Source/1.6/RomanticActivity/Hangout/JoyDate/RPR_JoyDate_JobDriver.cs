@@ -9,7 +9,7 @@ namespace Maux36.RimPsyche.Relationship
         protected Building JoyBuilding => TargetThingC as Building;
         protected IntVec3 BuildingCell => JoyBuilding != null ? JoyBuilding.OccupiedRect().ClosestCellTo(pawn.Position) : IntVec3.Invalid;
 
-        protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_SeatedDateHangout;
+        protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_JoyDateHangout;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
             Log.Message($"Making Resrevation for JoyDate for {pawn.LabelShort}. JobDef : {job.def.defName} | max participants: {job.def.joyMaxParticipants} ");

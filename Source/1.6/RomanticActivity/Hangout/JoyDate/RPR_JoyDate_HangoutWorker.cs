@@ -60,7 +60,7 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"consider option: {opt.joyGiver.defName}");
                 JoyGiverDef joyGiverDef = opt.joyGiver;
                 joyGiverChances[joyGiverDef] = 0f;
-                if (aTolerances?.BoredOf(joyGiverDef.joyKind) == true || bTolerances?.BoredOf(joyGiverDef.joyKind) == true || !joyGiverDef.Worker.CanBeGivenTo(a) || !joyGiverDef.Worker.CanBeGivenTo(a))
+                if (aTolerances?.BoredOf(joyGiverDef.joyKind) == true || bTolerances?.BoredOf(joyGiverDef.joyKind) == true || !joyGiverDef.Worker.CanBeGivenTo(a) || !joyGiverDef.Worker.CanBeGivenTo(b))
                 {
                     Log.Message($"bored");
                     continue;
