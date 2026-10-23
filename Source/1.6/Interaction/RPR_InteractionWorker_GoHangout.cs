@@ -52,7 +52,7 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            if (Rand.Value < AcceptanceChance(initiator, recipient, reciPsyche))
+            if (Rand.Value >= AcceptanceChance(initiator, recipient, reciPsyche))
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutReject);
                 return;
