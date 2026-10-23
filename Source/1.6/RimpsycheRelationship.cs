@@ -1,11 +1,14 @@
-﻿using Verse;
+﻿using UnityEngine;
+using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
     public class RimpsycheRelationship : Mod
     {
+        public static RimpsycheRelationshipSettings settings;
         public RimpsycheRelationship(ModContentPack content) : base(content)
         {
+            settings = GetSettings<RimpsycheRelationshipSettings>();
             if (ModLister.GetActiveModWithIdentifier("maux36.rimpsyche", ignorePostfix: true) == null)
             {
                 Log.Error("[Rimpsyche - Relationship] Rimpsyche not loaded. The dependency was not met and the game will not run correctly");
@@ -15,6 +18,36 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message("[Rimpsyche - Relationship] QuickLove Addon loaded");
                 RimpsycheRelationshipSettings.EnableHookupNudity = true;
             }
+        }
+        public override string SettingsCategory()
+        {
+            return "RimpsycheRelationshipSettingCategory".Translate();
+        }
+        public override void DoSettingsWindowContents(Rect inRect)
+        {
+            var listing_Standard = new Listing_Standard();
+            listing_Standard.Begin(inRect.ContractedBy(10f));
+            listing_Standard.Gap(12f);
+
+            listing_Standard.CheckboxLabeled("RimpsycheRelationshipAllowColonistPrisoner".Translate(), ref RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner, "RimpsycheRelationshipAllowColonistPrisonerTooltip".Translate());
+            listing_Standard.Gap(6f);
+            listing_Standard.CheckboxLabeled("RimpsycheRelationshipAllowPrisonerPrisoner".Translate(), ref RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner, "RimpsycheRelationshipAllowPrisonerPrisonerTooltip".Translate());
+            listing_Standard.Gap(6f);
+            if (ModsConfig.IsActive("rim.job.world"))
+            {
+                listing_Standard.CheckboxLabeled("RimpsycheRelationshipRJWIntegrateSelection".Translate(), ref RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection, "RimpsycheRelationshipRJWIntegrateSelectionTooltip".Translate());
+                listing_Standard.Gap(6f);
+            }
+            listing_Standard.Gap(18f);
+
+            if (listing_Standard.ButtonText("RimpsycheRelationshipDefaultSetting".Translate(), "RimpsycheRelationshipDefaultSettingTooltip".Translate()))
+            {
+                RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection = true;
+                RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner = false;
+                RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner = false;
+            }
+
+            listing_Standard.End();
         }
     }
 }
