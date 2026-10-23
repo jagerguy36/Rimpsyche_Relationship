@@ -150,7 +150,7 @@ namespace Maux36.RimPsyche.Relationship
             hookupCandidates.Clear();
             return false;
         }
-        public const int DateDurationTick = 5 * 60000; //Dates to Lovefriend typically takes a month to reach.
+        public const int DateDurationTick = 5 * 60000; //Days of dating until the make-official chance reaches its full value.
         public static float GetHangoutSuccessChance(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -170,7 +170,7 @@ namespace Maux36.RimPsyche.Relationship
                     if (directRelations[i].def == DefOfRPR.RPR_Date && directRelations[i].otherPawn == recipient)
                     {
                         int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
-                        float datedPeriodFactor = datedTick / (float)DateDurationTick; 
+                        float datedPeriodFactor = Mathf.Min(1f, datedTick / (float)DateDurationTick);
                         Log.Message($"Hangout Chance case for Dates. Dated for {datedTick / 60000:F2} days.");
                         return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore);
                     }
@@ -277,7 +277,6 @@ namespace Maux36.RimPsyche.Relationship
                 return Mathf.Max(0, Find.TickManager.TicksGame - lastTick);
             return int.MaxValue;
         }
-        public const int RainCheckValidTick = 5 * 60000; //A raincheck holds for 5 days
         public static bool HasValidRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche)
         {
             if (initPsyche.Relationship.HasValidRainCheck(recipient) || reciPsyche.Relationship.HasValidRainCheck(initiator)) return true;
