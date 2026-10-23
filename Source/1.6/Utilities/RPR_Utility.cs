@@ -120,6 +120,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
+            initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
+            recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
             //TODO: Send Notification about cheating
         }
         public static void MakeLoveBuddies(Pawn initiator, Pawn recipient)
@@ -150,6 +152,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
+            initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
+            recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
             //TODO: Send Notification about cheating
         }
         public static void MakeDates(Pawn initiator, Pawn recipient)
@@ -158,6 +162,8 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
+            initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
+            recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
             ExpireCrush(initiator, recipient);
             ExpireCrush(recipient, initiator);
         }

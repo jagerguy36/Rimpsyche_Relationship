@@ -28,11 +28,6 @@ namespace Maux36.RimPsyche.Relationship
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
         }
-        public static void NotifyActivityGiven(CompPsyche initPsyche, CompPsyche reciPsyche)
-        {
-            if (!initPsyche.TryClaimBusy() || !reciPsyche.TryClaimBusy())
-                Log.Error("Invalid Lease");
-        }
         public static bool ActivitiesOnCoolDown(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -244,8 +239,6 @@ namespace Maux36.RimPsyche.Relationship
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
             float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));
             float reciOpinionFactor = Mathf.InverseLerp(0, 40, recipient.relations.OpinionOf(initiator));
-            float initLovinMemoryFactor = 0;
-            float reciLovinMemoryFactor = 0;
             float momentum = 0.1f + 0.1f * (RecentLovinWeight(initiator, recipient) + RecentLovinWeight(recipient, initiator));
             
             return Mathf.Clamp01(initOpinionFactor * reciOpinionFactor * momentum * initRelationship * reciRelationship);

@@ -63,7 +63,6 @@ namespace Maux36.RimPsyche.Relationship
 
             if (started)
             {
-                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }
             else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))

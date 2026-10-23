@@ -70,7 +70,6 @@ namespace Maux36.RimPsyche.Relationship
             if (Rand.Value < DirectHookupChance(initiator, recipient) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
                 Log.Message($"Case 3");
-                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
@@ -79,7 +78,6 @@ namespace Maux36.RimPsyche.Relationship
             if (Rand.Value < DatePullWeight(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
             {
                 Log.Message($"Case 4");
-                RPR_InteractionUtility.NotifyActivityGiven(initPsyche, reciPsyche);
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;

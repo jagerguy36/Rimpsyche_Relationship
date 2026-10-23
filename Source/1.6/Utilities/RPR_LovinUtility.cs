@@ -81,6 +81,14 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this
         }
+        private const float SatisfactionDrop = 0.5f;
+        public static float DesireFactor(Pawn pawn)
+        {
+            float drive = GetSexdrive(pawn);       // already shaped per mod by the compat patch
+            float hunger = 1f - GetSexNeed(pawn);  // 0 satisfied, 1 starved
+            float satisfied = Mathf.Clamp(drive - SatisfactionDrop, 0f, 1f - SatisfactionDrop);
+            return Mathf.Lerp(satisfied, drive, hunger);
+        }
         public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
         {
             if (!p.RaceProps.IsFlesh)
