@@ -196,7 +196,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     return;
                 }
-                RPR_Utility.BondAndBecomeLovers(initiator, recipient, true);
+                RPR_Utility.BondAsLovers(initiator, recipient);
                 return;
             }
             var initPsyche = initiator.compPsyche();
