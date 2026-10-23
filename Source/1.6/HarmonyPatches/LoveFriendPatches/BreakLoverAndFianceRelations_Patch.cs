@@ -21,7 +21,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (partner == null) return;
 
                 pawn.relations.RemoveDirectRelation(DefOfRPR.RPR_Lovefriend, partner);
-                pawn.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, partner);
+                pawn.relations.AddDirectRelation(PawnRelationDefOf.ExLover, partner);
 
                 if (__state == null) __state = new List<Pawn>();
                 __state.Add(partner);

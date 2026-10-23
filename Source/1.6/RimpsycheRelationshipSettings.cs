@@ -5,9 +5,9 @@ namespace Maux36.RimPsyche.Relationship
     public class RimpsycheRelationshipSettings : ModSettings
     {
         public static bool EnableHookupNudity = false;
-        //Allow RJW style scan for hookup.
-        //If this is false, then all hookup interaction for pawns with CompPsyche is gated behind the RPR intearction.
-        //This means there will be no prisoner sex or guest sex etc, because the RPR activities only allows colonists
+        //Gate RJW's own casual sex partner scan for pawns with CompPsyche.
+        //If this is true, the scan only returns partners the pawn already has a consummated relation with (Lovebuddy, Date, committed).
+        //New hookups then have to come through the RPR flirt flow.
         public static bool RPR_RJW_IntegrateSelection = true;
         public static bool RPR_AllowRelationColonistPrisoner = false;
         public static bool RPR_AllowRelationPrisonerPrisoner = false;
