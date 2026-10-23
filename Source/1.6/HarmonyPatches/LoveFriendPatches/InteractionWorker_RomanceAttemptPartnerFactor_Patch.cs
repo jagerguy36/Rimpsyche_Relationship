@@ -23,7 +23,7 @@ namespace Maux36.RimPsyche.Relationship
             for (int i = 0; i < codes.Count; i++)
             {
                 yield return codes[i];
-                if (!patched && i > 1 && codes[i+2].LoadsField(fianceField)) //ldarg.1
+                if (!patched && i > 1 && i + 2 < codes.Count && codes[i+2].LoadsField(fianceField)) //ldarg.1
                 {
                     var continueLabel = (Label)codes[i - 1].operand;
                     var fianceLabel = il.DefineLabel();
@@ -49,6 +49,8 @@ namespace Maux36.RimPsyche.Relationship
                     patched = true;
                 }
             }
+            if (!patched)
+                Log.Error("[Rimpsyche - Relationship] InteractionWorker_RomanceAttempt.PartnerFactor: no Fiance check found. Patch had no effect.");
         }
     }
 }

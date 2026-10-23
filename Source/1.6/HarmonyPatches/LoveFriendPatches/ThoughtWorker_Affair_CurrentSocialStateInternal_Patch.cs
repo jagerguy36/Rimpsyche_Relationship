@@ -2,6 +2,7 @@
 using RimWorld;
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
@@ -13,6 +14,7 @@ namespace Maux36.RimPsyche.Relationship
             var codes = new List<CodeInstruction>(instructions);
             var loverField = AccessTools.Field(typeof(PawnRelationDefOf), nameof(PawnRelationDefOf.Lover));
             var loveFriendField = AccessTools.Field(typeof(DefOfRPR), nameof(DefOfRPR.RPR_Lovefriend));
+            int injected = 0;
 
             for (int i = 0; i < codes.Count; i++)
             {
@@ -26,10 +28,13 @@ namespace Maux36.RimPsyche.Relationship
                     yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(DirectPawnRelation), nameof(DirectPawnRelation.def)));
                     yield return new CodeInstruction(OpCodes.Ldsfld, loveFriendField);
                     yield return new CodeInstruction(OpCodes.Beq_S, target);
+                    injected++;
                     continue;
                 }
                 yield return codes[i];
             }
+            if (injected == 0)
+                Log.Error("[Rimpsyche - Relationship] ThoughtWorker_Affair.CurrentSocialStateInternal: no Lover check found. Patch had no effect.");
         }
     }
 }

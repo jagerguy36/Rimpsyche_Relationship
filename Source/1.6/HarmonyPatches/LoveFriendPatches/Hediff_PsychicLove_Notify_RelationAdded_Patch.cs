@@ -14,6 +14,7 @@ namespace Maux36.RimPsyche.Relationship
             var codes = new List<CodeInstruction>(instructions);
             var loverField = AccessTools.Field(typeof(PawnRelationDefOf), nameof(PawnRelationDefOf.Lover));
             var loveFriendField = AccessTools.Field(typeof(DefOfRPR), nameof(DefOfRPR.RPR_Lovefriend));
+            int injected = 0;
 
             for (int i = 0; i < codes.Count; i++)
             {
@@ -24,10 +25,13 @@ namespace Maux36.RimPsyche.Relationship
                     yield return new CodeInstruction(OpCodes.Ldarg_2);
                     yield return new CodeInstruction(OpCodes.Ldsfld, loveFriendField);
                     yield return new CodeInstruction(OpCodes.Beq_S, target);
+                    injected++;
                     continue;
                 }
                 yield return codes[i];
             }
+            if (injected == 0)
+                Log.Error("[Rimpsyche - Relationship] Hediff_PsychicLove.Notify_RelationAdded: no Lover check found. Patch had no effect.");
         }
     }
 }

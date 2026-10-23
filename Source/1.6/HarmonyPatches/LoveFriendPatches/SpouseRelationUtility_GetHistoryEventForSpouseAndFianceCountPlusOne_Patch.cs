@@ -37,6 +37,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 yield return codes[i];
             }
+            if (!patched)
+                Log.Error("[Rimpsyche - Relationship] SpouseRelationUtility.GetHistoryEventForSpouseAndFianceCountPlusOne: no Lover check found. Patch had no effect.");
         }
     }
 }
