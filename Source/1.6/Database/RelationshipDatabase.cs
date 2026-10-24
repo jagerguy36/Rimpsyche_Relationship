@@ -15,7 +15,6 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> ConsummatedRelationsHash = [];
-        public static HashSet<PawnRelationDef> AboveDateRelationsHash = [];
 
         static RelationshipDatabase()
         {
@@ -43,27 +42,24 @@ namespace Maux36.RimPsyche.Relationship
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
 
+            // LovePartnerRelation
             CommittedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
             CommittedRelationsHash.Add(PawnRelationDefOf.Lover);
             CommittedRelationsHash.Add(PawnRelationDefOf.Fiance);
             CommittedRelationsHash.Add(PawnRelationDefOf.Spouse);
 
+            // Used to calcualte forming relationship pressure and also to cull
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date);
 
+            // Allowed to go to hookup after hangout. Also used by sex mod partner scanning
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Date);
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Lover);
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Fiance);
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Spouse);
-
-            AboveDateRelationsHash.Add(DefOfRPR.RPR_Date);
-            AboveDateRelationsHash.Add(DefOfRPR.RPR_Lovefriend);
-            AboveDateRelationsHash.Add(PawnRelationDefOf.Lover);
-            AboveDateRelationsHash.Add(PawnRelationDefOf.Fiance);
-            AboveDateRelationsHash.Add(PawnRelationDefOf.Spouse);
 
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovebuddy);
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Sweetheart);
@@ -73,8 +69,11 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Lovebuddy, 10 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Sweetheart, 5 * 60000);
             RimpsycheDatabase.RelationCullTick.Add(DefOfRPR.RPR_Date, 5 * 60000);
+
+            RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Lovebuddy, 45 * 60000);
             RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Sweetheart, 10 * 60000);
             RimpsycheDatabase.RelationMaxAgeTick.Add(DefOfRPR.RPR_Date, 15 * 60000);
+
             RimpsycheDatabase.DateThoughtDef = DefOfRPR.RPR_HadDate;
             RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
         }

@@ -173,7 +173,7 @@ namespace Maux36.RimPsyche.Relationship
         public bool GoToHookup()
         {
             var pawnPsyche = pawn.compPsyche();
-            var relationAllowsGoToHookup = (pawnPsyche.TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.AboveDateRelationsHash.Contains(relationDef));
+            var relationAllowsGoToHookup = (pawnPsyche.TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relationDef));
             Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
             if (!relationAllowsGoToHookup) return false;
             if (!RPR_LovinUtility.WantsAndCanDoLovin(pawn, Partner)) return false;

@@ -23,8 +23,8 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.IsBusy) return 0f;
             if (reciPsyche.IsBusy) return 0f;
 
-            if (!initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
-            if (RelationshipDatabase.NonCommittedRelationsHash.Contains(relationDef)) return 0f;
+            // Same as Checking LovePartnerRelationsExist. Since we have compPsyche here this shuld be faster I think?
+            if (!RPR_Utility.LovePartnerRelationExists(initPsyche, recipient)) return 0f;
             if (recipient.relations.OpinionOf(initiator) < -25f) return 0f;
             //Base weight
             float weight = BaseWeight * Mathf.Lerp(0.1f, 1f, Mathf.InverseLerp(0f, 60f, initiator.relations.OpinionOf(recipient)));
