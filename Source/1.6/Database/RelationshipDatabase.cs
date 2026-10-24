@@ -9,7 +9,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RelationshipDatabase
     {
         public static HashSet<ushort> InterruptibleJobHashSet = new();
-        public static HashSet<ushort> UninterruptibleDutyHash = new();
+        public static HashSet<ushort> ActivityAllowedDutyHash = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
 
         public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
@@ -31,12 +31,12 @@ namespace Maux36.RimPsyche.Relationship
                     InterruptibleJobHashSet.Add(jobdef.shortHash);
                 }
             }
-            foreach (var jobDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_UninterruptibleDutyDefs")?.strings)
+            foreach (var dutyDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_ActivityAllowedDutyDefs")?.strings)
             {
-                var jobdef = DefDatabase<DutyDef>.GetNamed(jobDefName, false);
-                if (jobdef != null)
+                var dutyDef = DefDatabase<DutyDef>.GetNamed(dutyDefName, false);
+                if (dutyDef != null)
                 {
-                    UninterruptibleDutyHash.Add(jobdef.shortHash);
+                    ActivityAllowedDutyHash.Add(dutyDef.shortHash);
                 }
             }
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);

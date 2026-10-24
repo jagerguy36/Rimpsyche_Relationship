@@ -17,8 +17,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
-            if (initiator.lord != null || recipient.lord != null) return false;
-            if (initiator.mindState.duty != null || recipient.mindState.duty != null) return false;
             if (initiator.Drafted || recipient.Drafted) return false;
             if (initiator.InMentalState || recipient.InMentalState) return false;
             if (ActivitiesOnCoolDown(initiator, recipient)) return false;
@@ -65,12 +63,14 @@ namespace Maux36.RimPsyche.Relationship
             if (timeAssignmentDef == TimeAssignmentDefOf.Anything) return 0.8f;
             return 0f;
         }
+        //Pawns with a lord or a duty like visitors, rituals, etc are only free when the duty is on the allow list.
+        //Also checked while an activity runs, so a pawn whose duty changes (a visitor's group leaving) breaks off.
         public static bool PawnDutyAlright (Pawn pawn)
         {
             var dutyDef = pawn.mindState?.duty?.def;
-            if (dutyDef == null) return true;
-            if (RelationshipDatabase.UninterruptibleDutyHash.Contains(dutyDef.shortHash)) return false;
-            return true;
+            if (pawn.lord == null && dutyDef == null) return true;
+            if (dutyDef == null) return false; // Lord but has no dutyDef (???), so keep away.
+            return RelationshipDatabase.ActivityAllowedDutyHash.Contains(dutyDef.shortHash);
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
         {
