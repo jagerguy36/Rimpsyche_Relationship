@@ -12,6 +12,8 @@
   <RimpsycheRelationshipDefaultSetting>Reset to default</RimpsycheRelationshipDefaultSetting>
   <RimpsycheRelationshipDefaultSettingTooltip>Reset all settings to their default values.</RimpsycheRelationshipDefaultSettingTooltip>
 
+  <RPR_MessageCheated>{CHEATER_nameDef} cheated on {PARTNERS} with {NEWPARTNER_nameDef}.</RPR_MessageCheated>
+
   <RPR_WentNowhere>{PAWN1_nameDef} and {PAWN2_nameDef} have called things off. It never really went anywhere.</RPR_WentNowhere>
 
   <RPR_LetterLabelSmitten>Smitten</RPR_LetterLabelSmitten>

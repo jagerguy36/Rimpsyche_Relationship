@@ -36,5 +36,21 @@ namespace Maux36.RimPsyche.Relationship
             if (injected == 0)
                 Log.Error("[Rimpsyche - Relationship] ThoughtWorker_Affair.CurrentSocialStateInternal: no Lover check found. Patch had no effect.");
         }
+        // Seeing someone else (stage 1): a committed partner keeps a casual relation while their committed partners already fill the ideology's limit.
+        // Casual relations don't take a slot, so this is only when the slots are full. Vanilla's affair (stage 0) wins when both apply.
+        public static void Postfix(Pawn p, Pawn otherPawn, ref ThoughtState __result)
+        {
+            if (__result.Active) return;
+            if (!RPR_Utility.LovePartnerRelationExists(p, otherPawn)) return;
+            List<DirectPawnRelation> rels = otherPawn.relations.DirectRelations;
+            for (int i = 0; i < rels.Count; i++)
+            {
+                if (rels[i].otherPawn == p || rels[i].otherPawn.Dead) continue;
+                if (!RelationshipDatabase.NonCommittedRelationsHash.Contains(rels[i].def)) continue;
+                if (!RPR_Utility.HasAvailablePartnerSlot(otherPawn))
+                    __result = ThoughtState.ActiveAtStage(1);
+                return;
+            }
+        }
     }
 }
