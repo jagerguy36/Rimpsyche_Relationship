@@ -155,14 +155,15 @@ namespace Maux36.RimPsyche.Relationship
 
             //Extreme Success. Do Activities or Become sweethearts if sweet+notEstablished
             RulePackDef sentence = rand < extremeLine
-                ? ExtremeSuccess(isSweet, established, initiator, initPsyche, recipient, reciPsyche)
+                ? ExtremeSuccess(isSweet, established, relationDef, initiator, initPsyche, recipient, reciPsyche)
                 : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             RPR_FlirtUtility.ResolveSuccess(initiator, recipient, extraSentencePacks, sentence, logDef);
         }
-        private static RulePackDef ExtremeSuccess(bool isSweet, bool established, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
+        private static RulePackDef ExtremeSuccess(bool isSweet, bool established, PawnRelationDef relationDef, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
-            if (!isSweet)
+            // Sweethearts go on a date instead when extreme steamy. If they become Dates then they can go to bed.
+            if (!isSweet && relationDef != DefOfRPR.RPR_Sweetheart)
                 return RPR_FlirtUtility.TryHookupOrGood(init, initPsyche, reci, reciPsyche);
             if (!RPR_Utility.CanCreateRomanticRelation(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
