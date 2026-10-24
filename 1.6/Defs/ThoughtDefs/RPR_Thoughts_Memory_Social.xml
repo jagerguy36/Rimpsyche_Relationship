@@ -248,7 +248,7 @@
   <ThoughtDef>
     <defName>RPR_WentNowhere</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>15</durationDays>
+    <durationDays>60</durationDays>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
     <developmentalStageFilter>Adult</developmentalStageFilter>

@@ -19,6 +19,9 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.IsBusy) return 0f;
             if (reciPsyche.IsBusy) return 0f;
 
+            //Their casual relation went nowhere
+            if (initPsyche.Relationship.WentNowhereWith(recipient)) return 0f;
+
             //Base flirt chance
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
