@@ -69,7 +69,7 @@
     <Compile Include="HarmonyPatches\JoinInBed\JobGiver_GetRest_TryGiveJob_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />
-    <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_Breakup_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_Breakup_Interacted_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\SpouseRelationUtility_GetHistoryEventForSpouseAndFianceCountPlusOne_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\SpouseRelationUtility_GetLoveRelations_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_RomanceAttemptPartnerFactor_Patch.cs" />
