@@ -202,9 +202,11 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (partnerJobKilled) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 1"); return true; }
             if (pawn.Map != Partner.Map) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 2"); return true; }
+            // Duty no longer okay
+            if (!RPR_InteractionUtility.PawnDutyAlright(pawn)) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 3"); return true; }
             // Someone never made it to the rendezvous in time.
             int now = Find.TickManager.TicksGame;
-            if (!ActivityStarted && now - startTick > GatherTimeoutTicks) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 3"); return true; }
+            if (!ActivityStarted && now - startTick > GatherTimeoutTicks) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 4"); return true; }
             return false;
         }
 
