@@ -61,7 +61,6 @@ namespace Maux36.RimPsyche.Relationship
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }
         private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
-        //TODO: Cheated on thought for full relationship when hookup happens.
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
             if (initiator.CurJob?.def == JobDefOf.TryRomance)
