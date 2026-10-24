@@ -25,19 +25,19 @@ namespace Maux36.RimPsyche.Relationship
             }
             return true;
         }
-        private static readonly List<DirectPawnRelation> tmpExistingLovePartners = new();
+        private static readonly List<DirectPawnRelation> tmpExistingSharedBedPartners = new();
         public static List<DirectPawnRelation> ExistingShareBedPartners(Pawn pawn, bool allowDead = true)
         {
-            tmpExistingLovePartners.Clear();
+            tmpExistingSharedBedPartners.Clear();
             List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
                 if (IsBedSharePartnerRelation(directRelations[i].def) && (!directRelations[i].otherPawn.Destroyed || allowDead))
                 {
-                    tmpExistingLovePartners.Add(directRelations[i]);
+                    tmpExistingSharedBedPartners.Add(directRelations[i]);
                 }
             }
-            return tmpExistingLovePartners;
+            return tmpExistingSharedBedPartners;
         }
         public static int ExistingShareBedPartnersCount(Pawn pawn, bool allowDead = true)
         {
