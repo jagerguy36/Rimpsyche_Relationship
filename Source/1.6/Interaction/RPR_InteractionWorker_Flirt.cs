@@ -148,7 +148,7 @@ namespace Maux36.RimPsyche.Relationship
             float rand = Rand.Value;
 
             //Failure Case
-            if (rand > failLine || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
+            if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
             {
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);
@@ -157,7 +157,7 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             //Extreme Success. Do Activities or Become sweethearts if sweet+notEstablished
-            RulePackDef sentence = rand < extremeLine
+            RulePackDef sentence = (extremeLine >= 1f || rand < extremeLine)
                 ? ExtremeSuccess(isSweet, established, relationDef, initiator, initPsyche, recipient, reciPsyche)
                 : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
