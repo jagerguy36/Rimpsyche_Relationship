@@ -152,8 +152,9 @@ namespace Maux36.RimPsyche.Relationship
             else
             {
                 float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-                float desireFactor = RPR_LovinUtility.DesireFactor(initiator); //SexDrive and SexNeed Factor. 0 ~ sexdrive.
-                steamyScore = 5f * initSteamyFactor * desireFactor; // 3.1875~[5]~7.1875 * (desireFactor) * (0.6375 ~ 1.4375)
+                float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator); //0 ~ [1 at drive 1] ~ 1.25 cap
+                float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator); //Vanilla 0.85~1 | RJW 0.85~1.15
+                steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive * needFactor)
             }
 
             //Relationship
@@ -187,9 +188,9 @@ namespace Maux36.RimPsyche.Relationship
                 sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
             
             //Steamy
-            float reciSteamyFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciSteamyFactor, reciFlirtedScore, reciCrushOffset);
-            Log.Message($"SCORES: relationMult:{relationMult} reciSweetFactor:{reciSweetFactor} reciConvoScore:{reciConvoScore} reciFlirtedScore:{reciFlirtedScore} sweetBase:{sweetBase} reciSteamyFactor:{reciSteamyFactor} steamySuccessChance:{steamySuccessChance} relationMult:{relationMult} crushFactor:{crushFactor}");
+            float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
+            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, reciFlirtedScore, reciCrushOffset);
+            Log.Message($"SCORES: relationMult:{relationMult} reciSweetFactor:{reciSweetFactor} reciConvoScore:{reciConvoScore} reciFlirtedScore:{reciFlirtedScore} sweetBase:{sweetBase} reciLiberalFactor:{reciLiberalFactor} steamySuccessChance:{steamySuccessChance} relationMult:{relationMult} crushFactor:{crushFactor}");
             return (sweetScore, steamyScore, Mathf.Clamp01(sweetSuccessChance * relationMult * crushFactor), Mathf.Clamp01(steamySuccessChance * relationMult * crushFactor));
         }
         public static float GetBaseSweetSuccesChance(float score)
@@ -200,9 +201,11 @@ namespace Maux36.RimPsyche.Relationship
         //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
         //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
         //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
-        public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float steamyFactor, float flirtedScore, float crushOffset)
+        public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float liberalFactor, float flirtedScore, float crushOffset)
         {
-            float steamyBase = 0.1f * (5f + flirtedScore + crushOffset) * steamyFactor; //Vanilla NeedFactor fixed to 0.5 (5 convo score equivalent)
+            float reciSexdrive = RPR_LovinUtility.SteamySexdriveFactor(recipient); //A steamy advance appeals to those with drive.
+            float reciNeedFactor = RPR_LovinUtility.SteamyNeedFactor(recipient); //Need's small say, same as the initiator's.
+            float steamyBase = 0.1f * (5f + flirtedScore + crushOffset) * liberalFactor * reciSexdrive * reciNeedFactor;
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));

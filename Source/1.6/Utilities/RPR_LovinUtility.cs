@@ -74,16 +74,27 @@ namespace Maux36.RimPsyche.Relationship
 
             }
         }
-        // Used for steamy score calculation only
+        // For Steamy flirt. Small factor. !Sex mods patch point
+        public static float SteamyNeedFactor(Pawn pawn) //0.85~1
+        {
+            return 1f - 0.1f * GetSexNeed(pawn); //Vanilla's synthetic need rests at 0 for pawns who aren't having lovin, so penalty only.
+        }
+        //Same as  1/vanillaMtb (* sexdrive)
         public static float GetSexdrive(Pawn pawn)
         {
             return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this
         }
-        private const float SatisfactionDrop = 0.5f;
-        public static float DesireFactor(Pawn pawn)
+        // For Steamy flirt. Adjusted factor.
+        public static float SteamySexdriveFactor(Pawn pawn) //0 ~ [1] ~ 1.25 cap
         {
-            float drive = GetSexdrive(pawn);       // already shaped per mod by the compat patch
-            float hunger = 1f - GetSexNeed(pawn);  // 0 satisfied, 1 starved
+            var drive = GetSexdrive(pawn);
+            return 1.25f * drive / (drive + 0.25f);
+        }
+        private const float SatisfactionDrop = 0.5f;
+        public static float DesireFactor(Pawn pawn) //0.5~sexdrive (sd>1) | sexdrive-0.5~sexdrive (0.5~1) | 0~sexdrive (sd<0.5)
+        {
+            float drive = GetSexdrive(pawn); //Each mod's compat patch touches this
+            float hunger = 1f - GetSexNeed(pawn); // 0 satisfied, 1 starved
             float satisfied = Mathf.Clamp(drive - SatisfactionDrop, 0f, 1f - SatisfactionDrop);
             return Mathf.Lerp(satisfied, drive, hunger);
         }

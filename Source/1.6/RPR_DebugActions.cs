@@ -103,7 +103,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Steamy Score
             float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator);
+            float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator);
             float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
 
@@ -148,9 +148,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             var initPsyche = initiator.compPsyche();
             float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
-            float initSexdrive = RPR_LovinUtility.GetSexdrive(initiator); //Same as  1/vanillaMtb (* sexdrive)
-            //Need should also affect this, so that desperate pawns prefer steamy
-            float initNeedFactor = 1f;
+            float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator); //0 ~ [1] ~ 1.25 cap
+            float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator);
             float steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
             return steamyScore;
         }
@@ -159,10 +158,10 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
 
             //Success Chance (Uses recipient's factors)
-            float reciSteamyFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+            float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25
             float reciFlirtedScore = RPR_FlirtUtility.GetFlirtScore(recipient, initiator);
             float reciCrushOffset = RPR_FlirtUtility.GetCrushScoreOffset(recipient);
-            float steamySuccessChance = RPR_FlirtUtility.GetSteamySuccessChance(initiator, recipient, reciSteamyFactor, reciFlirtedScore, reciCrushOffset);
+            float steamySuccessChance = RPR_FlirtUtility.GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, reciFlirtedScore, reciCrushOffset);
             return steamySuccessChance;
         }
 

@@ -10,8 +10,22 @@ namespace Maux36.RimPsyche.Relationship.RJW
     {
         public static bool Prefix(ref bool __result, Pawn pawn)
         {
-            __result = xxx.need_some_sex(pawn) > 1f; // RJW's horny or frustrated, the need RJW's casual sex think tree requires of the initiator.
+            __result = xxx.is_hornyorfrustrated(pawn); // from ThinkNode_ConditionalHornyOrFrustrated
             return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.SteamyNeedFactor))]
+    public static class RPR_LovinUtility_SteamyNeedFactor_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            if (pawn.needs.TryGetNeed<Need_Sex>(out var needSex))
+            {
+                __result = 1f + 0.2f * (0.5f - needSex.CurLevel); // 0.9 (satisfied) ~ [1 at 0.5] ~ 1.1 (needy).
+                return false;
+            }
+            return true;
         }
     }
 
@@ -32,7 +46,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally
             if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            if (!RPR_LovinUtility.IdeoAllowsLovin(pawn, partner)) return false; // Not an RJW check, but added for consistency
+            if (!RPR_LovinUtility.IdeoAllowsLovin(pawn, partner)) return false; // Not an RJW check, added for consistency.
             return true;
         }
     }
