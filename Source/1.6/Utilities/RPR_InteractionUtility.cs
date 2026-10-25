@@ -67,9 +67,9 @@ namespace Maux36.RimPsyche.Relationship
         //Also checked while an activity runs, so a pawn whose duty changes (a visitor's group leaving) breaks off.
         public static bool PawnDutyAlright (Pawn pawn)
         {
+            if (pawn.lord == null) return true;
             var dutyDef = pawn.mindState?.duty?.def;
-            if (pawn.lord == null && dutyDef == null) return true;
-            if (dutyDef == null) return false; // Lord but has no dutyDef (???), so keep away.
+            if (dutyDef == null) return false; // Lord but has no dutyDef (???). Keep away.
             return RelationshipDatabase.ActivityAllowedDutyHash.Contains(dutyDef.shortHash);
         }
         public static bool PawnCanBeInterrupted(Pawn pawn)
