@@ -56,7 +56,7 @@ namespace Maux36.RimPsyche.Relationship
             letterDef = null;
             lookTargets = null;
 
-            bool accepted = Rand.Value < AcceptanceChance(initiator, recipient);
+            bool accepted = Rand.Chance(AcceptanceChance(initiator, recipient));
 
             if (accepted)
             {

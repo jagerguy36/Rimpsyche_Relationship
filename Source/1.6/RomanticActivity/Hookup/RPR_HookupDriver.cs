@@ -65,7 +65,7 @@ namespace Maux36.RimPsyche.Relationship
             if (partnerDriver == null) return; //Interrupt job;
             RecordInteraction();
             if (shouldCheckBond) return; //Pawns who would have created bond should not become lovebuddies.
-            if (Rand.Value < RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, Partner))
+            if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, Partner)))
                 RPR_Utility.MakeLoveBuddies(pawn, Partner);
         }
         public override void ExposeData()

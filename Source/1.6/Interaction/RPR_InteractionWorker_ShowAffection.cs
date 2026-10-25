@@ -56,7 +56,7 @@ namespace Maux36.RimPsyche.Relationship
             if (reciOpinion <= 0f)
             {
                 Log.Message("Case 1");
-                var affectionReceived = Rand.Value < Mathf.InverseLerp(-25f, 0f, reciOpinion);
+                var affectionReceived = Rand.Chance(Mathf.InverseLerp(-25f, 0f, reciOpinion));
                 ShowAffection(initiator, recipient, extraSentencePacks, affectionReceived);
                 return;
             }
@@ -67,7 +67,7 @@ namespace Maux36.RimPsyche.Relationship
                 ShowAffection(initiator, recipient, extraSentencePacks);
                 return;
             }
-            if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Value < DirectHookupChance(initiator, recipient) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
+            if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Chance(DirectHookupChance(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
                 Log.Message($"Case 3");
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
@@ -75,7 +75,7 @@ namespace Maux36.RimPsyche.Relationship
                 return;
             }
             Log.Message($"date pull: {DatePullWeight(initiator, recipient)}");
-            if (Rand.Value < DatePullWeight(initiator, recipient) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
+            if (Rand.Chance(DatePullWeight(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
             {
                 Log.Message($"Case 4");
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;

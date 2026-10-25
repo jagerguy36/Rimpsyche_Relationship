@@ -144,7 +144,7 @@ namespace Maux36.RimPsyche.Relationship
             if (meanScore < 3f) return;
             var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(pawn, Partner);
             Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
-            if (Rand.Value < hangoutSuccessChance)
+            if (Rand.Chance(hangoutSuccessChance))
                 RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(pawn, Partner);
         }
         private const int MinConversationsToJudge = 2;
@@ -177,7 +177,7 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
             if (!relationAllowsGoToHookup) return false;
             if (!RPR_LovinUtility.WantsAndCanDoLovin(pawn, Partner)) return false;
-            return Rand.Value < afterHookupChance;
+            return Rand.Chance(afterHookupChance);
         }
         public override void ExposeData()
         {
