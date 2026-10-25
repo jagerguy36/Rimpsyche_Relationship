@@ -15,6 +15,20 @@ namespace Maux36.RimPsyche.Relationship.RJW
         }
     }
 
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.GetSexNeed))]
+    public static class RPR_LovinUtility_GetSexNeed_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            if (pawn.needs.TryGetNeed<Need_Sex>(out var needSex))
+            {
+                __result = needSex.CurLevel;
+                return false;
+            }
+            return true;
+        }
+    }
+
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.SteamyNeedFactor))]
     public static class RPR_LovinUtility_SteamyNeedFactor_Patch
     {

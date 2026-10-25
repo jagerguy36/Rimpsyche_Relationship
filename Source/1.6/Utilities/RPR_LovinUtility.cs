@@ -52,7 +52,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return BedUtility.WillingToShareBed(initiator, recipient);
         }
-        // Used for NeedyForHookup, ShowAffection(HookupPullWeight, StraghtToHookup)
+        // !Sex mods patch point
         public static float GetSexNeed(Pawn pawn)
         {
             //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
