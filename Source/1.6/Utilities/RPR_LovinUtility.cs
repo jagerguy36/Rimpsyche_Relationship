@@ -75,7 +75,7 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         // For Steamy flirt. Small factor. !Sex mods patch point
-        public static float SteamyNeedFactor(Pawn pawn) //0.85~1
+        public static float SteamyNeedFactor(Pawn pawn) //0.9~1
         {
             return 1f - 0.1f * GetSexNeed(pawn); //Vanilla's synthetic need rests at 0 for pawns who aren't having lovin, so penalty only.
         }

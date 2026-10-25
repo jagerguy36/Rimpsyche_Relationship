@@ -153,7 +153,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
                 float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator); //0 ~ [1 at drive 1] ~ 1.25 cap
-                float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator); //Vanilla 0.85~1 | RJW 0.85~1.15
+                float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator); //Vanilla 0.9~1 | RJW 0.9~1.1
                 steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive * needFactor)
             }
 
@@ -198,7 +198,7 @@ namespace Maux36.RimPsyche.Relationship
             return 0.9f * (1f - (1f / Mathf.Max(score, 1f)));
         }
         //Success Chance for Steamy
-        //Vanilla: Use baseRomSuccessChance / otherPawn's liberalFactor, sexDrive
+        //Vanilla: Use baseRomSuccessChance w/ otherPawn's liberalFactor, sexDrive, and need factored on the baseline(0.1*score)
         //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
         //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
         public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float liberalFactor, float flirtedScore, float crushOffset)
@@ -335,6 +335,7 @@ namespace Maux36.RimPsyche.Relationship
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_LovinUtility.WantsAndCanDoLovin(init, reci) &&
+                Rand.Chance(RPR_LovinUtility.DesireFactor(init) * RPR_LovinUtility.DesireFactor(reci)) &&
                 RPR_InteractionUtility.TryExecuteHookup(init, reci))
             {
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHookup;

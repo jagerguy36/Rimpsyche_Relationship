@@ -104,7 +104,8 @@ namespace Maux36.RimPsyche.Relationship
             //Steamy Score
             float steamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
             float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator);
-            float steamyScore = 5f * initSexdrive * steamyFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
+            float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator);
+            float steamyScore = 5f * steamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive) * (0.6375 ~ 1.4375)
 
 
             if (steamyScore <= sweetScore)
