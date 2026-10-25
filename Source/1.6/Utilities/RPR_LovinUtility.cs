@@ -8,30 +8,28 @@ namespace Maux36.RimPsyche.Relationship
 {
     public static class RPR_LovinUtility
     {
-        //Basic Check
+        //Requirements + either one wants to propose
         public static bool WantsAndCanDoLovin(Pawn pawn, Pawn partner)
         {
-            if (!CanDoLovinNow(pawn, partner)) return false;
-            if (!partner.health.capacities.CanBeAwake) return false;
-            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
-            if (!NeedyForHookup(pawn, partner)) return false;
+            if (!CanHookupNow(pawn, partner)) return false;
+            if (!NeedyForHookup(pawn) && !NeedyForHookup(partner)) return false;
             return true;
         }
-        private static bool CanDoLovinNow(Pawn initiator, Pawn recipient)
+        //Hard requirements. !Sex mods patch point
+        public static bool CanHookupNow(Pawn pawn, Pawn partner)
         {
-            if (!PawnCanLoveNow(initiator) || !PawnCanLoveNow(recipient)) return false;
+            if (!PawnCanLoveNow(pawn) || !PawnCanLoveNow(partner)) return false;
+            if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
+            if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
+            if (!IdeoAllowsLovin(pawn, partner)) return false;
             return true;
         }
         private static bool PawnCanLoveNow(Pawn pawn)
         {
             return pawn.mindState.canLovinTick <= Find.TickManager.TicksGame;
         }
-        private static bool NeedyForHookup(Pawn pawn, Pawn otherPawn)
-        {
-            if (NeedyForHookup(pawn) && NeedyForHookup(otherPawn)) return true;
-            return false;
-        }
-        private static bool NeedyForHookup(Pawn pawn)
+        //The proposer wants it enough to suggest a hookup. !Sex mods patch point
+        public static bool NeedyForHookup(Pawn pawn)
         {
             return GetSexNeed(pawn) <= 0.5f;
         }
