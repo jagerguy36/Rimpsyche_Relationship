@@ -21,13 +21,8 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_SteamyFactor",
             (tracker) =>
             {
-                float propriety = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
-                float playfulness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
-                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
-                float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
-
-                float liberalFactor = 1f - 0.2f * propriety + 0.05f * playfulness; //0.75~1.25
-                float forwardnessFactor = 1f + 0.05f * passion + 0.1f * confidence; //0.85~1.15
+                float liberalFactor = tracker.Evaluate(RPR_LiberalFactor); //0.75~1.25
+                float forwardnessFactor = tracker.Evaluate(RPR_ForwardnessFactor); //0.85~1.15
                 return liberalFactor * forwardnessFactor;
             },
             RimpsycheFormulaManager.FormulaIdDict
@@ -49,6 +44,17 @@ namespace Maux36.RimPsyche.Relationship
                 float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
                 float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
                 return 1f + 0.05f * passion + 0.1f * confidence; //0.85~1.15
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        public static RimpsycheFormula RPR_HookupModestyFactor = new(
+            "RPR_HookupModestyFactor",
+            (tracker) =>
+            {
+                float propriety = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
+                float openness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Openness); //-1~1
+                float modesty = Mathf.Max(0f, propriety) * (3f - openness) * 0.25f; //0~1.
+                return 1f - 0.25f * modesty; //0.75~1
             },
             RimpsycheFormulaManager.FormulaIdDict
         );

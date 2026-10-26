@@ -335,7 +335,7 @@ namespace Maux36.RimPsyche.Relationship
 
             if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
                 RPR_LovinUtility.WantsAndCanDoLovin(init, reci) &&
-                Rand.Chance(RPR_LovinUtility.DesireFactor(init) * RPR_LovinUtility.DesireFactor(reci)) &&
+                Rand.Chance(RPR_LovinUtility.DesireFactor(init)* RPR_LovinUtility.DesireFactor(reci) * (reciPsyche.TryGetRomanticRelationDef(init, out _) ? 1f : reciPsyche.Evaluate(RelationshipFormula.RPR_HookupModestyFactor))) &&
                 RPR_InteractionUtility.TryExecuteHookup(init, reci))
             {
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHookup;

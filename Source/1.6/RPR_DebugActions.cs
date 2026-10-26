@@ -46,6 +46,7 @@ namespace Maux36.RimPsyche.Relationship
                 new TableDataGetter<Pawn>("sweet success", (Pawn p) => GetSweetSuccessChance(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("steamy score", (Pawn p) => GetSteamyScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("steamy success", (Pawn p) => GetSteamySuccessChance(pawn, p).ToString("F3")),
+                new TableDataGetter<Pawn>("hookup modesty factor", (Pawn p) => (p.compPsyche().TryGetRomanticRelationDef(pawn, out _) ? 1f : p.compPsyche().Evaluate(RelationshipFormula.RPR_HookupModestyFactor)).ToString("F3")),
             };
             DebugTables.MakeTablesDialog(from x in pawn.Map.mapPawns.SpawnedPawnsInFaction(pawn.Faction)
                                          where x != pawn && x.compPsyche()?.Enabled == true
