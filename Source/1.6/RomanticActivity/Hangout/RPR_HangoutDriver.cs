@@ -183,6 +183,7 @@ namespace Maux36.RimPsyche.Relationship
             if (totalCount < MinConversationsToJudge) return false; //The date didn't get far enough to talk about after
             float pawnMean = score / totalCount;
             float partnerMean = partnerDriver.score / totalCount;
+            //TODO: Sexdrive maybe too influential? DesireFactor could easily go up to 1.5 consider alternative.
             float pawnFwd = 1f + 2f * (pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
             float partnerFwd = 1f + 2f * (Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
             float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;
