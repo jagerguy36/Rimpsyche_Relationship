@@ -18,4 +18,13 @@ namespace Maux36.RimPsyche.Relationship.RJW
             return true;
         }
     }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.GetSexdrive))]
+    public static class RJW_RPR_LovinUtility_GetSexdrive_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            __result = xxx.get_sex_drive(pawn); // TODO: look into rjw sex drive and Biotech libido again. +) age??
+            return false;
+        }
+    }
 }
