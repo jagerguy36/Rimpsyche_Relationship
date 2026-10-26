@@ -234,7 +234,7 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
             //Only null -> LoveBuddy progression is possible.
-            if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef)) return 0f;
+            if (initPsyche.TryGetRomanticRelationDef(recipient, out var _)) return 0f;
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
             float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));

@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -109,6 +110,7 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(entry);
             }
         }
+        private const float ProgressMeanScore = 3f;
         protected override void ApplyOutcome()
         {
             Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Entered ApplyOutcome");
@@ -138,16 +140,16 @@ namespace Maux36.RimPsyche.Relationship
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
             pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
             Partner.needs.mood.thoughts.memories.TryGainMemory(reciTthought, pawn);
-            if (totalCount <= 0 || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after unless they are dates.
+            if (totalCount < MinConversationsToJudge || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after.
             float meanScore = 0.5f * (pawnScore + partnerScore) / totalCount;
 
-            if (meanScore < 3f) return;
+            if (meanScore < ProgressMeanScore) return;
             var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(pawn, Partner);
             Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
             if (Rand.Chance(hangoutSuccessChance))
                 RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(pawn, Partner);
         }
-        private const int MinConversationsToJudge = 2;
+        private const int MinConversationsToJudge = 3;
         protected static int StageFor(float Score, int conversationCount)
         {
             if (conversationCount <= 0) return 0;
@@ -168,8 +170,6 @@ namespace Maux36.RimPsyche.Relationship
             if (meanScore < 4f) return 1;
             return 2;
         }
-        //TODO: Hookup after hangout chance
-        private const float afterHookupChance = 0.7f;
         public bool GoToHookup()
         {
             var pawnPsyche = pawn.compPsyche();
@@ -177,7 +177,37 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
             if (!relationAllowsGoToHookup) return false;
             if (!RPR_LovinUtility.WantsAndCanDoLovin(pawn, Partner)) return false;
-            return Rand.Chance(afterHookupChance);
+            var partnerDriver = PartnerHangoutDriver;
+            if (partnerDriver == null) return false;
+            int totalCount = convoCount + partnerDriver.convoCount;
+            if (totalCount < MinConversationsToJudge) return false; //The date didn't get far enough to talk about after
+            float pawnMean = score / totalCount;
+            float partnerMean = partnerDriver.score / totalCount;
+            float pawnFwd = 1f + 2f * (pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
+            float partnerFwd = 1f + 2f * (Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
+            float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;
+            float partnerSuggest = RPR_LovinUtility.NeedyForHookup(Partner) ? RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean * partnerFwd) : 0f;
+            float suggestChance;
+            float acceptChance;
+            if (pawnSuggest >= partnerSuggest)
+            {
+                suggestChance = pawnSuggest;
+                acceptChance = RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean);
+            }
+            else
+            {
+                suggestChance = partnerSuggest;
+                acceptChance = RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean);
+            }
+            Log.Message($"GoToHookup: pawnMean:{pawnMean} partnerMean:{partnerMean} pawnSuggest:{pawnSuggest} partnerSuggest:{partnerSuggest} acceptChance:{acceptChance}");
+            return Rand.Chance(suggestChance * acceptChance);
+        }
+
+        private static float DateHookupFactor(float meanScore) //0 ~ 1. Becomes 1 at 8
+        {
+            float x = meanScore - ProgressMeanScore;
+            if (x <= 0f) return 0f;
+            return Mathf.Min(1f, 1.25f * x / (x + 1.25f));
         }
         public override void ExposeData()
         {
