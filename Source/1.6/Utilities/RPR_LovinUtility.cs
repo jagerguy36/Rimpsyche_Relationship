@@ -98,26 +98,30 @@ namespace Maux36.RimPsyche.Relationship
             float satisfied = Mathf.Clamp(drive - SatisfactionDrop, 0f, 1f - SatisfactionDrop);
             return Mathf.Lerp(satisfied, drive, hunger);
         }
-        public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p, bool allowDead)
+        //TODO: Consider multiple partners.
+        public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p)
         {
-            if (!p.RaceProps.IsFlesh)
-            {
-                return null;
-            }
-
+            //Should check joinability and willingness here.
+            //Lover+ and LoveFriend
+            //?Multiple lovers: Choose the lover they have not slept with for a while maybe?
+            //>>This means we require a scoring system.
+            //+Need to always consider the current bed-sharing partner.
             DirectPawnRelation directPawnRelation = null;
             int num = int.MinValue;
             List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
-                if ((allowDead || !directRelations[i].otherPawn.Dead) && (directRelations[i].def == DefOfRPR.RPR_Date || directRelations[i].def == DefOfRPR.RPR_Lovefriend))
+                var rel = directRelations[i];
+                var otherPawn = directRelations[i].otherPawn;
+                if (!IsLovePartnerRelation(rel.def)) continue;
+                // if (!CanHookupNow(p, otherPawn)) continue;
+                // Building_Bed otherBed = RestUtility.CurrentBed(otherPawn);
+                // if (otherBed == null) continue;
+                int num2 = p.relations.OpinionOf(otherPawn);
+                if (directPawnRelation == null || num2 > num)
                 {
-                    int num2 = p.relations.OpinionOf(directRelations[i].otherPawn);
-                    if (directPawnRelation == null || num2 > num)
-                    {
-                        directPawnRelation = directRelations[i];
-                        num = num2;
-                    }
+                    directPawnRelation = rel;
+                    num = num2;
                 }
             }
             return directPawnRelation;

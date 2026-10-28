@@ -10,8 +10,14 @@ namespace Maux36.RimPsyche.Relationship
     {
         public static bool Prefix(Pawn pawn, ref Job __result)
         {
-            if (pawn.Faction == Faction.OfPlayer)
+            if (pawn.Faction != Faction.OfPlayer) return true;
+            __result = null;
+            if (rest == null || (int)rest.CurCategory < (int)minCategory || rest.CurLevelPercentage > maxLevelPercentage) return false;
+            if (RestUtility.DisturbancePreventsLyingDown(pawn)) return false;
+            Lord lord = pawn.GetLord();
+            if ((lord == null || lord.CurLordToil == null || lord.CurLordToil.AllowRestingInBed) && !pawn.IsWildMan() && (!pawn.InMentalState || pawn.MentalState.AllowRestingInBed))
             {
+                //TODO: will confer the condition check to ExistingMostLikedJoinBedRel function 
                 DirectPawnRelation directPawnRelation = RPR_LovinUtility.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
                 if (directPawnRelation != null && directPawnRelation.def == DefOfRPR.RPR_Lovefriend)
                 {
