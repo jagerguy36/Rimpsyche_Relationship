@@ -2,23 +2,25 @@
 using RimWorld;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace Maux36.RimPsyche.Relationship
 {
     [HarmonyPatch(typeof(JobGiver_GetRest), "TryGiveJob")]
     public static class JobGiver_GetRest_TryGiveJob_Patch
     {
-        public static bool Prefix(Pawn pawn, ref Job __result)
+        public static bool Prefix(JobGiver_GetRest __instance, Pawn pawn, ref Job __result)
         {
             if (pawn.Faction != Faction.OfPlayer) return true;
             __result = null;
-            if (rest == null || (int)rest.CurCategory < (int)minCategory || rest.CurLevelPercentage > maxLevelPercentage) return false;
+            Need_Rest rest = pawn.needs.rest;
+            if (rest == null || (int)rest.CurCategory < (int)__instance.minCategory || rest.CurLevelPercentage > __instance.maxLevelPercentage) return false;
             if (RestUtility.DisturbancePreventsLyingDown(pawn)) return false;
             Lord lord = pawn.GetLord();
             if ((lord == null || lord.CurLordToil == null || lord.CurLordToil.AllowRestingInBed) && !pawn.IsWildMan() && (!pawn.InMentalState || pawn.MentalState.AllowRestingInBed))
             {
                 //TODO: will confer the condition check to ExistingMostLikedJoinBedRel function 
-                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ExistingMostLikedJoinBedRel(pawn, allowDead: false);
+                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ExistingMostLikedJoinBedRel(pawn);
                 if (directPawnRelation != null && directPawnRelation.def == DefOfRPR.RPR_Lovefriend)
                 {
                     Pawn partner = directPawnRelation.otherPawn;

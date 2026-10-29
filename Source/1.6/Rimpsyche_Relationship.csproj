@@ -154,5 +154,7 @@
     <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.CalculateAllowedDirections" />
     <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.GetWatchCellRect" />
     <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
+	<Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.minCategory" />
+	<Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.maxLevelPercentage" />
   </ItemGroup>
 </Project>
