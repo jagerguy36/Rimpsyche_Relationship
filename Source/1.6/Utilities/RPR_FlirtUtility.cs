@@ -165,7 +165,7 @@ namespace Maux36.RimPsyche.Relationship
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
                 else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.2f;
             }
-            relationMult *= DevelopingRelationshipPressureFactor(initiator, recipient);
+            relationMult *= DevelopingRelationshipPressureFactor(recipient, initiator, 0f);
 
             //Crush Info
             float crushFactor = 1f;
@@ -219,8 +219,9 @@ namespace Maux36.RimPsyche.Relationship
         /// <param name="first">The pawn whose pressure is being checked.</param>
         /// <param name="second">The pawn that the first pawn is about to woo. Should be ignored for pressure check.</param>
         /// <returns></returns>
-        public static float DevelopingRelationshipPressureFactor(Pawn first, Pawn second)
+        public static float DevelopingRelationshipPressureFactor(Pawn first, Pawn second, float loveBuddyFactor = 0.25f) //Full= 3f, reduced = 0.25f, none = 0f
         {
+            //Crush(reduced):init, Flirt(none):init, Flirt SuccessChance(none):reci, LovebuddyFormation(full):both, again at the formation
             var directRelations = first.relations.DirectRelations;
             float factorBase = 0f;
             for (int i = 0; i < directRelations.Count; i++)
@@ -229,12 +230,14 @@ namespace Maux36.RimPsyche.Relationship
                 if (RelationshipDatabase.NonCommittedRelationsHash.Contains(directPawnRelation.def))
                 {
                     if (directPawnRelation.otherPawn == second) return 1f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Date) factorBase += 3f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Sweetheart) factorBase += 1f;
-                    else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += 0.5f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Date) factorBase += 9f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Sweetheart) factorBase += 3f;
+                    else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += loveBuddyFactor;
                 }
             }
-            float focusFactor = second.compPsyche().Evaluate(RelationshipFormula.RPR_RelationFocusFactor); // 2~[3]~4
+            float focusFactor = 1f;
+            var psyche = first.compPsyche();
+            if (psyche?.Enabled == true) focusFactor = psyche.Evaluate(RelationshipFormula.RPR_RelationFocusFactor);//0.5 [1] 2
             return 1f / (1f + factorBase * focusFactor);
         }
         public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)

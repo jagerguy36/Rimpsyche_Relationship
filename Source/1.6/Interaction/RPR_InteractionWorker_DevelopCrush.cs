@@ -19,7 +19,7 @@ namespace Maux36.RimPsyche.Relationship
             if (RPR_Utility.AnyRomanticRelationExists(initPsyche, recipient)) return 0f;
             //Their casual relation went nowhere
             if (initPsyche.Relationship.WentNowhereWith(recipient)) return 0f;
-            var ExistingRelationshipPressureFactor = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient);
+            var ExistingRelationshipPressureFactor = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0.25f);
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(40f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));

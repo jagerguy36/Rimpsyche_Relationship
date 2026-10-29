@@ -93,7 +93,7 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_RelationFocusFactor",
             (tracker) =>
             {
-                return 1f;
+                return tracker.GetPersonalityAsMult(PersonalityDefOf.Rimpsyche_Focus, 2f); //0.5~2
             },
             RimpsycheFormulaManager.FormulaIdDict
         );

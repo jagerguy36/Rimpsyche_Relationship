@@ -240,8 +240,11 @@ namespace Maux36.RimPsyche.Relationship
             float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));
             float reciOpinionFactor = Mathf.InverseLerp(0, 40, recipient.relations.OpinionOf(initiator));
             float momentum = 0.1f + 0.1f * (RecentLovinWeight(initiator, recipient) + RecentLovinWeight(recipient, initiator));
-            
-            return Mathf.Clamp01(initOpinionFactor * reciOpinionFactor * momentum * initRelationship * reciRelationship);
+            //Both pawns' relationship pressure. Lovebuddies count full here.
+            float initPressure = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 3f);
+            float reciPressure = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(recipient, initiator, 3f);
+
+            return Mathf.Clamp01(initOpinionFactor * reciOpinionFactor * momentum * initRelationship * reciRelationship * initPressure * reciPressure);
         }
         private static float RecentLovinWeight(Pawn pawn, Pawn partner)
         {
