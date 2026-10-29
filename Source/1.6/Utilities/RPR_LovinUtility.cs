@@ -93,7 +93,8 @@ namespace Maux36.RimPsyche.Relationship
         private const float SatisfactionDrop = 0.5f;
         public static float DesireFactor(Pawn pawn) //0.5~sexdrive (sd>1) | sexdrive-0.5~sexdrive (0.5~1) | 0~sexdrive (sd<0.5)
         {
-            float drive = GetSexdrive(pawn); //Each mod's compat patch touches this
+            float rawDrive = GetSexdrive(pawn);
+            float drive = 2f * rawDrive / (rawDrive + 1f); //For DesireFActor. Adjusted factor.
             float hunger = 1f - GetSexNeed(pawn); // 0 satisfied, 1 starved
             float satisfied = Mathf.Clamp(drive - SatisfactionDrop, 0f, 1f - SatisfactionDrop);
             return Mathf.Lerp(satisfied, drive, hunger);

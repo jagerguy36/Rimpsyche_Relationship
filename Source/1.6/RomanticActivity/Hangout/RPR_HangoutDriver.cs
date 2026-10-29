@@ -184,21 +184,21 @@ namespace Maux36.RimPsyche.Relationship
             float pawnMean = score / totalCount;
             float partnerMean = partnerDriver.score / totalCount;
             //TODO: Sexdrive maybe too influential? DesireFactor could easily go up to 1.5 consider alternative.
-            float pawnFwd = 1f + 2f * (pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
-            float partnerFwd = 1f + 2f * (Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor) - 1f); //0.7~1.3
+            float pawnFwd = pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) ; //0.85~1.15
+            float partnerFwd = Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
             float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;
             float partnerSuggest = RPR_LovinUtility.NeedyForHookup(Partner) ? RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean * partnerFwd) : 0f;
             float suggestChance;
             float acceptChance;
             if (pawnSuggest >= partnerSuggest)
             {
-                suggestChance = pawnSuggest;
-                acceptChance = RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean);
+                suggestChance = Mathf.Clamp01(pawnSuggest);
+                acceptChance = Mathf.Clamp01(RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean));
             }
             else
             {
-                suggestChance = partnerSuggest;
-                acceptChance = RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean);
+                suggestChance = Mathf.Clamp01(partnerSuggest);
+                acceptChance = Mathf.Clamp01(RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean));
             }
             Log.Message($"GoToHookup: pawnMean:{pawnMean} partnerMean:{partnerMean} pawnSuggest:{pawnSuggest} partnerSuggest:{partnerSuggest} acceptChance:{acceptChance}");
             return Rand.Chance(suggestChance * acceptChance);
