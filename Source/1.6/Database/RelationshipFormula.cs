@@ -69,12 +69,13 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
-        //TODO: Formula work
         public static RimpsycheFormula RPR_HangoutLowbound = new(
             "RPR_HangoutLowbound",
             (tracker) =>
             {
-                return 0.3f;
+                float sociability = 0.1f + 0.1f * tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //0~0.2
+                float trust = 0.1f + 0.1f * tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Trust); //0~0.2
+                return sociability * trust; //0~0.4
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -84,6 +85,15 @@ namespace Maux36.RimPsyche.Relationship
             {
                 float sociability = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //-1~1
                 return 1f + 0.25f * sociability;
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        //TODO: Formula work
+        public static RimpsycheFormula RPR_RelationFocusFactor = new(
+            "RPR_RelationFocusFactor",
+            (tracker) =>
+            {
+                return 1f;
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
