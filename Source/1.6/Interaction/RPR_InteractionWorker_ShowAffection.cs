@@ -33,7 +33,7 @@ namespace Maux36.RimPsyche.Relationship
             if (scheduleFactor <= 0f) return weight;
             float recencyCalm = Mathf.InverseLerp(AffectionCalmTicks, AffectionCalmExpireTicks, initPsyche.Relationship.GetTickSinceLastRomanticInteractionWith(recipient));
             if (recencyCalm <= 0f) return weight;
-            float pull = Mathf.Max(DatePullWeight(initiator, recipient), HookupPullWeight(initiator));
+            float pull = Mathf.Max(DatePullWeight(initiator, recipient), HookupPullWeight(initiator, recipient));
             if (pull <= 0f) return weight;
             if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return weight;
             Log.Message($"ShowAffection Considered pull. recencyCalm:{recencyCalm} | pull:{pull} | scheduleFactor:{scheduleFactor} | FinalWeight: {weight + (PullStrength * recencyCalm * pull * scheduleFactor)}");
@@ -106,26 +106,31 @@ namespace Maux36.RimPsyche.Relationship
             var sinceTick = RPR_InteractionUtility.TicksSinceLastDateWith(initiator, recipient);
             return Mathf.InverseLerp(LongingStartTicks, LongingFullTicks, sinceTick);
         }
-        //TODO: RJW, Intimacy needs patching
-        public static float HookupPullWeight(Pawn initiator) //0~0.75
+        public static float HookupPullWeight(Pawn initiator, Pawn recipient) //0~0.75
         {
-            return 0.75f * Mathf.InverseLerp(0.5f, 0.1f, RPR_LovinUtility.GetSexNeed(initiator));
+            float urgency = HookupUrgency(initiator);
+            if (urgency <= 0f) return 0f;
+            if (!RPR_LovinUtility.CanHookupNow(initiator, recipient)) return 0f;
+            float drive = RPR_LovinUtility.SoftSexdriveFactor(initiator);
+            return 0.75f * Mathf.Clamp01(urgency * drive);
         }
-        private static float DirectHookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.32
+        // 0 when not needy, 1 at frustrated. !Sex mods patch point
+        public static float HookupUrgency(Pawn pawn) //0~1
+        {
+            return Mathf.InverseLerp(0.5f, 0f, RPR_LovinUtility.GetSexNeed(pawn)); //Needy at 0.5 (12H past cooldown at prime), frustrated at 0 (24H)
+        }
+        private static float DirectHookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.32 at drive 1
         {
             return StraghtToHookupInitiatedChance(initiator) * StraghtToHookupAcceptanceChance(recipient);
         }
-        //TODO: RJW, Intimacy needs patching
-        private static float StraghtToHookupInitiatedChance(Pawn pawn)
+        private static float StraghtToHookupInitiatedChance(Pawn pawn) //0 ~ 0.4 at drive 1
         {
-            var sexNeed = RPR_LovinUtility.GetSexNeed(pawn);
-            return Mathf.Max(0f, 0.4f - 0.8f * sexNeed);
+            float drive = RPR_LovinUtility.SoftSexdriveFactor(pawn);
+            return Mathf.Clamp01(0.4f * HookupUrgency(pawn) * drive);
         }
-        private static float StraghtToHookupAcceptanceChance(Pawn pawn)
+        private static float StraghtToHookupAcceptanceChance(Pawn pawn) //0.6 ~ 0.8 at drive 1
         {
-            var sexNeed = RPR_LovinUtility.GetSexNeed(pawn);
-            if (sexNeed < 0.8f) return 0.8f - 0.5f * sexNeed;
-            return 2f - 2f * sexNeed;
+            return 0.8f * Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(pawn));
         }
     }
 }

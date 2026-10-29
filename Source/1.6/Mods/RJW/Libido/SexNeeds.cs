@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using rjw;
+using UnityEngine;
 using Verse;
-using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship.RJW
 {
@@ -25,6 +25,22 @@ namespace Maux36.RimPsyche.Relationship.RJW
         {
             __result = xxx.get_sex_drive(pawn); // TODO: look into rjw sex drive and Biotech libido again. +) age??
             return false;
+        }
+    }
+    [HarmonyPatch(typeof(RPR_InteractionWorker_ShowAffection), nameof(RPR_InteractionWorker_ShowAffection.HookupUrgency))]
+    public static class RJW_RPR_InteractionWorker_ShowAffection_HookupUrgency_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            if (pawn.needs.TryGetNeed<Need_Sex>(out var needSex))
+            {
+                // xxx.need_sex | not needy: 0, frustrated: 1
+                float hornyBound = RJWSettings.sexneed_fix ? needSex.thresh_horny() : needSex.thresh_neutral(); // 0.25 | 0.5
+                float frustratedBound = RJWSettings.sexneed_fix ? needSex.thresh_frustrated() : needSex.thresh_horny(); // 0.05 | 0.25
+                __result = Mathf.InverseLerp(hornyBound, frustratedBound, needSex.CurLevel);
+                return false;
+            }
+            return true;
         }
     }
 }

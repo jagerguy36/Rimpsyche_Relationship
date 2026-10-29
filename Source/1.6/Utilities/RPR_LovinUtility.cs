@@ -90,6 +90,11 @@ namespace Maux36.RimPsyche.Relationship
             var drive = GetSexdrive(pawn);
             return 1.25f * drive / (drive + 0.25f);
         }
+        public static float SoftSexdriveFactor(Pawn pawn) //0 ~ [1] ~ 1.25 cap
+        {
+            var drive = GetSexdrive(pawn);
+            return 2f * drive / (drive + 1f);
+        }
         private const float SatisfactionDrop = 0.5f;
         public static float DesireFactor(Pawn pawn) //0.5~sexdrive (sd>1) | sexdrive-0.5~sexdrive (0.5~1) | 0~sexdrive (sd<0.5)
         {
