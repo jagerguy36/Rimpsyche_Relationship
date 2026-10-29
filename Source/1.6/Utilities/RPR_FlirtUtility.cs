@@ -234,7 +234,7 @@ namespace Maux36.RimPsyche.Relationship
                     else if (directPawnRelation.def == DefOfRPR.RPR_Lovebuddy) factorBase += 0.5f;
                 }
             }
-            float focusFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_RelationFocusFactor); // 2~[3]~4
+            float focusFactor = second.compPsyche().Evaluate(RelationshipFormula.RPR_RelationFocusFactor); // 2~[3]~4
             return 1f / (1f + factorBase * focusFactor);
         }
         public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)

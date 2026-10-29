@@ -99,6 +99,15 @@ namespace Maux36.RimPsyche.Relationship
             float satisfied = Mathf.Clamp(drive - SatisfactionDrop, 0f, 1f - SatisfactionDrop);
             return Mathf.Lerp(satisfied, drive, hunger);
         }
+        private const float ReceptiveDrop = 0.25f;
+        public static float ReceptiveFactor(Pawn pawn) //Committed partners. 0.75~1 at drive 1
+        {
+            float rawDrive = GetSexdrive(pawn);
+            float drive = 2f * rawDrive / (rawDrive + 1f);
+            float hunger = 1f - GetSexNeed(pawn);
+            float satisfied = Mathf.Clamp(drive - ReceptiveDrop, 0f, 1f - ReceptiveDrop);
+            return Mathf.Lerp(satisfied, drive, hunger);
+        }
         //TODO: Consider multiple partners.
         public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p)
         {
@@ -114,7 +123,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 var rel = directRelations[i];
                 var otherPawn = directRelations[i].otherPawn;
-                if (!IsLovePartnerRelation(rel.def)) continue;
+                if (!LovePartnerRelationUtility.IsLovePartnerRelation(rel.def)) continue;
                 // if (!CanHookupNow(p, otherPawn)) continue;
                 // Building_Bed otherBed = RestUtility.CurrentBed(otherPawn);
                 // if (otherBed == null) continue;

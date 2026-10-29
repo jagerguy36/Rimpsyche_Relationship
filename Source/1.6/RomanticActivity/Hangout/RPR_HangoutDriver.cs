@@ -188,17 +188,18 @@ namespace Maux36.RimPsyche.Relationship
             float partnerFwd = Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
             float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;
             float partnerSuggest = RPR_LovinUtility.NeedyForHookup(Partner) ? RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean * partnerFwd) : 0f;
+            bool committed = RelationshipDatabase.CommittedRelationsHash.Contains(relationDef); //Committed partners accept more readily
             float suggestChance;
             float acceptChance;
             if (pawnSuggest >= partnerSuggest)
             {
                 suggestChance = Mathf.Clamp01(pawnSuggest);
-                acceptChance = Mathf.Clamp01(RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean));
+                acceptChance = Mathf.Clamp01((committed ? RPR_LovinUtility.ReceptiveFactor(Partner) : RPR_LovinUtility.DesireFactor(Partner)) * DateHookupFactor(partnerMean));
             }
             else
             {
                 suggestChance = Mathf.Clamp01(partnerSuggest);
-                acceptChance = Mathf.Clamp01(RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean));
+                acceptChance = Mathf.Clamp01((committed ? RPR_LovinUtility.ReceptiveFactor(pawn) : RPR_LovinUtility.DesireFactor(pawn)) * DateHookupFactor(pawnMean));
             }
             Log.Message($"GoToHookup: pawnMean:{pawnMean} partnerMean:{partnerMean} pawnSuggest:{pawnSuggest} partnerSuggest:{partnerSuggest} acceptChance:{acceptChance}");
             return Rand.Chance(suggestChance * acceptChance);
