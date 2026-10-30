@@ -6,7 +6,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    //Bed joining is only possible between lovefriends.
+    //Bed joining: for a love partners who doesn't share the bed.
     //Follow the vanilla lovin logic.
     public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_SexBase
     {

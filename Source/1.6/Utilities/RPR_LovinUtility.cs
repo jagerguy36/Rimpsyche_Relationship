@@ -113,33 +113,76 @@ namespace Maux36.RimPsyche.Relationship
             float satisfied = Mathf.Clamp(drive - ReceptiveDrop, 0f, 1f - ReceptiveDrop);
             return Mathf.Lerp(satisfied, drive, hunger);
         }
-        //TODO: Consider multiple partners.
-        public static DirectPawnRelation ExistingMostLikedJoinBedRel(Pawn p)
+        public static Dictionary<int, float> tmpLovinScore = new Dictionary<int, float>();
+        public static DirectPawnRelation ChooseJoinBedPartner(Pawn p)
         {
-            //Should check joinability and willingness here.
-            //Lover+ and LoveFriend
-            //?Multiple lovers: Choose the lover they have not slept with for a while maybe?
-            //>>This means we require a scoring system.
-            //+Need to always consider the current bed-sharing partner.
-            DirectPawnRelation directPawnRelation = null;
-            int num = int.MinValue;
+            if (!NeedyForHookup(p)) return null;
+            Building_Bed homeBed = p.ownership?.OwnedBed;
+            var memories = p.needs?.mood?.thoughts?.memories?.Memories;
+            float totalWeight = 0f;
+            DirectPawnRelation picked = null; //null = home
             List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
+            bool lovinCounted = false;
             for (int i = 0; i < directRelations.Count; i++)
             {
                 var rel = directRelations[i];
-                var otherPawn = directRelations[i].otherPawn;
                 if (!LovePartnerRelationUtility.IsLovePartnerRelation(rel.def)) continue;
-                // if (!CanHookupNow(p, otherPawn)) continue;
-                // Building_Bed otherBed = RestUtility.CurrentBed(otherPawn);
-                // if (otherBed == null) continue;
-                int num2 = p.relations.OpinionOf(otherPawn);
-                if (directPawnRelation == null || num2 > num)
+                var otherPawn = rel.otherPawn;
+                var opinion = p.relations.OpinionOf(otherPawn);
+                bool isBedPartner = homeBed?.IsOwner(otherPawn) == true;
+                if (isBedPartner)
                 {
-                    directPawnRelation = rel;
-                    num = num2;
+                    //Bed sharing parter present.
+                    if (!otherPawn.Spawned || otherPawn.Map != p.Map) continue;
+                    Building_Bed otherBed = otherPawn.CurrentBed();
+                    if (otherBed != null && otherBed != homeBed) continue; //Hospitalized | visiting etc
                 }
+                else
+                {
+                    if (opinion <= 20) continue;
+                    if (otherPawn.Faction != Faction.OfPlayer) continue;
+                    Building_Bed bed = otherPawn.CurrentBed();
+                    if (bed == null || bed.Medical || !otherPawn.InBed() || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
+                    if (!bed.AnyUnownedSleepingSlot) continue;
+                    if (!CanHookupNow(p, otherPawn)) continue;
+                    if (!CanUseRomanceParterBedNow(bed, p)) continue;
+                }
+                if (!lovinCounted)
+                {
+                    tmpLovinScore.Clear();
+                    if (memories != null)
+                    {
+                        for (int m = 0; m < memories.Count; m++)
+                        {
+                            var mem = memories[m];
+                            if (mem.def != ThoughtDefOf.GotSomeLovin || mem.otherPawn == null) continue;
+                            int pawnId = mem.otherPawn.thingIDNumber;
+                            if (!tmpLovinScore.ContainsKey(pawnId))
+                                tmpLovinScore[pawnId] = 0f;
+                            tmpLovinScore[pawnId] += 1f - mem.age / (float)mem.DurationTicks;
+                        }
+                    }
+                    lovinCounted = true;
+                }
+                float relationWeight = rel.def == DefOfRPR.RPR_Lovefriend ? 1f : rel.def == PawnRelationDefOf.Spouse ? 2.5f : rel.def == PawnRelationDefOf.Fiance ? 2.4f : 2f;
+                float opinionWeight = Mathf.Clamp01((opinion - 20f) / 60f);
+                tmpLovinScore.TryGetValue(otherPawn.thingIDNumber, out float recentLovin); // Fresh: 0.25, half: 0.4, gone 1
+                float recencyWeight = 1f / (1f + 3f * recentLovin);
+                //Preference for own bed
+                float homeWeight = 1f;
+                if (isBedPartner)
+                {
+                    homeWeight = 1.5f;
+                    rel = null;
+                }
+                float weight = relationWeight * opinionWeight * recencyWeight * homeWeight;
+                if (weight <= 0f) continue;
+                //Reservoir sampling
+                totalWeight += weight;
+                if (Rand.Chance(weight / totalWeight)) picked = rel;
             }
-            return directPawnRelation;
+            Log.Message($"JoinBed: {p.LabelShort} picked:{(picked == null ? "home" : picked.otherPawn.LabelShort)} totalWeight:{totalWeight}");
+            return picked;
         }
         public static bool CanUseRomanceParterBedNow(Building_Bed building_Bed, Pawn sleeper)
         {

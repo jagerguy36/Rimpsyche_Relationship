@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -12,6 +13,13 @@ namespace Maux36.RimPsyche.Relationship
         public static bool Prefix(JobGiver_GetRest __instance, Pawn pawn, ref Job __result)
         {
             if (pawn.Faction != Faction.OfPlayer) return true;
+            if (pawn.CurJob?.def == DefOfRPR.RPR_JoinInBed)
+            {
+                //__result = pawn.CurJob;
+                __result = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, pawn.CurJob.targetA);
+                return false;
+            }
+            if (pawn.InBed()) return true;
             __result = null;
             Need_Rest rest = pawn.needs.rest;
             if (rest == null || (int)rest.CurCategory < (int)__instance.minCategory || rest.CurLevelPercentage > __instance.maxLevelPercentage) return false;
@@ -19,23 +27,15 @@ namespace Maux36.RimPsyche.Relationship
             Lord lord = pawn.GetLord();
             if ((lord == null || lord.CurLordToil == null || lord.CurLordToil.AllowRestingInBed) && !pawn.IsWildMan() && (!pawn.InMentalState || pawn.MentalState.AllowRestingInBed))
             {
-                //TODO: will confer the condition check to ExistingMostLikedJoinBedRel function 
-                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ExistingMostLikedJoinBedRel(pawn);
-                if (directPawnRelation != null && directPawnRelation.def == DefOfRPR.RPR_Lovefriend)
+                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ChooseJoinBedPartner(pawn); //Checks joinability and willingness
+                if (directPawnRelation != null)
                 {
                     Pawn partner = directPawnRelation.otherPawn;
-                    if (partner?.Faction == Faction.OfPlayer)
+                    var job = TryGiveJoinInBedJob(partner.CurrentBed(), pawn, partner);
+                    if (job != null)
                     {
-                        Building_Bed partnerCurrentBed = partner.CurrentBed();
-                        if (partnerCurrentBed != null && !partnerCurrentBed.Medical && partner.InBed() && !partnerCurrentBed.IsOwner(pawn) && (partnerCurrentBed.AnyUnownedSleepingSlot || pawn.CurrentBed() == partnerCurrentBed))
-                        {
-                            var job = TryGiveJoinInBedJob(partnerCurrentBed, pawn, partner);
-                            if (job != null)
-                            {
-                                __result = job;
-                                return false;
-                            }
-                        }
+                        __result = job;
+                        return false;
                     }
                 }
             }
@@ -43,7 +43,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static Job TryGiveJoinInBedJob(Building_Bed bed, Pawn pawn, Pawn partner)
         {
-            if (RPR_LovinUtility.WantsAndCanDoLovin(pawn, partner) && RPR_LovinUtility.CanUseRomanceParterBedNow(bed, pawn))
+            if (Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(partner))))
             {
                 return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, partner, bed);
             }
