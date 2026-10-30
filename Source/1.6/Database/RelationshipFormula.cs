@@ -73,9 +73,9 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_HangoutLowbound",
             (tracker) =>
             {
-                float sociability = 0.1f + 0.1f * tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //0~0.2
-                float trust = 0.1f + 0.1f * tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Trust); //0~0.2
-                return sociability * trust; //0~0.4
+                float sociability = 1f + tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability); //0~2
+                float trust = 1f + tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Trust); //0~2
+                return 0.1f * sociability * trust; //0~0.4
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
