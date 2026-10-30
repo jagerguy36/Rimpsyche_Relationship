@@ -66,6 +66,7 @@
     <Compile Include="DefOfRPR.cs" />
     <Compile Include="HarmonyPatches\ConversationHook.cs" />
     <Compile Include="HarmonyPatches\Pawn_RelationsTracker_GainedOrLostDirectRelation_Patch.cs" />
+    <Compile Include="HarmonyPatches\QuestPart_PawnJoinOffer_QuestPartTick_Patch.cs" />
     <Compile Include="HarmonyPatches\JoinInBed\JobGiver_GetRest_TryGiveJob_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />
@@ -156,5 +157,7 @@
     <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
 	<Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.minCategory" />
 	<Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.maxLevelPercentage" />
+	<Publicize Include="Assembly-CSharp:RimWorld.QuestPart_PawnJoinOffer.SendLetter" />
+	<Publicize Include="Assembly-CSharp:RimWorld.QuestPart_PawnJoinOffer.letter" />
   </ItemGroup>
 </Project>

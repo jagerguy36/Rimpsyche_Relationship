@@ -11,6 +11,7 @@ namespace Maux36.RimPsyche.Relationship
         public static bool RPR_RJW_IntegrateSelection = true;
         public static bool RPR_AllowRelationColonistPrisoner = false;
         public static bool RPR_AllowRelationPrisonerPrisoner = false;
+        public static bool RPR_RomanceJoinSooner = true;
 
         public override void ExposeData()
         {
@@ -18,6 +19,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref RPR_RJW_IntegrateSelection, "RPR_RJW_IntegrateSelection", true);
             Scribe_Values.Look(ref RPR_AllowRelationColonistPrisoner, "RPR_AllowRelationColonistPrisoner", false);
             Scribe_Values.Look(ref RPR_AllowRelationPrisonerPrisoner, "RPR_AllowRelationPrisonerPrisoner", false);
+            Scribe_Values.Look(ref RPR_RomanceJoinSooner, "RPR_RomanceJoinSooner", true);
         }
     }
 }

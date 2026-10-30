@@ -54,7 +54,18 @@ namespace Maux36.RimPsyche.Relationship
             bool firstColonist = first.IsColonist;
             bool secondColonist = second.IsColonist;
             // Colonist <-> Colonist
-            if (firstColonist && secondColonist) return true;
+            if (firstColonist && secondColonist)
+            {
+                //Quest pawns cannot create romance unless they are from refugee quest.
+                List<QuestPart_ExtraFaction> extraFactionParts = Find.QuestManager.ExtraFactionQuestParts;
+                for (int i = 0; i < extraFactionParts.Count; i++)
+                {
+                    QuestPart_ExtraFaction part = extraFactionParts[i];
+                    if (part.extraFaction?.faction == null || part.quest.State != QuestState.Ongoing || part.quest.root == QuestScriptDefOf.Hospitality_Refugee) continue;
+                    if (part.affectedPawns.Contains(first) || part.affectedPawns.Contains(second)) return false;
+                }
+                return true;
+            }
 
             bool firstPrisoner = first.IsPrisoner;
             bool secondPrisoner = second.IsPrisoner;
@@ -127,6 +138,7 @@ namespace Maux36.RimPsyche.Relationship
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
             ExpireCrush(initiator, recipient);
             ExpireCrush(recipient, initiator);
+            TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferDate");
         }
         public static void MakeLoveFriendsFromDate(Pawn initiator, Pawn recipient)
         {
@@ -151,6 +163,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!TryCullCasualRelations(recipient, out var culledB))
                 recipient.compPsyche()?.EvalShouldTick();
             LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+            TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferLovefriend");
 
             if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
 
@@ -273,6 +286,7 @@ namespace Maux36.RimPsyche.Relationship
                 if(!TryCullCasualRelations(recipient, out culledB))
                     recipient.compPsyche()?.EvalShouldTick();
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+                TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferBond");
                 return PromotionStep.NewLovers;
             }
             if (existingLoveRelationshipdDef == DefOfRPR.RPR_Lovefriend)
@@ -281,9 +295,36 @@ namespace Maux36.RimPsyche.Relationship
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
                 initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+                TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferBond");
                 return PromotionStep.MoveIn;
             }
             return PromotionStep.OnlyBond;
+        }
+        public static void TryOfferJoinForRomance(Pawn a, Pawn b, string textKey)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                Pawn lodger = k == 0 ? a : b;
+                Pawn other = k == 0 ? b : a;
+                if (!lodger.IsQuestLodger() || !other.IsColonist || other.IsQuestLodger() || lodger.MapHeld == null) continue;
+                List<Quest> quests = Find.QuestManager.QuestsListForReading;
+                for (int q = 0; q < quests.Count; q++)
+                {
+                    if (quests[q].State != QuestState.Ongoing || quests[q].root != QuestScriptDefOf.Hospitality_Refugee) continue; //Only Refugee quest gets the offer. Other quest pawns should not have reached here anyway.
+                    List<QuestPart> parts = quests[q].PartsListForReading;
+                    for (int i = 0; i < parts.Count; i++)
+                    {
+                        if (parts[i] is not QuestPart_PawnJoinOffer offer || offer.pawn != lodger || offer.State != QuestPartState.Enabled) continue;
+                        if (offer.letter != null && Find.LetterStack.LettersListForReading.Contains(offer.letter)) continue; //A letter already waiting.
+                        string vanillaText = offer.letterText;
+                        offer.letterText = textKey.Translate(lodger.Named("PAWN"), other.Named("PARTNER"), lodger.MapHeld.Parent.Named("MAP"));
+                        offer.letterSent = false;
+                        offer.SendLetter();
+                        offer.letterText = vanillaText;
+                        return;
+                    }
+                }
+            }
         }
         private static bool TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
         {

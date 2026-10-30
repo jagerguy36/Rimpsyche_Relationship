@@ -192,7 +192,7 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message("ApplySuccessfulHangoutRelationshipOutcome");
             if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
             {
-                if (initiator.IsQuestHelper() || recipient.IsQuestHelper())
+                if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient))
                 {
                     return;
                 }

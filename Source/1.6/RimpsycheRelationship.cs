@@ -33,6 +33,8 @@ namespace Maux36.RimPsyche.Relationship
             listing_Standard.Gap(6f);
             listing_Standard.CheckboxLabeled("RimpsycheRelationshipAllowPrisonerPrisoner".Translate(), ref RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner, "RimpsycheRelationshipAllowPrisonerPrisonerTooltip".Translate());
             listing_Standard.Gap(6f);
+            listing_Standard.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
+            listing_Standard.Gap(6f);
             if (ModsConfig.IsActive("rim.job.world"))
             {
                 listing_Standard.CheckboxLabeled("RimpsycheRelationshipRJWIntegrateSelection".Translate(), ref RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection, "RimpsycheRelationshipRJWIntegrateSelectionTooltip".Translate());
@@ -45,6 +47,7 @@ namespace Maux36.RimPsyche.Relationship
                 RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection = true;
                 RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner = false;
                 RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner = false;
+                RimpsycheRelationshipSettings.RPR_RomanceJoinSooner = true;
             }
 
             listing_Standard.End();

@@ -65,6 +65,7 @@ namespace Maux36.RimPsyche.Relationship
 
                 RPR_Utility.RemoveMemoryBothWays(initiator, recipient, DefOfRPR.RPR_MoveInDeclined);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
+                RPR_Utility.TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferLover");
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_MoveInAccepted);
                 if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
                 {
