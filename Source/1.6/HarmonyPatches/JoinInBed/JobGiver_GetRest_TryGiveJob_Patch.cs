@@ -13,6 +13,9 @@ namespace Maux36.RimPsyche.Relationship
         public static bool Prefix(JobGiver_GetRest __instance, Pawn pawn, ref Job __result)
         {
             if (pawn.Faction != Faction.OfPlayer) return true;
+            var psyche = pawn.compPsyche();
+            if (psyche?.Enabled != true) return true;
+            if (psyche.LoversCache.Count == 0) return true;
             if (pawn.CurJob?.def == DefOfRPR.RPR_JoinInBed)
             {
                 //__result = pawn.CurJob;
