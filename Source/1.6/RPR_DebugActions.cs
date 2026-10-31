@@ -231,6 +231,39 @@ namespace Maux36.RimPsyche.Relationship
                 }
             );
         }
+        [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
+        public static void TestFlirtHookup(Pawn initiator)
+        {
+            DebugTools.curTool = new DebugTool("Select recipient",
+                delegate
+                {
+                    IntVec3 cell = UI.MouseCell();
+                    if (!cell.InBounds(Find.CurrentMap)) return;
+                    foreach (Thing thing in Find.CurrentMap.thingGrid.ThingsAt(cell))
+                    {
+                        if (thing is Pawn recipient && recipient != initiator)
+                        {
+                            var initPsyche = initiator.compPsyche();
+                            var reciPsyche = recipient.compPsyche();
+                            if (initPsyche?.Enabled != true)
+                            {
+                                Log.Message($"{initiator.LabelShort} has no psyche");
+                                continue;
+                            }
+                            if (reciPsyche?.Enabled != true)
+                            {
+                                Log.Message($"{recipient.LabelShort} has no psyche");
+                                continue;
+                            }
+                            Log.Message($"Debug Flirt hookup test: {initiator.LabelShort} -> {recipient.LabelShort}");
+                            var result = RPR_FlirtUtility.TryHookupOrGood(initiator, initPsyche, recipient, reciPsyche);
+                            Log.Message($"rulePackGotten: {result.defName}");
+                            return;
+                        }
+                    }
+                }
+            );
+        }
 
         [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.Playing)]
         public static void TestHookup(Pawn initiator)
