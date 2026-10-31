@@ -47,6 +47,10 @@ namespace Maux36.RimPsyche.Relationship
         {
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled != true) return -1;
+            return GetCrushPawnIdNumber(pawn, compPsyche);
+        }
+        public static int GetCrushPawnIdNumber(Pawn pawn, CompPsyche compPsyche)
+        {
             var relationship = compPsyche.Relationship;
             //Never accessed since save loaded
             if (relationship.crushEndTick == -1)
