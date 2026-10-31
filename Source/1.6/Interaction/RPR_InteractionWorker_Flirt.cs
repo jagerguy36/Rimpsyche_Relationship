@@ -45,9 +45,9 @@ namespace Maux36.RimPsyche.Relationship
             float relationMult = 1f;
             if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef))
             {
-                if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.05f;
-                else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.1f;
-                else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.2f;
+                if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.1f;
+                else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.3f;
+                else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.3f;
             }
             relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0f);
 
