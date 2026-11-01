@@ -15,7 +15,7 @@ namespace Maux36.RimPsyche.Relationship
         protected const float ArrivalRadius = 5f;
         private const int GatherTimeoutTicks = 7500;
 
-        //job settings
+        //job settings. Set after StartJob, so must be read in toil delegates and not while building toils
         public bool isRomantic;
         public bool isInitiator;
         public bool skipLog;

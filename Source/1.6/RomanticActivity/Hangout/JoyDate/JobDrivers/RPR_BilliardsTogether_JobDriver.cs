@@ -10,13 +10,11 @@ namespace Maux36.RimPsyche.Relationship
     {
         private const int ShotDuration = 600;
         private const int CueSoundAt = 300;
-        private int Delay = 0;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
             if (base.TryMakeActivityReservations(errorOnFailed))
             {
                 Log.Message("got passed the base called");
-                if (pawn.thingIDNumber > Partner.thingIDNumber) Delay = 300;
                 return pawn.ReserveSittableOrSpot(LocationCell, job, errorOnFailed);
             }
             return false;
@@ -29,7 +27,8 @@ namespace Maux36.RimPsyche.Relationship
             yield return MakeGetReadyAndWaitToil(LocationCell);
             yield return Toils_Reserve.Release(LocationInd);
             yield return MakeInitChatIntervalToil();
-            Toil waitToil = Toils_General.Wait(Delay, AdditionalInd);
+            Toil waitToil = Toils_General.Wait(0, AdditionalInd);
+            waitToil.AddPreInitAction(() => ticksLeftThisToil = isInitiator ? 300 : 0);
             waitToil.socialMode = RandomSocialMode.Off;
             yield return waitToil;
             Toil chooseCell = Toils_Misc.FindRandomAdjacentReachableCell(AdditionalInd, LocationInd);
