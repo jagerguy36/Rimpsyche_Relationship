@@ -127,6 +127,7 @@ namespace Maux36.RimPsyche.Relationship
             //aDriver
             aDriver.isRomantic = isRomantic;
             aDriver.activityName = activityName;
+            aDriver.isInitiator = true;
             //bDriver
             bDriver.isRomantic = isRomantic;
             bDriver.activityName = activityName;

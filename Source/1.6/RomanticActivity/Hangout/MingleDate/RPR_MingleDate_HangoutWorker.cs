@@ -41,6 +41,7 @@ namespace Maux36.RimPsyche.Relationship
             if (b.jobs.curDriver is not RPR_MingleTogether_JobDriver bDriver) return false;
             //aDriver
             aDriver.isRomantic = isRomantic;
+            aDriver.isInitiator = true;
             //bDriver
             bDriver.isRomantic = isRomantic;
             return true;

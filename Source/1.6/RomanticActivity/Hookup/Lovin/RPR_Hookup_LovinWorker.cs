@@ -61,6 +61,7 @@ namespace Maux36.RimPsyche.Relationship
             //aDriver
             aDriver.activityName = activityName;
             aDriver.skipLog = continued;
+            aDriver.isInitiator = true;
             //bDriver
             bDriver.activityName = activityName;
             bDriver.skipLog = continued;

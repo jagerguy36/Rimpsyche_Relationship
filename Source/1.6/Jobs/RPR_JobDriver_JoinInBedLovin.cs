@@ -10,7 +10,6 @@ namespace Maux36.RimPsyche.Relationship
     //Follow the vanilla lovin logic.
     public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_SexBase
     {
-        private bool joining;
         private bool waiting;
         private readonly TargetIndex BedInd = TargetIndex.B;
         private Building_Bed Bed => (Building_Bed)(Thing)job.GetTarget(BedInd);
@@ -18,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             base.Notify_Starting();
             skipLog = true;
-            joining = Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin;
+            isInitiator = Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin; //The joiner is the initiator
         }
         public override string GetReport()
         {
@@ -39,7 +38,7 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
             //Joining
-            if (joining)
+            if (isInitiator)
             {
                 this.KeepLyingDownJoin(BedInd);
             }
@@ -52,7 +51,7 @@ namespace Maux36.RimPsyche.Relationship
         protected override IEnumerable<Toil> MakeActivityToils()
         {
             Toil gotoBed = RPR_LovinUtility.GotoBedAndJoin(BedInd);
-            yield return Toils_Jump.JumpIf(gotoBed, () => !joining || Partner.CurrentBed() == Bed);
+            yield return Toils_Jump.JumpIf(gotoBed, () => !isInitiator || Partner.CurrentBed() == Bed);
             Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");
             approach.initAction = delegate
             {
@@ -104,7 +103,7 @@ namespace Maux36.RimPsyche.Relationship
             toil.initAction = delegate
             {
                 //Joining
-                if (joining)
+                if (isInitiator)
                 {
                     Job newJob = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, pawn, Bed);
                     Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
@@ -143,7 +142,6 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref joining, "joining", false);
             Scribe_Values.Look(ref waiting, "waiting", false);
         }
     }

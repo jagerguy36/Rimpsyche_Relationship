@@ -93,6 +93,7 @@ namespace Maux36.RimPsyche.Relationship
                     Log.Message($"got past driver check");
                     //aDriver
                     aDriver.isRomantic = isRomantic;
+                    aDriver.isInitiator = true;
                     //bDriver
                     bDriver.isRomantic = isRomantic;
                     return true;
