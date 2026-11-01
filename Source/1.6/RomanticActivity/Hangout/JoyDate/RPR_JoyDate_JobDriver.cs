@@ -21,16 +21,16 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         /// Joy while not bored, plus the periodic chat roll. 
-        protected bool JoyAndChatTick(int delta)
+        protected bool JoyAndChatTick(int delta, float extraJoyGainFactor = 1f)
         {
-            DateJoyTick(delta);
+            DateJoyTick(delta, extraJoyGainFactor);
             if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                 pawn.interactions.TryInteractWith(Partner, DefOfRimpsyche.Rimpsyche_StartConversation);
 
             return true;
         }
         private const float SocialFallbackFactor = 0.75f;
-        protected void DateJoyTick(int delta)
+        protected void DateJoyTick(int delta, float extraJoyGainFactor = 1f)
         {
             JoyKindDef kind = job.def.joyKind;
             if (kind == null) return;
@@ -40,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
             float factor;
             if (!joy.tolerances.BoredOf(kind))
             {
-                factor = JoyBuilding != null ? JoyBuilding.GetStatValue(StatDefOf.JoyGainFactor) : 1f;
+                factor = (JoyBuilding != null ? JoyBuilding.GetStatValue(StatDefOf.JoyGainFactor) : 1f) * extraJoyGainFactor;
             }
             else
             {
