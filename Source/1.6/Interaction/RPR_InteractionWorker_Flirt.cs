@@ -30,7 +30,7 @@ namespace Maux36.RimPsyche.Relationship
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
             {
                 Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} has raincheck");
-                if (RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
+                if (RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
                 {
                     Log.Message($"==================Has raincheck. Raincheck boost triggered");
                     return 10f;

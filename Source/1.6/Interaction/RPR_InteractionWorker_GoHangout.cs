@@ -41,7 +41,8 @@ namespace Maux36.RimPsyche.Relationship
             weight *= Mathf.Lerp(HangoutLowbound, 1f, Mathf.InverseLerp(0f, 40f, opinion));
             weight *= initPsyche.Evaluate(RelationshipFormula.RPR_FriendlyHangoutFactor);
             if (weight <= 0f) return 0f;
-            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return 0f;
+            Log.Message("Friendly Hangout looking to seee if interaction possible");
+            if (!RPR_InteractionUtility.CanHangoutNow(initiator, recipient)) return 0f;
             return weight;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)

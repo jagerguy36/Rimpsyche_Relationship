@@ -19,13 +19,22 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (initiator.Drafted || recipient.Drafted) return false;
             if (initiator.InMentalState || recipient.InMentalState) return false;
-            if (ActivitiesOnCoolDown(initiator, recipient)) return false;
             if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) return false;
             if (!PawnDutyAlright(initiator) || !PawnDutyAlright(recipient)) return false;
             if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
         }
+        //public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
+        //{
+        //    if (initiator.Drafted || recipient.Drafted) { Log.Message($"ActivityFail: Drafted"); return false; }
+        //    if (initiator.InMentalState || recipient.InMentalState) { Log.Message($"ActivityFail: InMentalState"); return false; }
+        //    if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) { Log.Message($"ActivityFail: PawnScheduleAlright"); return false; }
+        //    if (!PawnDutyAlright(initiator) || !PawnDutyAlright(recipient)) { Log.Message($"ActivityFail: PawnDutyAlright"); return false; }
+        //    if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) { Log.Message($"ActivityFail: PawnCanBeInterrupted"); return false; }
+        //    if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) { Log.Message($"ActivityFail: PawnHealthyEnough"); return false; }
+        //    return true;
+        //}
         public static bool ActivitiesOnCoolDown(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -44,8 +53,15 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
+            Log.Message($"CanEverDoActivitiesNow called. {initiator.LabelShort} -> {recipient.LabelShort}");
             if (!CanEverDoActivities(initiator, recipient)) return false;
             return CanDoActivitiesNow(initiator, recipient);
+        }
+        public static bool CanHangoutNow(Pawn initiator, Pawn recipient)
+        {
+            if (ActivitiesOnCoolDown(initiator, recipient)) { Log.Message($"ActivityFail: ActivitiesOnCoolDown"); return false; }
+            if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
+            return true;
         }
         public static bool PawnScheduleAlright(Pawn pawn)
         {
@@ -84,6 +100,7 @@ namespace Maux36.RimPsyche.Relationship
                     if (workGiverDef.workType == WorkTypeDefOf.Doctor) return false;
                     if (workGiverDef.workType == WorkTypeDefOf.Firefighter) return false;
                 }
+                if (curJob.def.joyKind != null) return true;
                 if (!RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
             }
             return true;
@@ -288,7 +305,7 @@ namespace Maux36.RimPsyche.Relationship
         public static bool TryRedeemRaincheck(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, List<RulePackDef> packs)
         {
             if (!HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
-            if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
+            if (!CanHangoutNow(initiator, recipient)) return false;
 
             bool started = TryExecuteHangout(initiator, recipient, true)
                         || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, true);

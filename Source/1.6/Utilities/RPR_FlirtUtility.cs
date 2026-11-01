@@ -317,11 +317,11 @@ namespace Maux36.RimPsyche.Relationship
         /// Start a hangout now, or promise one. Returns the sentence that describes what happened.
         public static RulePackDef TryHangoutOrRaincheck(Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
-            Log.Message($"TryHangoutOrRaincheck called. CanEverDoActivities:{RPR_InteractionUtility.CanEverDoActivities(init, reci)} CanDoActivitiesNow:{RPR_InteractionUtility.CanDoActivitiesNow(init, reci)} HasValidRaincheck:{RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche)} | ActivitiesOnCoolDown:{RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche)}");
+            Log.Message($"TryHangoutOrRaincheck called. CanEverDoActivities:{RPR_InteractionUtility.CanEverDoActivities(init, reci)} CanHangoutNow:{RPR_InteractionUtility.CanHangoutNow(init, reci)} HasValidRaincheck:{RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche)} | ActivitiesOnCoolDown:{RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche)}");
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
-            if (RPR_InteractionUtility.CanDoActivitiesNow(init, reci) &&
+            if (RPR_InteractionUtility.CanHangoutNow(init, reci) &&
                 RPR_InteractionUtility.TryExecuteHangout(init, reci, true))
             {
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangout;

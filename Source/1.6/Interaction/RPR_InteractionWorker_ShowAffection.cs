@@ -32,10 +32,13 @@ namespace Maux36.RimPsyche.Relationship
             var scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator) * RPR_InteractionUtility.PawnHangoutScheduleFactor(recipient); //0~0.8~1 * 0~0.8~1
             if (scheduleFactor <= 0f) return weight;
             float recencyCalm = Mathf.InverseLerp(AffectionCalmTicks, AffectionCalmExpireTicks, initPsyche.Relationship.GetTickSinceLastRomanticInteractionWith(recipient));
+            Log.Message($"ShowAffection baseweight: {weight} recencyCalm: {recencyCalm}");
             if (recencyCalm <= 0f) return weight;
-            float pull = Mathf.Max(DatePullWeight(initiator, recipient), HookupPullWeight(initiator, recipient));
-            if (pull <= 0f) return weight;
+            Log.Message("ShowAffection calculating pull");
             if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return weight;
+            float datePull = RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche) ? 0f : DatePullWeight(initiator, recipient);
+            float pull = Mathf.Max(datePull, HookupPullWeight(initiator, recipient));
+            if (pull <= 0f) return weight;
             Log.Message($"ShowAffection Considered pull. recencyCalm:{recencyCalm} | pull:{pull} | scheduleFactor:{scheduleFactor} | FinalWeight: {weight + (PullStrength * recencyCalm * pull * scheduleFactor)}");
             //They can do activities, and they have not interacted in a while
             return weight + (PullStrength * recencyCalm * pull * scheduleFactor);
@@ -67,18 +70,18 @@ namespace Maux36.RimPsyche.Relationship
                 ShowAffection(initiator, recipient, extraSentencePacks);
                 return;
             }
-            if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Chance(DirectHookupChance(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
+            Log.Message($"date pull: {DatePullWeight(initiator, recipient)}");
+            if (!RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche) && Rand.Chance(DatePullWeight(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
             {
                 Log.Message($"Case 3");
-                InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
+                InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
             }
-            Log.Message($"date pull: {DatePullWeight(initiator, recipient)}");
-            if (Rand.Chance(DatePullWeight(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
+            if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Chance(HookupChance(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
                 Log.Message($"Case 4");
-                InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;
+                InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
             }
@@ -106,31 +109,38 @@ namespace Maux36.RimPsyche.Relationship
             var sinceTick = RPR_InteractionUtility.TicksSinceLastDateWith(initiator, recipient);
             return Mathf.InverseLerp(LongingStartTicks, LongingFullTicks, sinceTick);
         }
-        public static float HookupPullWeight(Pawn initiator, Pawn recipient) //0~0.75
+        public static float HookupPullWeight(Pawn initiator, Pawn recipient) //0~0.25
         {
             float urgency = HookupUrgency(initiator);
             if (urgency <= 0f) return 0f;
             if (!RPR_LovinUtility.CanHookupNow(initiator, recipient)) return 0f;
             float drive = RPR_LovinUtility.SoftSexdriveFactor(initiator);
-            return 0.75f * Mathf.Clamp01(urgency * drive);
+            return 0.25f * Mathf.Clamp01(urgency * urgency * drive);
         }
         // 0 when not needy, 1 at frustrated. !Sex mods patch point
         public static float HookupUrgency(Pawn pawn) //0~1
         {
             return Mathf.InverseLerp(0.5f, 0f, RPR_LovinUtility.GetSexNeed(pawn)); //Needy at 0.5 (12H past cooldown at prime), frustrated at 0 (24H)
         }
-        private static float DirectHookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.32 at drive 1
+        private static float HookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.56 at drive 1
         {
-            return StraghtToHookupInitiatedChance(initiator) * StraghtToHookupAcceptanceChance(recipient);
+            var result = AskHookupChance(initiator) * AcceptHookupChance(recipient);
+            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} HookupChance: {result}");
+            return result;
         }
-        private static float StraghtToHookupInitiatedChance(Pawn pawn) //0 ~ 0.4 at drive 1
+        private static float AskHookupChance(Pawn pawn) //0 ~ 0.7 at drive 1
         {
             float drive = RPR_LovinUtility.SoftSexdriveFactor(pawn);
-            return Mathf.Clamp01(0.4f * HookupUrgency(pawn) * drive);
+            float urgency = HookupUrgency(pawn);
+            var result = Mathf.Clamp01(0.7f * urgency * urgency * drive);
+            Log.Message($"{pawn.LabelShort} AskHookupChance: {result}");
+            return result;
         }
-        private static float StraghtToHookupAcceptanceChance(Pawn pawn) //0.6 ~ 0.8 at drive 1
+        private static float AcceptHookupChance(Pawn pawn) //0.6 ~ 0.8 at drive 1
         {
-            return 0.8f * Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(pawn));
+            var result = 0.8f * Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(pawn));
+            Log.Message($"{pawn.LabelShort} AcceptHookupChance: {result}");
+            return result;
         }
     }
 }

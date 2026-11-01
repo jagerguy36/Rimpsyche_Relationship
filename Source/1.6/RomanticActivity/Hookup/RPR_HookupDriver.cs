@@ -58,7 +58,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override void ApplyOutcome()
         {
-            Log.Message($"MakeoutLord Applying outcome.");
+            Log.Message($"MakeoutDriver Applying outcome.");
             var partnerDriver = PartnerDriver;
             if (partnerDriver == null) return; //Interrupt job;
             RecordInteraction();

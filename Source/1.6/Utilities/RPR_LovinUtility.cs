@@ -18,6 +18,7 @@ namespace Maux36.RimPsyche.Relationship
         //Hard requirements. !Sex mods patch point
         public static bool CanHookupNow(Pawn pawn, Pawn partner)
         {
+            Log.Message($"CanHookupNow called. {pawn.LabelShort} -> {partner.LabelShort}");
             if (!PawnCanLoveNow(pawn) || !PawnCanLoveNow(partner)) return false;
             if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
@@ -31,6 +32,7 @@ namespace Maux36.RimPsyche.Relationship
         //The proposer wants it enough to suggest a hookup. !Sex mods patch point
         public static bool NeedyForHookup(Pawn pawn)
         {
+            Log.Message($"NeedyForHookup called. {pawn.LabelShort}");
             return GetSexNeed(pawn) <= 0.5f;
         }
         //TODO
