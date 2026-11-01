@@ -1,4 +1,5 @@
 ﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -14,7 +15,8 @@ namespace Maux36.RimPsyche.Relationship
             WatchBuilding,
             BuildingSitAdjacent,
             ViweArt,
-            Billiard
+            Billiard,
+            Skygaze
         }
         private readonly struct Option(JoyGiverDef jg, JobDef j, JoyGiverKind k)
         {
@@ -30,6 +32,7 @@ namespace Maux36.RimPsyche.Relationship
             new( JoyGiverDefOf.Play_Chess, DefOfRPR.RPR_ChessTogether, JoyGiverKind.BuildingSitAdjacent),
             new( JoyGiverDefOf.Play_Poker, DefOfRPR.RPR_PokerTogether, JoyGiverKind.BuildingSitAdjacent),
             new( DefOfRPR.Play_Billiards, DefOfRPR.RPR_BilliardsTogether, JoyGiverKind.Billiard),
+            new( DefOfRPR.Skygaze, DefOfRPR.RPR_SkygazeTogether, JoyGiverKind.Skygaze),
         ];
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
         {
@@ -43,10 +46,6 @@ namespace Maux36.RimPsyche.Relationship
         public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic = false)
         {
             Log.Message("execute called");
-            if (!initiator.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return false;
-            Log.Message("initiator capacities passed");
-            if (!recipient.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return false;
-            Log.Message("recipient capacities passed");
             return TryStartDate(initiator, recipient, isRomantic);
         }
         private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
@@ -107,6 +106,7 @@ namespace Maux36.RimPsyche.Relationship
             if (opt.kind == JoyGiverKind.WatchBuilding) return TryGiveTwoJobsWatchBuilding(opt, a, b);
             if (opt.kind == JoyGiverKind.BuildingSitAdjacent) return TryGiveTwoJobsBuildingSitAdjacent(opt, a, b);
             if (opt.kind == JoyGiverKind.Billiard) return TryGiveTwoJobsBilliards(opt, a, b);
+            if (opt.kind == JoyGiverKind.Skygaze) return TryGiveTwoJobsSkygaze(opt, a, b);
             return (null, null);
         }
         private static readonly List<Thing> tmpCandidates = [];
@@ -199,6 +199,55 @@ namespace Maux36.RimPsyche.Relationship
             }
             tmpCandidates.Clear();
             return (null, null);
+        }
+        private static readonly IntVec3[] SkygazeSideOffsets = [IntVec3.East, IntVec3.West];
+        private static (Job, Job) TryGiveTwoJobsSkygaze(Option opt, Pawn a, Pawn b)
+        {
+            Map map = a.Map;
+            //JoyGiver_Skygaze.TryGiveJob conditions
+            WeatherDef weather = map.weatherManager.curWeather;
+            if (weather.rainRate > 0.1f || weather.preventSkygaze) return (null, null);
+            if (ModsConfig.AnomalyActive && map.gameConditionManager.ConditionIsActive(GameConditionDefOf.UnnaturalDarkness)) return (null, null);
+            if (!JoyUtility.EnjoyableOutsideNow(a) || !JoyUtility.EnjoyableOutsideNow(b)) return (null, null);
+
+            Region root = a.GetRegion();
+            if (root == null) return (null, null);
+            IntVec3 cellB = IntVec3.Invalid;
+            Predicate<IntVec3> cellValidator = c => IsGoodSkygazeCell(c, a, map) && TryFindSkygazePartnerCell(c, b, map, out cellB);
+            Predicate<Region> regionValidator = r => r.Room.PsychologicallyOutdoors && !r.IsForbiddenEntirely(a) && !r.IsForbiddenEntirely(b) && b.CanReach(r.AnyCell, PathEndMode.OnCell, Danger.Deadly) && r.TryFindRandomCellInRegionUnforbidden(a, cellValidator, out _);
+            TraverseParms traverseParms = TraverseParms.For(a);
+            if (!CellFinder.TryFindClosestRegionWith(root, traverseParms, regionValidator, 45, out Region closest)) return (null, null);
+            Region chosen = CellFinder.RandomRegionNear(closest, 14, traverseParms, regionValidator, a);
+            if (!chosen.TryFindRandomCellInRegionUnforbidden(a, cellValidator, out IntVec3 cellA)) return (null, null);
+
+            Log.Message($"TryGiveTwoJobsSkygaze assigning job: {opt.job.defName}. cellA: {cellA} | cellB: {cellB}");
+            Job jobA = JobMaker.MakeJob(opt.job, b, cellA);
+            Job jobB = JobMaker.MakeJob(opt.job, a, cellB);
+            return (jobA, jobB);
+        }
+        private static bool IsGoodSkygazeCell(IntVec3 c, Pawn pawn, Map map)
+        {
+            if (c.Roofed(map) || c.Fogged(map)) return false;
+            if (c.GetTerrain(map)?.avoidWander ?? false) return false; //avoid lying in water, marsh or mud
+            if (!RCellFinder.IsGoodDestinationFor(c, pawn, careAboutDanger: true)) return false;
+            if (!pawn.CanReserveSittableOrSpot(c)) return false;
+            return map.pawnDestinationReservationManager.CanReserve(c, pawn);
+        }
+        private static bool TryFindSkygazePartnerCell(IntVec3 c, Pawn b, Map map, out IntVec3 partnerCell)
+        {
+            Room room = c.GetRoom(map);
+            int first = Rand.Bool ? 0 : 1; //either side
+            for (int k = 0; k < SkygazeSideOffsets.Length; k++)
+            {
+                IntVec3 n = c + SkygazeSideOffsets[(first + k) % SkygazeSideOffsets.Length];
+                if (!n.InBounds(map)) continue;
+                if (n.GetRoom(map) != room) continue;
+                if (!IsGoodSkygazeCell(n, b, map)) continue;
+                partnerCell = n;
+                return true;
+            }
+            partnerCell = IntVec3.Invalid;
+            return false;
         }
 
         private static bool BothCanClaimSlot(Pawn a, Pawn b, Thing building, JobDef jobDef)

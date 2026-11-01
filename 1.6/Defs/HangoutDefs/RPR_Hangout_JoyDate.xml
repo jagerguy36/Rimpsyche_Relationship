@@ -92,4 +92,12 @@
     <joyMaxParticipants>2</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
+
+  <JobDef>
+    <defName>RPR_SkygazeTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_SkygazeTogether_JobDriver</driverClass>
+    <reportString>skygazing together.</reportString>
+    <joyKind>Meditative</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
 </Defs>
