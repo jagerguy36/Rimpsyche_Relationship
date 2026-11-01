@@ -38,12 +38,12 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         partnerDriver.outcomeHandled = outcomeHandled;
                     }
-                    if (!isRomantic || !GoToHookup())
+                    if (!isRomantic || !GoToHookup(out bool partnerSuggests))
                     {
                         partnerDriver?.EndJobWith(JobCondition.Succeeded);
                         return JobCondition.Succeeded;
                     }
-                    if (!StartMakeoutJobs(pawn, Partner))
+                    if (!StartMakeoutJobs(partnerSuggests ? Partner : pawn, partnerSuggests ? pawn : Partner))
                     {
                         partnerDriver?.EndJobWith(JobCondition.Succeeded);
                         return JobCondition.Succeeded;
@@ -170,8 +170,9 @@ namespace Maux36.RimPsyche.Relationship
             if (meanScore < 4f) return 1;
             return 2;
         }
-        public bool GoToHookup()
+        public bool GoToHookup(out bool partnerSuggests)
         {
+            partnerSuggests = false;
             var pawnPsyche = pawn.compPsyche();
             var relationAllowsGoToHookup = (pawnPsyche.TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relationDef));
             Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
@@ -198,6 +199,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
             {
+                partnerSuggests = true;
                 suggestChance = Mathf.Clamp01(partnerSuggest);
                 acceptChance = Mathf.Clamp01((committed ? RPR_LovinUtility.ReceptiveFactor(pawn) : RPR_LovinUtility.DesireFactor(pawn)) * DateHookupFactor(pawnMean));
             }

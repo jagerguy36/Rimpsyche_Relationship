@@ -46,8 +46,11 @@ namespace Maux36.RimPsyche.Relationship
             lovin.defaultCompleteMode = ToilCompleteMode.Never;
             lovin.initAction = delegate
             {
-                Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
-                PsychicBonidng(pawn, Partner);
+                if (isInitiator)
+                {
+                    Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
+                    PsychicBonidng(pawn, Partner);
+                }
             };
             lovin.tickIntervalAction = delegate (int delta)
             {
