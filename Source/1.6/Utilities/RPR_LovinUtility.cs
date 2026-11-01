@@ -116,13 +116,15 @@ namespace Maux36.RimPsyche.Relationship
             return Mathf.Lerp(satisfied, drive, hunger);
         }
         public static Dictionary<int, float> tmpLovinScore = new Dictionary<int, float>();
-        public static DirectPawnRelation ChooseJoinBedPartner(Pawn p)
+        public static DirectPawnRelation ChooseJoinBedPartner(Pawn p, out Building_Bed joinBed)
         {
+            joinBed = null;
             if (!NeedyForHookup(p)) return null;
             Building_Bed homeBed = p.ownership?.OwnedBed;
             var memories = p.needs?.mood?.thoughts?.memories?.Memories;
             float totalWeight = 0f;
             DirectPawnRelation picked = null; //null = home
+            Building_Bed pickedBed = null;
             List<DirectPawnRelation> directRelations = p.relations.DirectRelations;
             bool lovinCounted = false;
             for (int i = 0; i < directRelations.Count; i++)
@@ -132,6 +134,7 @@ namespace Maux36.RimPsyche.Relationship
                 var otherPawn = rel.otherPawn;
                 var opinion = p.relations.OpinionOf(otherPawn);
                 bool isBedPartner = homeBed?.IsOwner(otherPawn) == true;
+                Building_Bed bed = null;
                 if (isBedPartner)
                 {
                     //Bed sharing parter present.
@@ -143,8 +146,10 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (opinion <= 20) continue;
                     if (otherPawn.Faction != Faction.OfPlayer) continue;
-                    Building_Bed bed = otherPawn.CurrentBed();
-                    if (bed == null || bed.Medical || !otherPawn.InBed() || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
+                    bed = otherPawn.CurrentBed();
+                    if (bed == null && otherPawn.CurJob?.def == JobDefOf.LayDown)  //On the way to bed
+                        bed = otherPawn.CurJob.GetTarget(TargetIndex.A).Thing as Building_Bed;
+                    if (bed == null || bed.Medical || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
                     if (!bed.AnyUnownedSleepingSlot) continue;
                     if (!CanHookupNow(p, otherPawn)) continue;
                     if (!CanUseRomanceParterBedNow(bed, p)) continue;
@@ -181,9 +186,14 @@ namespace Maux36.RimPsyche.Relationship
                 if (weight <= 0f) continue;
                 //Reservoir sampling
                 totalWeight += weight;
-                if (Rand.Chance(weight / totalWeight)) picked = rel;
+                if (Rand.Chance(weight / totalWeight))
+                {
+                    picked = rel;
+                    pickedBed = bed;
+                }
             }
             Log.Message($"JoinBed: {p.LabelShort} picked:{(picked == null ? "home" : picked.otherPawn.LabelShort)} totalWeight:{totalWeight}");
+            joinBed = pickedBed;
             return picked;
         }
         public static bool CanUseRomanceParterBedNow(Building_Bed building_Bed, Pawn sleeper)
@@ -308,10 +318,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void KeepLyingDownJoin(this JobDriver driver, TargetIndex bedIndex)
         {
-            driver.AddFinishAction(delegate
+            driver.AddFinishAction(delegate (JobCondition condition)
             {
                 Pawn pawn = driver.pawn;
-                if (!pawn.Drafted)
+                if (condition == JobCondition.Succeeded && !pawn.Drafted)
                 {
                     pawn.jobs.jobQueue.EnqueueFirst(JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, pawn.CurJob.GetTarget(bedIndex)));
                 }

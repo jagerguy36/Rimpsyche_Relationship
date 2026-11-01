@@ -10,28 +10,36 @@ namespace Maux36.RimPsyche.Relationship
     //Follow the vanilla lovin logic.
     public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_SexBase
     {
-        private int ticksLeft;
+        private bool joining;
+        private bool waiting;
         private readonly TargetIndex BedInd = TargetIndex.B;
         private Building_Bed Bed => (Building_Bed)(Thing)job.GetTarget(BedInd);
+        public override void Notify_Starting()
+        {
+            base.Notify_Starting();
+            skipLog = true;
+            joining = Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin;
+        }
+        public override string GetReport()
+        {
+            if (waiting) return "RPR_JoinInBedWaiting".Translate(Partner.Named("PARTNER"));
+            return base.GetReport();
+        }
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
             Log.Message($"{pawn.LabelShort} called TryMakeActivityReservations");
             if (!base.TryMakeActivityReservations(errorOnFailed)) return false;
-            Log.Message($"{pawn.LabelShort} past base");
-            if (pawn.Reserve(Partner, job, 1, -1, null, errorOnFailed))
-            {
-                Log.Message($"{pawn.LabelShort} reserved parter");
-                return pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed);
-            }
-            return false;
+            return pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed);
         }
+        //Outcome handled by the lovin toil's finish action. The base ApplyOutcome shouldn't be called.
+        protected override void ApplyOutcome() { }
         protected override void SetupConditions()
         {
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
             //Joining
-            if (Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin)
+            if (joining)
             {
                 this.KeepLyingDownJoin(BedInd);
             }
@@ -43,16 +51,65 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override IEnumerable<Toil> MakeActivityToils()
         {
-            yield return RPR_LovinUtility.GotoBedAndJoin(BedInd);
+            Toil gotoBed = RPR_LovinUtility.GotoBedAndJoin(BedInd);
+            yield return Toils_Jump.JumpIf(gotoBed, () => !joining || Partner.CurrentBed() == Bed);
+            Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");
+            approach.initAction = delegate
+            {
+                waiting = true;
+                pawn.pather.StartPath(Bed, PathEndMode.Touch);
+            };
+            approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
+            yield return approach;
+            Toil wait = ToilMaker.MakeToil("RPR_JoiningPartnerInBed");
+            wait.defaultCompleteMode = ToilCompleteMode.Delay;
+            wait.defaultDuration = 2500;
+            wait.socialMode = RandomSocialMode.Normal;
+            wait.FailOn(() =>
+            {
+                if (ticksLeftThisToil <= 0) return true;
+                Job partnerJob = Partner.CurJob;
+                return partnerJob?.def != JobDefOf.LayDown || partnerJob.GetTarget(TargetIndex.A).Thing != Bed;
+            });
+            wait.initAction = () =>
+            {
+                job.locomotionUrgency = LocomotionUrgency.Amble;
+            };
+            wait.tickIntervalAction = delegate (int delta)
+            {
+                if (!pawn.pather.Moving && pawn.IsHashIntervalTick(90, delta))
+                {
+                    IntVec3 c = RCellFinder.RandomWanderDestFor(pawn, Bed.Position, 4f, (p, dest, root) => dest.Standable(p.Map) && !dest.IsForbidden(p), Danger.None);
+                    if (c.IsValid && c != pawn.Position)
+                    {
+                        pawn.pather.StartPath(c, PathEndMode.OnCell);
+                    }
+                }
+            };
+            wait.tickAction = delegate
+            {
+                if (!Partner.pather.Moving && Partner.CurrentBed() == Bed)
+                {
+                    job.locomotionUrgency = LocomotionUrgency.Sprint;
+                    ReadyForNextToil();
+                }
+            };
+            wait.AddFinishAction(delegate
+            {
+                waiting = false;
+            });
+            yield return wait;
+            yield return gotoBed;
             Toil toil = ToilMaker.MakeToil("MakeNewToils");
             toil.initAction = delegate
             {
                 //Joining
-                if (Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin)
+                if (joining)
                 {
                     Job newJob = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, pawn, Bed);
                     Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
-                    ticksLeft = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
+                    activityStartTick = Find.TickManager.TicksGame;
+                    durationTicks = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
                     Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
                     PsychicBonidng(pawn, Partner); //TryCreatePsychicBondBetween postfix handles relationship promotion for lovin
                     //Prevent New Lovin toil from starting for 5000 ticks
@@ -62,7 +119,8 @@ namespace Maux36.RimPsyche.Relationship
                 //Joined
                 else
                 {
-                    ticksLeft = 9999999;
+                    activityStartTick = Find.TickManager.TicksGame;
+                    durationTicks = 9999999;
                 }
             };
             toil.defaultCompleteMode = ToilCompleteMode.Instant;
@@ -72,23 +130,12 @@ namespace Maux36.RimPsyche.Relationship
             toil2.FailOn(() => Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin);
             toil2.AddPreTickIntervalAction(delegate (int delta)
             {
-                ticksLeft -= delta;
-                if (ticksLeft <= 0)
-                {
-                    ReadyForNextToil();
-                }
-                else if (pawn.IsHashIntervalTick(100, delta))
+                if (pawn.IsHashIntervalTick(100, delta))
                 {
                     FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
                 }
             });
-            toil2.AddFinishAction(delegate
-            {
-                GiveMemory(pawn, Partner);
-                RecordHistory(pawn, Partner);
-                ApplyTickCooldown(pawn, Partner);
-                PregnancyCheck(pawn, Partner);
-            });
+            AddLovinToilOutcome(toil2, PartnerInd);
             toil2.socialMode = RandomSocialMode.Off;
             yield return toil2;
         }
@@ -96,7 +143,8 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref ticksLeft, "ticksLeft", 0);
+            Scribe_Values.Look(ref joining, "joining", false);
+            Scribe_Values.Look(ref waiting, "waiting", false);
         }
     }
 }

@@ -378,8 +378,8 @@ namespace Maux36.RimPsyche.Relationship
         private static readonly List<Pawn> tmpCheatedOn = [];
         public static void ApplyCheating(Pawn cheater, Pawn newPartner)
         {
-            if (HasAvailablePartnerSlot(cheater)) return;
             if (LovePartnerRelationExists(cheater, newPartner)) return;
+            if (HasAvailablePartnerSlot(cheater)) return;
             tmpCheatedOn.Clear();
             List<DirectPawnRelation> directRelations = cheater.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
