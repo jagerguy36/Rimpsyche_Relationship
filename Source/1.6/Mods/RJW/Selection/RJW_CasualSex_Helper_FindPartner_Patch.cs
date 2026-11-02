@@ -15,9 +15,16 @@ namespace Maux36.RimPsyche.Relationship.RJW
                 foreach (var p in result)  yield return p;
                 yield break;
             }
+            bool pawnColonist = pawn.IsColonist;
+            bool pawnPrisoner = pawn.IsPrisoner;
             foreach (var p in result)
             {
-                if (pawnPsyche.LoversCache.TryGetValue(p.thingIDNumber, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef))
+                bool ourFlow;
+                if (pawnPrisoner && p.IsPrisoner) ourFlow = RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner;
+                else if ((pawnColonist && p.IsPrisoner) || (pawnPrisoner && p.IsColonist)) ourFlow = RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner;
+                else ourFlow = pawnColonist || p.IsColonist;
+
+                if (!ourFlow || (pawnPsyche.LoversCache.TryGetValue(p.thingIDNumber, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)))
                 {
                     yield return p;
                 }
