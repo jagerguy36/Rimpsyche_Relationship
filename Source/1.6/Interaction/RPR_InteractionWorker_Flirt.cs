@@ -9,6 +9,8 @@ namespace Maux36.RimPsyche.Relationship
     //LF+ shuld get their own version of Flirt(Affection) with different set of requirements and chances.
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
+        private const float flirthMaxOpinion = 80f;
+        private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -38,7 +40,7 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"Cannot do it now");
             }
 
-            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(80f, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
+            var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
             //FlirtPacing
             float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Relationship.TicksSinceLastFlirt);
             //Relationship based chance factor
@@ -49,9 +51,11 @@ namespace Maux36.RimPsyche.Relationship
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.3f;
                 else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.3f;
             }
-            relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0f);
+            else
+                relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0f);
 
             //Crush based chance factor
+            //TODO: fading crush factor
             float crushFactor = 1f;
             int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator);
             if (crushId != -1)
@@ -63,7 +67,6 @@ namespace Maux36.RimPsyche.Relationship
 
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }
-        private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
             if (initiator.CurJob?.def == JobDefOf.TryRomance)

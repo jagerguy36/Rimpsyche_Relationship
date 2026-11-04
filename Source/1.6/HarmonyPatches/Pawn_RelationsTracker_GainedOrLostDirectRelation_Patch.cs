@@ -12,7 +12,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             var pawnPsyche = ___pawn.compPsyche();
             if (pawnPsyche?.Enabled != true) return;
-            pawnPsyche.DirtyLoversCache();
+            pawnPsyche?.DirtyLoversCache();
         }
     }
 }
