@@ -10,9 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     {
         public static void Postfix(Pawn ___pawn)
         {
-            var pawnPsyche = ___pawn.compPsyche();
-            if (pawnPsyche?.Enabled != true) return;
-            pawnPsyche?.DirtyLoversCache();
+            ___pawn.compPsyche()?.DirtyLoversCache();
         }
     }
 }

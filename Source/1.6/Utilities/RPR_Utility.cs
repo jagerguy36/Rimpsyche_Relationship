@@ -158,10 +158,8 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
-            if (!TryCullCasualRelations(initiator, out var culledA))
-                initiator.compPsyche()?.EvalShouldTick();
-            if (!TryCullCasualRelations(recipient, out var culledB))
-                recipient.compPsyche()?.EvalShouldTick();
+            TryCullCasualRelations(initiator, out var culledA);
+            TryCullCasualRelations(recipient, out var culledB);
             LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
             TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferLovefriend");
 
@@ -281,10 +279,8 @@ namespace Maux36.RimPsyche.Relationship
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
                 initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
                 initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
-                if(!TryCullCasualRelations(initiator, out culledA))
-                    initiator.compPsyche()?.EvalShouldTick();
-                if(!TryCullCasualRelations(recipient, out culledB))
-                    recipient.compPsyche()?.EvalShouldTick();
+                TryCullCasualRelations(initiator, out culledA);
+                TryCullCasualRelations(recipient, out culledB);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
                 TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferBond");
                 return PromotionStep.NewLovers;
@@ -326,10 +322,10 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
         }
-        private static bool TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
+        private static void TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
         {
             culled = new List<Pawn>();
-            if (HasAvailablePartnerSlot(pawn)) return false;
+            if (HasAvailablePartnerSlot(pawn)) return;
             List<DirectPawnRelation> rels = pawn.relations.DirectRelations;
             var toRemove = new List<DirectPawnRelation>();
             for (int i = 0; i < rels.Count; i++)
@@ -345,10 +341,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (rel.def == DefOfRPR.RPR_Date) TryAddDisappointedThought(partner, pawn);
                 pawn.relations.TryRemoveDirectRelation(rel.def, partner);
                 culled.Add(partner);
-                partner.compPsyche()?.EvalShouldTick();
             }
-            pawn.compPsyche()?.EvalShouldTick();
-            return true;
         }
         private static PlayLogEntry_Interaction LogPromotion(Pawn initiator, Pawn recipient, PromotionStep step, bool isPsychic=false)
         {
