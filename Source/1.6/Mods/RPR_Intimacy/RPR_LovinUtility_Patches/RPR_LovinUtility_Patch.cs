@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using LoveyDoveySexWithEuterpe;
+using RimWorld;
 using Verse;
-using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship.RJW
 {
@@ -61,15 +61,47 @@ namespace Maux36.RimPsyche.Relationship.RJW
         }
     }
 
-    //TODO: check again
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.IdeoAllowsLovin))]
+    public static class RPR_LovinUtility_IdeoAllowsLovin_Patch
+    {
+        public static bool Prefix(ref bool __result, Pawn initiator, Pawn recipient)
+        {
+            __result = !CommonChecks.IdeologyForbidsLovin(initiator, recipient) && !CommonChecks.IdeologyForbidsLovin(recipient, initiator);
+            return false;
+        }
+    }
+
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.CanHookupNow))]
     public static class RPR_LovinUtility_CanHookupNow_Patch
     {
-        public static bool Prefix(ref bool __result, Pawn pawn, Pawn partner)
+        public static void Postfix(ref bool __result, Pawn pawn, Pawn partner)
         {
-            var canPawnLoveNow = SexUtilities.CanEverDoLovin(pawn) && SexUtilities.CanCurrentlyDoLovin(pawn);
-            var partnerGoodForLovin = SexUtilities.IsSuitableLovinPartnerFor(pawn, partner);
-            __result = canPawnLoveNow && partnerGoodForLovin;
+            if (!__result) return;
+            __result = false;
+            //Intimacy's CanEverDoLovin check.
+            if (CommonChecks.HediffsPreventLovin(pawn) || CommonChecks.HediffsPreventLovin(partner)) return;
+            if (CommonChecks.HasNoSexTrait(pawn) || CommonChecks.HasNoSexTrait(partner)) return;
+            if (!CommonChecks.IsOldEnough(pawn) || !CommonChecks.IsOldEnough(partner)) return;
+            if (CommonChecks.IdeoForbidsLovin(pawn) || CommonChecks.IdeoForbidsLovin(partner)) return;
+            //Intimacy's CanCurrentlyDoLovin minus drafted/mental/duty/job checks (checked by interaction condition).
+            if (IntimacyALovinExpansion.settings.disableIntimacyNeedForNonPlayerFactionPawn && (pawn.Faction != Faction.OfPlayer || partner.Faction != Faction.OfPlayer)) return;
+            if (!CommonChecks.IsGenerallyWell(pawn) || !CommonChecks.IsGenerallyWell(partner)) return;
+            if (CommonChecks.HediffsTemporarilyPreventLovin(pawn) || CommonChecks.HediffsTemporarilyPreventLovin(partner)) return;
+            //From IsSuitableLovinPartnerFor
+            if (IntimacyALovinExpansion.settings.limitRepeatedSeductions && SexUtilities.RecentlyTriedToSeduce(pawn, partner)) return;
+            __result = true;
+        }
+    }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.PawnWillingForSteamy))]
+    public static class RPR_LovinUtility_PawnWillingForSteamy_Patch
+    {
+        //Intimacy's IsSuitableLovinPartnerFor minus job checks and vacume check
+        public static bool Prefix(ref bool __result, Pawn initiator, Pawn recipient)
+        {
+            __result = false;
+            float sexDisposition = SexUtilities.SexDisposition(initiator, recipient);
+            if (sexDisposition < IntimacyALovinExpansion.settings.minChanceForSeduction) return false;
+            __result = true;
             return false;
         }
     }
