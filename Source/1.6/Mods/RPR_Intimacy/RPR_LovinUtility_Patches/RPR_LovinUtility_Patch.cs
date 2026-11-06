@@ -3,7 +3,7 @@ using LoveyDoveySexWithEuterpe;
 using RimWorld;
 using Verse;
 
-namespace Maux36.RimPsyche.Relationship.RJW
+namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
 {
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.NeedyForHookup))]
     public static class RPR_LovinUtility_NeedyForHookup_Patch
@@ -92,17 +92,24 @@ namespace Maux36.RimPsyche.Relationship.RJW
             __result = true;
         }
     }
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.PawnWillingForSteamy))]
-    public static class RPR_LovinUtility_PawnWillingForSteamy_Patch
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.InitiatorWillingForSteamy))]
+    public static class RPR_LovinUtility_InitiatorWillingForSteamy_Patch
     {
-        //Intimacy's IsSuitableLovinPartnerFor minus job checks and vacume check
-        public static bool Prefix(ref bool __result, Pawn initiator, Pawn recipient)
+        public static void Postfix(ref bool __result, Pawn initiator, Pawn recipient)
         {
-            __result = false;
-            float sexDisposition = SexUtilities.SexDisposition(initiator, recipient);
-            if (sexDisposition < IntimacyALovinExpansion.settings.minChanceForSeduction) return false;
-            __result = true;
-            return false;
+            if (!__result) return;
+            var canLove = SexUtilities.CanEverDoLovin(initiator) && SexUtilities.CanEverDoLovin(recipient);
+            var relationOkay = !CommonChecks.PairingIsIncestious(initiator, recipient);
+            __result = canLove && relationOkay;
+        }
+    }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.RecipientWillingForSteamy))]
+    public static class RPR_LovinUtility_RecipientWillingForSteamy_Patch
+    {
+        public static void Postfix(ref bool __result, Pawn initiator, Pawn recipient)
+        {
+            if (!__result) return;
+            __result = SexUtilities.SexDisposition(initiator, recipient) >= IntimacyALovinExpansion.settings.minChanceForSeduction;
         }
     }
 }
