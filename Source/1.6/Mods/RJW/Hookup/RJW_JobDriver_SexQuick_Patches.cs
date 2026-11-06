@@ -7,8 +7,9 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(JobDriver_SexQuick), nameof(JobDriver_SexQuick.TryMakePreToilReservations))]
     public static class RJW_JobDriver_SexQuick_TryMakePreToilReservations_Patch
     {
-        public static void Postfix(JobDriver_SexQuick __instance)
+        public static void Postfix(bool __result, JobDriver_SexQuick __instance)
         {
+            if (!__result) return; //Failed reservation.
             var initPsyche = __instance.pawn.compPsyche();
             if (initPsyche == null) { Log.Message($"pawn {__instance.pawn.LabelShort} does not have psyche"); }
             if (initPsyche == null) return;
