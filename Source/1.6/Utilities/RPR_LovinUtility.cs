@@ -35,9 +35,15 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"NeedyForHookup called. {pawn.LabelShort}");
             return GetSexNeed(pawn) <= 0.5f;
         }
-        public static bool PawnWillingForSteamy(Pawn initiator, Pawn recipient)
+        //The initiator would choose a steamy approach. !Sex mods patch point
+        public static bool InitiatorWillingForSteamy(Pawn initiator, Pawn recipient)
         {
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
+        }
+        //The recipient is open to a steamy approach. !Sex mods patch point
+        public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
+        {
+            return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
         }
         public static bool IdeoAllowsLovin(Pawn initiator, Pawn recipient)
         {
