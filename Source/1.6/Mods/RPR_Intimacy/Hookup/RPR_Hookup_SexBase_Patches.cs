@@ -24,4 +24,15 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             return false;
         }
     }
+
+    // JoinInBed still runs ours, so set the wait the way Intimacy's sex does.
+    [HarmonyPatch(typeof(RPR_HookupDriver), nameof(RPR_HookupDriver.ApplyTickCooldown))]
+    public static class RPR_HookupDriver_ApplyTickCooldown_Patch
+    {
+        public static bool Prefix(Pawn pawn)
+        {
+            SexUtilities.GenerateNextCanLovinTick(pawn);
+            return false;
+        }
+    }
 }

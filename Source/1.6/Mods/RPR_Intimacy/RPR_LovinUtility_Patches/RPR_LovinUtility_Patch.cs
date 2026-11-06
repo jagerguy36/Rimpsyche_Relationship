@@ -46,6 +46,16 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
         }
     }
 
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.GetSexdrive))]
+    public static class RPR_LovinUtility_GetSexdrive_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            __result = SexUtilities.GetLovinFrequencyMultiplier(pawn);
+            return false;
+        }
+    }
+
     //TODO: check balance
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.SteamyNeedFactor))]
     public static class RPR_LovinUtility_SteamyNeedFactor_Patch
