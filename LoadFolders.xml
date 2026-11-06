@@ -6,5 +6,6 @@
 		<li>Common</li>
 		<li IfModActive="rim.job.world">Mods/RJW/1.6</li>
 		<li IfModActive="LovelyDovey.Sex.WithEuterpe">Mods/Intimacy/1.6</li>
+		<li IfModActive="LovelyDovey.Sex.WithEuterpe">Mods/Intimacy/Common</li>
 	</v1.6>
 </loadFolders>
