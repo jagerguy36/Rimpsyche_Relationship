@@ -56,7 +56,6 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
         }
     }
 
-    //TODO: check balance
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.SteamyNeedFactor))]
     public static class RPR_LovinUtility_SteamyNeedFactor_Patch
     {

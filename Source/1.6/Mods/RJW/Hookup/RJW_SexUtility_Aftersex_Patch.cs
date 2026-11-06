@@ -14,7 +14,6 @@ namespace Maux36.RimPsyche.Relationship
             //Aftersex runs once per act (initiator's driver), so both sides are handled here. Partners on another map don't find out.
             RPR_Utility.ApplyCheating(props.pawn, props.partner);
             RPR_Utility.ApplyCheating(props.partner, props.pawn);
-            if (!RPR_Utility.CanCreateRomanticRelation(props.pawn, props.partner)) return;
             if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(props.pawn, props.partner)))
                 RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
         }
