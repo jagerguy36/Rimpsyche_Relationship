@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using rjw;
+using rjw.Modules.Attraction;
 using Verse;
 using Verse.AI;
 
@@ -59,9 +60,34 @@ namespace Maux36.RimPsyche.Relationship.RJW
             if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false; // Checks RJW settings. Also does the same thing as above for the partner
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally
             if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
+            if (pawn.needs?.food?.Starving == true || partner.needs?.food?.Starving == true) return false;
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
             if (!RPR_LovinUtility.IdeoAllowsLovin(pawn, partner)) return false; // Not an RJW check, added for consistency.
             return true;
+        }
+    }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.InitiatorWillingForSteamy))]
+    public static class RPR_LovinUtility_InitiatorWillingForSteamy_Patch
+    {
+        public static void Postfix(ref bool __result, Pawn initiator, Pawn recipient)
+        {
+            if (!__result) return;
+            CasualSex_Helper.GetCasualHookupSettingsForPawn(initiator, out float minFuckability, out int minRelationship, out float minAttractiveness);
+            __result = AttractionUtility.Evaluate(initiator, recipient, AttractionPurpose.ForFucking) >= minFuckability
+                && initiator.relations.OpinionOf(recipient) >= minRelationship
+                && initiator.relations.SecondaryRomanceChanceFactor(recipient) >= minAttractiveness;
+        }
+    }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.RecipientWillingForSteamy))]
+    public static class RPR_LovinUtility_RecipientWillingForSteamy_Patch
+    {
+        public static void Postfix(ref bool __result, Pawn initiator, Pawn recipient)
+        {
+            if (!__result) return;
+            CasualSex_Helper.GetCasualHookupSettingsForPawn(recipient, out float minFuckability, out int minRelationship, out float minAttractiveness);
+            __result = AttractionUtility.Evaluate(recipient, initiator, AttractionPurpose.ForFucking) >= minFuckability
+                && recipient.relations.OpinionOf(initiator) >= minRelationship
+                && recipient.relations.SecondaryRomanceChanceFactor(initiator) >= minAttractiveness;
         }
     }
 }
