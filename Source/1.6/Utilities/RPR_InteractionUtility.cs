@@ -19,11 +19,17 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (initiator.Drafted || recipient.Drafted) return false;
             if (initiator.InMentalState || recipient.InMentalState) return false;
-            if (!PawnScheduleAlright(initiator) || !PawnScheduleAlright(recipient)) return false;
+            //Player-ordered romance ignores scheudle and interruption check for the ordered pawn
+            bool ordered = IsOrderedToRomance(initiator, recipient);
+            if ((!ordered && !PawnScheduleAlright(initiator)) || !PawnScheduleAlright(recipient)) return false;
             if (!PawnDutyAlright(initiator) || !PawnDutyAlright(recipient)) return false;
-            if (!PawnCanBeInterrupted(initiator) || !PawnCanBeInterrupted(recipient)) return false;
+            if ((!ordered && !PawnCanBeInterrupted(initiator)) || !PawnCanBeInterrupted(recipient)) return false;
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
+        }
+        public static bool IsOrderedToRomance(Pawn initiator, Pawn recipient)
+        {
+            return initiator.CurJob is Job curJob && curJob.def == JobDefOf.TryRomance && curJob.targetA.Pawn == recipient;
         }
         //public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         //{
