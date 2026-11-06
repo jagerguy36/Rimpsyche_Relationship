@@ -35,9 +35,7 @@ namespace Maux36.RimPsyche.Relationship
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
-            var relationship = initiator.compPsyche().Relationship;
-            relationship.crushEndTick = durationTick + Find.TickManager.TicksGame;
-            relationship.crushPawnIdNumber = recipient.thingIDNumber;
+            initiator.compPsyche().Relationship.RegisterCrush(recipient, durationTick);
             if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
             {
                 letterLabel = "RPR_LetterLabelSmitten".Translate();
