@@ -140,6 +140,12 @@ namespace Maux36.RimPsyche.Relationship
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
             pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
             Partner.needs.mood.thoughts.memories.TryGainMemory(reciTthought, pawn);
+            if (isRomantic)
+            {
+                //ROR dates: 0.02. 0 (bad) ~ 0.02 (perfect).
+                pawn.compPsyche()?.Sexuality.IncrementRelationshipWith(Partner, 0.005f * initStage);
+                Partner.compPsyche()?.Sexuality.IncrementRelationshipWith(pawn, 0.005f * reciStage);
+            }
             if (totalCount < MinConversationsToJudge || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after.
             float meanScore = 0.5f * (pawnScore + partnerScore) / totalCount;
 

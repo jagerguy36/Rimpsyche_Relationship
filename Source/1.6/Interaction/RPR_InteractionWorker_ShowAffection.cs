@@ -96,6 +96,9 @@ namespace Maux36.RimPsyche.Relationship
             if (positive)
             {
                 logDef = DefOfRPR.RPR_RomanticInteraction_Affection;
+                //ROR kiss and pillow talk gives around 0.007.
+                initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0.007f);
+                recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0.007f);
                 //RPR_Utility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_AffectionateMoment, 1f);
                 //RPR_Utility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_AffectionateMoment, 1f);
             }
