@@ -352,6 +352,8 @@ namespace Maux36.RimPsyche.Relationship
                 var partner = rel.otherPawn;
                 if (rel.def == DefOfRPR.RPR_Date) TryAddDisappointedThought(partner, pawn);
                 pawn.relations.TryRemoveDirectRelation(rel.def, partner);
+                pawn.compPsyche()?.Sexuality.ClampRelationshipWith(partner, 0.05f);
+                partner.compPsyche()?.Sexuality.ClampRelationshipWith(pawn, 0.05f);
                 culled.Add(partner);
             }
         }
