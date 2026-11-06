@@ -10,8 +10,8 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
         public static void Postfix(Pawn initiator, Pawn recipient, bool positive)
         {
             if (!positive) return;
-            CommonChecks.TryGainSocialIntimacy(initiator, 0.02f);
-            CommonChecks.TryGainSocialIntimacy(recipient, 0.02f);
+            CommonChecks.TryGainSocialIntimacy(initiator, 0.03f);
+            CommonChecks.TryGainSocialIntimacy(recipient, 0.03f);
         }
     }
     [HarmonyPatch(typeof(RPR_FlirtUtility), nameof(RPR_FlirtUtility.ResolveSuccess))]
