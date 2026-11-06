@@ -335,7 +335,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
             });
         }
-        //Vanilla Code Reference
+        //Vanilla Code Reference. Sexuality transpiles this by name.
         public static int GenerateRandomMinTicksToNextLovin(Pawn pawn)
         {
             if (DebugSettings.alwaysDoLovin)
