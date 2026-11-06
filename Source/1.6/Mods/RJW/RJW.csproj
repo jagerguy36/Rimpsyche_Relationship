@@ -72,7 +72,7 @@
     <Compile Include="Hookup\RJW_SexUtility_Aftersex_Patch.cs" />
     <Compile Include="Hookup\RPR_Hookup_MakeoutWorker_Patch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="RPR_LovinUtility_WantsAndCanDoLovin_Patch.cs" />
+    <Compile Include="RPR_LovinUtility_Patches\RPR_LovinUtility_Patch.cs" />
     <Compile Include="Selection\RJW_CasualSex_Helper_FindPartner_Patch.cs" />
   </ItemGroup>
   <ItemGroup>
