@@ -296,6 +296,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void ResolveSuccess(Pawn init, Pawn reci, List<RulePackDef> packs, RulePackDef sentence, InteractionDef logDef)
         {
+            reci.compPsyche()?.Sexuality.IncrementRelationshipWith(init, 0f);
             packs.Add(sentence);
             RPR_Utility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedWith_Initiator);
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient);

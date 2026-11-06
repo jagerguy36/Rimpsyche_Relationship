@@ -100,6 +100,9 @@ namespace Maux36.RimPsyche.Relationship
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                 return;
             }
+            reciPsyche.Sexuality.LearnOrientationOf(initiator);
+            if (initiator.CurJob?.def == JobDefOf.TryRomance) initPsyche.Sexuality.LearnOrientationOf(recipient);
+            else initPsyche.Sexuality.IncrementRelationshipWith(recipient, 0f);
             float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
             InteractionDef logDef = isSweet ? DefOfRPR.RPR_RomanticInteraction_SweetFlirt : DefOfRPR.RPR_RomanticInteraction_SteamyFlirt;
 

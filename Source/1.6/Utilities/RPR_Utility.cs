@@ -124,6 +124,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             Messages.Message("Became Sweethearts", MessageTypeDefOf.NeutralEvent);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
+            initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
+            recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
             initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
         }
@@ -131,6 +133,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             Messages.Message("Became Lovebuddies", MessageTypeDefOf.NeutralEvent);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
+            initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
+            recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
             initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
         }
@@ -285,6 +289,8 @@ namespace Maux36.RimPsyche.Relationship
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
                 initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
                 initiator.relations.AddDirectRelation(PawnRelationDefOf.Lover, recipient);
+                initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
+                recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
                 TryCullCasualRelations(initiator, out culledA);
                 TryCullCasualRelations(recipient, out culledB);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
