@@ -12,7 +12,7 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
     {
         public static bool Prefix(ref Job __result, Building_Bed bed, Pawn partner)
         {
-            __result = Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
+            __result = Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.JoinInBedReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
             return false;
         }
     }

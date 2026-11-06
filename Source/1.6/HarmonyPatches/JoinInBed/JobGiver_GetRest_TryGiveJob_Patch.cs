@@ -46,7 +46,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static Job TryGiveJoinInBedJob(Building_Bed bed, Pawn pawn, Pawn partner)
         {
-            if (Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(partner))))
+            if (Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.JoinInBedReceptiveFactor(partner))))
             {
                 return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, partner, bed);
             }

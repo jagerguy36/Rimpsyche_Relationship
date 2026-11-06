@@ -108,13 +108,20 @@ namespace Maux36.RimPsyche.Relationship
             return Mathf.Lerp(satisfied, drive, hunger);
         }
         private const float ReceptiveDrop = 0.25f;
-        public static float ReceptiveFactor(Pawn pawn) //Committed partners. 0.75~1 at drive 1
+        public static float ReceptiveFactor(Pawn pawn)
         {
-            float rawDrive = GetSexdrive(pawn);
+            return ReceptiveFactor(pawn, GetSexdrive(pawn));
+        }
+        public static float ReceptiveFactor(Pawn pawn, float rawDrive) //Committed partners. 0.75~1 at drive 1
+        {
             float drive = 2f * rawDrive / (rawDrive + 1f);
             float hunger = 1f - GetSexNeed(pawn);
             float satisfied = Mathf.Clamp(drive - ReceptiveDrop, 0f, 1f - ReceptiveDrop);
             return Mathf.Lerp(satisfied, drive, hunger);
+        }
+        public static float JoinInBedReceptiveFactor(Pawn partner)
+        {
+            return ReceptiveFactor(partner);
         }
         public static Dictionary<int, float> tmpLovinScore = new Dictionary<int, float>();
         public static DirectPawnRelation ChooseJoinBedPartner(Pawn p, out Building_Bed joinBed)
