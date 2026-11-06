@@ -89,6 +89,7 @@
     <Compile Include="Interaction\RPR_InteractionWorker_ShowAffection.cs" />
     <Compile Include="Jobs\RPR_JobDriver_AwaitPawn.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBedLovin.cs" />
+    <Compile Include="Jobs\RPR_JobDriver_JoinInBedEntry.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBed.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HorseshoesTogether_Jobdriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_WatchBuilding_BaseDriver.cs" />

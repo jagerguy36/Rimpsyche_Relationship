@@ -16,6 +16,13 @@
   </JobDef>
 
   <JobDef>
+    <defName>RPR_JoinInBedEntry</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBedEntry</driverClass>
+    <reportString>joining in bed.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
       <defName>RPR_AwaitPawn</defName>
       <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_AwaitPawn</driverClass>
       <reportString>going for a hookup.</reportString>

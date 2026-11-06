@@ -49,6 +49,12 @@ namespace Maux36.RimPsyche.Relationship
         {
             return BedUtility.WillingToShareBed(initiator, recipient);
         }
+        //JoinInBed mod compat entrypoint.
+        //Start its own job. Start the partner's job first and the joiner's.
+        public static bool StartJoinInBedSex(Pawn joiner, Pawn partner, Building_Bed bed)
+        {
+            return false;
+        }
         // !Sex mods patch point
         public static float GetSexNeed(Pawn pawn)
         {
