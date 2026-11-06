@@ -78,6 +78,7 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
             }
+            // Initiator -> Recipient, so not WantsAndCanDoLovin
             if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Chance(HookupChance(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
                 Log.Message($"Case 4");
