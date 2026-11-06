@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using LoveyDoveySexWithEuterpe;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
@@ -28,6 +29,20 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
                 return false;
             }
             __result = true;
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(RPR_InteractionWorker_ShowAffection), nameof(RPR_InteractionWorker_ShowAffection.HookupUrgency))]
+    public static class RPR_InteractionWorker_ShowAffection_HookupUrgency_Patch
+    {
+        public static bool Prefix(ref float __result, Pawn pawn)
+        {
+            Need_Intimacy need_Intimacy = pawn.needs.TryGetNeed<Need_Intimacy>();
+            //No need: fall back to our own rule.
+            if (need_Intimacy == null) return true;
+            float needyBound = CommonChecks.IsNeedy(pawn) ? 0.9f : 0.7f; // where pawns start seeking lovin
+            __result = Mathf.InverseLerp(needyBound, 0.2f, need_Intimacy.CurLevelPercentage);
             return false;
         }
     }
