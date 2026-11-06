@@ -73,7 +73,7 @@
     <Compile Include="SocialIntimacyGain\Interaction_SocialIntimacy_Patches.cs" />
     <Compile Include="Hookup\JobDriver_Sex_Patches.cs" />
     <Compile Include="Hookup\RPR_Hookup_LovinWorker_TryStartHookup_Patch.cs" />
-    <Compile Include="Hookup\RPR_Hookup_SexBase_Patches.cs" />
+    <Compile Include="Hookup\JoinInBed_Patches.cs" />
     <Compile Include="Hookup\SexUtilities_ApplyLovinThoughts_Patch.cs" />
     <Compile Include="Hookup\SexUtilities_IsCurrentlyDoingLovin_Patch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
