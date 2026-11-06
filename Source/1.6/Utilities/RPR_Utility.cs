@@ -49,6 +49,12 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
+        //anything colonist related. Or prisoner-prisoner when the setting is on.
+        public static bool IsOurRelationFlow(Pawn pawn, Pawn other)
+        {
+            if (pawn.IsPrisoner && other.IsPrisoner) return RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner;
+            return pawn.IsColonist || other.IsColonist;
+        }
         public static bool CanCreateRomanticRelation(Pawn first, Pawn second)
         {
             bool firstColonist = first.IsColonist;
