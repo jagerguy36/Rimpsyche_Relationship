@@ -1,11 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.6.11819.183 stable
+VisualStudioVersion = 18.6.11819.183
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Rimpsyche_Relationship", "Rimpsyche_Relationship.csproj", "{E688DE5A-FD1C-4E01-B9DF-23E4AB517F78}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RJW", "Mods\RJW\RJW.csproj", "{C29465A0-B8F2-4570-99B9-78C16F4CCFFB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RPR_Intimacy", "Mods\RPR_Intimacy\RPR_Intimacy.csproj", "{B4813057-6BE1-4D61-9858-0F8AC61B61EC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{C29465A0-B8F2-4570-99B9-78C16F4CCFFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C29465A0-B8F2-4570-99B9-78C16F4CCFFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C29465A0-B8F2-4570-99B9-78C16F4CCFFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
