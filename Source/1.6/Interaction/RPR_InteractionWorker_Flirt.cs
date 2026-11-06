@@ -151,7 +151,7 @@ namespace Maux36.RimPsyche.Relationship
             float rand = Rand.Value;
 
             //Failure Case
-            if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
+            if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.PawnWillingForSteamy(recipient, initiator)))
             {
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);

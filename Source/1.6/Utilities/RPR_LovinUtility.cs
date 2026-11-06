@@ -35,20 +35,9 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"NeedyForHookup called. {pawn.LabelShort}");
             return GetSexNeed(pawn) <= 0.5f;
         }
-        //TODO
-        //Vanilla criteria: pawn should be willing to attempt romance to other pawn
-        //?? baseRomSuccessChance > RimPsycheSexualitySettings.minRelAttraction;
-        //RJW/Intimacy crietria: willing to engage in their system w/o need consideration.
-        public static bool InitiatorWillingForSteamy(Pawn initiator, Pawn recipient)
+        public static bool PawnWillingForSteamy(Pawn initiator, Pawn recipient)
         {
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
-        }
-        public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
-        {
-            //IdeoAllowsLovin should be technically checked
-            //But since RecipientWillingForSteamy is only used for flirt, and the steamy scoring before already checks this, so skipping it for performance reason.
-            //if (!IdeoAllowsLovin(initiator, recipient)) return false;
-            return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
         }
         public static bool IdeoAllowsLovin(Pawn initiator, Pawn recipient)
         {
