@@ -74,4 +74,19 @@ namespace Maux36.RimPsyche.Relationship
             });
         }
     }
+    // With RJW override_lovin off, JoinInBed lovin runs under RJW. So it should be patched to match RJW handling vanilla lovin (patch_lovin.cs)
+    // RJW aftersex and sex need satisfaction, and RJW's pregnancy handling
+    [HarmonyPatch(typeof(RPR_Hookup_SexBase), nameof(RPR_Hookup_SexBase.PregnancyCheck))]
+    public static class RJW_RPR_Hookup_SexBase_PregnancyCheck_Patch
+    {
+        public static bool Prefix(RPR_Hookup_SexBase __instance, Pawn pawn, Pawn partner)
+        {
+            SexProps props = SexUtility.SelectSextype(pawn, partner, false, false);
+            props.isRevese = props.interaction.HasInteractionTag(SexInteractionTag.Reverse);
+            props.isCoreLovin = true; // Makes RJW's Aftersex run its impregnation.
+            if (__instance.isInitiator) SexUtility.ProcessSex(props); // Once per act. Records, trait gain, pregnancy etc.
+            SexUtility.SatisfyPersonal(props); // Each pawn's driver satisfies its own pawn.
+            return !(PregnancyHelper.HumanlikePregnancyPossible(pawn, partner) && xxx.is_human(pawn) && xxx.is_human(partner)); //This condition means RJW's Aftersex didn't run its impregnation, so vanilla impregnation should run.
+        }
+    }
 }
