@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using RimWorld;
 using rjw;
 using rjw.Modules.Attraction;
 using Verse;
@@ -54,6 +55,9 @@ namespace Maux36.RimPsyche.Relationship.RJW
         }
         public static bool RJW_CanHookupNow(Pawn pawn, Pawn partner)
         {
+            // RJW's casual hookup switches for single pawns.
+            bool switchesBlock = !RJWHookupSettings.HookupsEnabled || !RJWHookupSettings.QuickHookupsEnabled || (pawn.IsFreeColonist && !RJWHookupSettings.ColonistsCanHookup && !RJWSettings.WildMode);
+            if (switchesBlock && !LovePartnerRelationUtility.LovePartnerRelationExists(pawn, partner)) return false;
             if (!pawn.HasParts()) return false; // For some reason RJW only checks this for the initiator.
             //if (!SexUtility.ReadyForHookup(pawn)) return false; // 1. checks the timetable, if it is work time follow the mod setting. 2 stops excessive scan in RJW. >> Not needed here because our scehdule check does not allow work time anyway and our approach is based on interaction.
             if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false; // canLovinTick check with Need Overriding
