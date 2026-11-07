@@ -23,7 +23,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
     {
         public static bool Prefix(ref float __result, Pawn pawn)
         {
-            __result = xxx.get_sex_drive(pawn); // TODO: look into rjw sex drive and Biotech libido again. +) age??
+            __result = xxx.get_sex_drive(pawn); // SexFrequency stat: fertility(age + etc), race, hunger etc. No Biotech libido gene effect though
             return false;
         }
     }
