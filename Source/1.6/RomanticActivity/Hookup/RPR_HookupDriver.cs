@@ -20,6 +20,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             durationTicks = (int)(1500f * Rand.Range(0.5f, 1.5f));
         }
+        //Each driver calls its own outcome
         public virtual void AddLovinToilOutcome(Toil lovin, TargetIndex PartnerInd)
         {
             lovin.AddFinishAction(delegate
