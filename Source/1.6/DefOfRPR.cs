@@ -52,7 +52,7 @@ namespace Maux36.RimPsyche.Relationship
         public static ThoughtDef RPR_DateChoseSomeoneElse;
         public static ThoughtDef RPR_MoveInDeclined;
         public static ThoughtDef RPR_WentNowhere;
-        //public static ThoughtDef RPR_AffectionateMoment;
+        public static ThoughtDef RPR_AffectionateMoment;
 
         public static RPR_HangoutDef RPR_SeatedDateHangout;
         public static RPR_HangoutDef RPR_JoyDateHangout;

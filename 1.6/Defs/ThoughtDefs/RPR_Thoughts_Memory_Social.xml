@@ -145,6 +145,38 @@
   </ThoughtDef>
 
   <ThoughtDef>
+    <defName>RPR_AffectionateMoment</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>3</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>affectionate moment</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_AffectionateMomentMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_AffectionateMomentMood</defName>
+    <durationDays>1</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.8</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>affectionate moment</label>
+        <description>We shared a tender moment. It's nice to feel close to someone.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
     <defName>RPR_HadDate</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
