@@ -79,6 +79,7 @@
     <Compile Include="HarmonyPatches\LoveFriendPatches\SpouseRelationUtility_GetHistoryEventForSpouseAndFianceCountPlusOne_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\SpouseRelationUtility_GetLoveRelations_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_RomanceAttemptPartnerFactor_Patch.cs" />
+    <Compile Include="HarmonyPatches\InteractionWorker_RomanceAttempt_ExistingRelation_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\LovePartnerRelationUtility_LovePartnerRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\ThoughtWorker_Affair_CurrentSocialStateInternal_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\Hediff_PsychicLove_Notify_RelationAdded_Patch.cs" />
