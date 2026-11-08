@@ -10,16 +10,28 @@ namespace Maux36.RimPsyche.Relationship.RJW
     {
         static IEnumerable<Pawn> Postfix(IEnumerable<Pawn> result, Pawn pawn)
         {
-            if (!RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection || pawn.compPsyche() is not { } pawnPsyche)
+            // Nymphos look for anyone.
+            if (!RimpsycheRelationshipSettings.RPR_RJW_IntegrateSelection || xxx.is_nympho(pawn))
             {
                 foreach (var p in result)  yield return p;
                 yield break;
             }
+            var pawnPsyche = pawn.compPsyche();
+            bool pawnHasPsyche=  pawnPsyche != null;
             foreach (var p in result)
             {
-                if (!RPR_Utility.IsOurRelationFlow(pawn, p) || (pawnPsyche.LoversCache.TryGetValue(p.thingIDNumber, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)))
+                if (!RPR_Utility.IsOurRelationFlow(pawn, p))
                 {
                     yield return p;
+                    continue;
+                }
+                if (pawnHasPsyche)
+                {
+                    if (pawnPsyche.TryGetRomanticRelationDef(p, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) yield return p;
+                }
+                else
+                {
+                    if (p.compPsyche().TryGetRomanticRelationDef(pawn, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) yield return p;
                 }
             }
         }

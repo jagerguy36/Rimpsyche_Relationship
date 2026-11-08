@@ -49,11 +49,23 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
-        //anything colonist related. Or prisoner-prisoner when the setting is on.
+        public static bool CanSocialInteract(Pawn pawn, Faction faction)
+        {
+            if (pawn.Faction == null || pawn.Faction != faction) return false;
+            return !pawn.HostileTo(faction);
+        }
+        // Either pawn forms relations through flirt.
         public static bool IsOurRelationFlow(Pawn pawn, Pawn other)
         {
-            if (pawn.IsPrisoner && other.IsPrisoner) return RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner;
-            return pawn.IsColonist || other.IsColonist;
+            return FormsRelationsThroughFlirt(pawn) || FormsRelationsThroughFlirt(other);
+        }
+        private static bool FormsRelationsThroughFlirt(Pawn pawn)
+        {
+            if (pawn.compPsyche()?.Enabled != true) return false;
+            if (pawn.IsColonist) return true;
+            if (!pawn.IsPrisoner) return false; //Non-colonist non-prisoner pawns cannot form relationship
+            if (RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner) return true;
+            return RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner && CanSocialInteract(pawn, Faction.OfPlayer);
         }
         public static bool CanCreateRomanticRelation(Pawn first, Pawn second)
         {
