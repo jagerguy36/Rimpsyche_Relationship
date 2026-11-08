@@ -50,6 +50,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
             }
             else
             {
+                //Join in bed lovin which is considered vanilla lovin
                 if (!SexUtility.ReadyForLovin(partner) && !xxx.is_hornyorfrustrated(partner)) return false; // CanTargetHookup without hookup check (join in bed is considered bed lovin, not hookup)
                 if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             }
@@ -60,6 +61,16 @@ namespace Maux36.RimPsyche.Relationship.RJW
             if (pawn.needs?.food?.Starving == true || partner.needs?.food?.Starving == true) return false;
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
             if (!RPR_LovinUtility.IdeoAllowsLovin(pawn, partner)) return false; // Not an RJW check, added for consistency.
+            // RJW's check, run for all lovin except vanilla lovin (even when override is on).
+            if (!joinInBed)
+            {
+                if (!AttractionUtility.IsGenderOk(pawn, partner) || !AttractionUtility.IsGenderOk(partner, pawn)) return false; // RJW's gender settings
+                if (!AttractionUtility.IsAgeOk(pawn, partner)) return false; // a youth and an adult only as love partners
+                if (!xxx.is_healthy_enough(pawn) && !xxx.is_psychopath(pawn)) return false;
+                if (!xxx.is_healthy_enough(partner) && !xxx.is_psychopath(partner)) return false;
+                if (!xxx.is_not_dying(partner) && !xxx.is_psychopath(pawn) && !xxx.is_rapist(pawn) && !xxx.is_bloodlust(pawn)) return false;
+                if (!xxx.is_not_dying(pawn) && !xxx.is_psychopath(partner) && !xxx.is_rapist(partner) && !xxx.is_bloodlust(partner)) return false;
+            }
             return true;
         }
     }
