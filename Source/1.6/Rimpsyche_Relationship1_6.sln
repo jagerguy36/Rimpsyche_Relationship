@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RJW", "Mods\RJW\RJW.csproj"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RPR_Intimacy", "Mods\RPR_Intimacy\RPR_Intimacy.csproj", "{B4813057-6BE1-4D61-9858-0F8AC61B61EC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RPR_ROR", "Mods\RPR_ROR\RPR_ROR.csproj", "{94DB3765-8CE8-4696-9E2D-8E287095AD82}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B4813057-6BE1-4D61-9858-0F8AC61B61EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94DB3765-8CE8-4696-9E2D-8E287095AD82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94DB3765-8CE8-4696-9E2D-8E287095AD82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94DB3765-8CE8-4696-9E2D-8E287095AD82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94DB3765-8CE8-4696-9E2D-8E287095AD82}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
