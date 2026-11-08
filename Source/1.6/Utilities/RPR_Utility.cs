@@ -407,6 +407,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (other == newPartner || other.Destroyed || other.Dead) continue;
                 if (other.MapHeld != cheater.MapHeld) continue; // Partners away from the cheater's map don't find out. (Maybe expose this to settings?)
                 if (!RelationshipDatabase.CommittedRelationsHash.Contains(directRelations[i].def)) continue;
+                if (ModsConfig.IdeologyActive && other.Ideo?.HasPrecept(DefOfRPR.Lovin_FreeApproved) == true) continue;
                 var memories = other.needs?.mood?.thoughts.memories;
                 if (memories == null) continue;
                 // One mood thought per cheater: each act renews it instead of stacking a second one.
