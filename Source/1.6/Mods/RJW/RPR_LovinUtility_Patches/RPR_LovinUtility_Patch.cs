@@ -1,5 +1,4 @@
 ﻿using HarmonyLib;
-using RimWorld;
 using rjw;
 using rjw.Modules.Attraction;
 using Verse;
@@ -34,22 +33,30 @@ namespace Maux36.RimPsyche.Relationship.RJW
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.CanHookupNow))]
     public static class RPR_LovinUtility_CanHookupNow_Patch
     {
-        public static bool Prefix(ref bool __result, Pawn pawn, Pawn partner)
+        public static bool Prefix(ref bool __result, Pawn pawn, Pawn partner, bool joinInBed)
         {
-            __result = RJW_CanHookupNow(pawn, partner);
+            __result = RJW_CanHookupNow(pawn, partner, joinInBed);
             return false;
         }
-        public static bool RJW_CanHookupNow(Pawn pawn, Pawn partner)
+        public static bool RJW_CanHookupNow(Pawn pawn, Pawn partner, bool joinInBed)
         {
-            // RJW's casual hookup switches for single pawns.
-            bool switchesBlock = !RJWHookupSettings.HookupsEnabled || !RJWHookupSettings.QuickHookupsEnabled || (pawn.IsFreeColonist && !RJWHookupSettings.ColonistsCanHookup && !RJWSettings.WildMode);
-            if (switchesBlock && !LovePartnerRelationUtility.LovePartnerRelationExists(pawn, partner)) return false;
+            if (!joinInBed)
+            {
+                // RJW's hookup switches
+                if (!RJWHookupSettings.HookupsEnabled) return false;
+                if (!RJWHookupSettings.QuickHookupsEnabled) return false; // Our hookups are RJW quickies.
+                if (pawn.IsFreeColonist && !RJWHookupSettings.ColonistsCanHookup && !RJWSettings.WildMode) return false;
+                if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false;
+            }
+            else
+            {
+                if (!SexUtility.ReadyForLovin(partner) && !xxx.is_hornyorfrustrated(partner)) return false; // CanTargetHookup without hookup check (join in bed is considered bed lovin, not hookup)
+                if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
+            }
             if (!pawn.HasParts()) return false; // For some reason RJW only checks this for the initiator.
             //if (!SexUtility.ReadyForHookup(pawn)) return false; // 1. checks the timetable, if it is work time follow the mod setting. 2 stops excessive scan in RJW. >> Not needed here because our scehdule check does not allow work time anyway and our approach is based on interaction.
-            if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false; // canLovinTick check with Need Overriding
-            if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false; // Checks RJW settings. Also does the same thing as above for the partner
+            if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false; // Initiator side check per rjw rule. canLovinTick check with Need Overriding
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally
-            if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             if (pawn.needs?.food?.Starving == true || partner.needs?.food?.Starving == true) return false;
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
             if (!RPR_LovinUtility.IdeoAllowsLovin(pawn, partner)) return false; // Not an RJW check, added for consistency.

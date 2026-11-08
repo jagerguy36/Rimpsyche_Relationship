@@ -16,7 +16,7 @@ namespace Maux36.RimPsyche.Relationship
             return true;
         }
         //Hard requirements. !Sex mods patch point
-        public static bool CanHookupNow(Pawn pawn, Pawn partner)
+        public static bool CanHookupNow(Pawn pawn, Pawn partner, bool joinInBed = false)
         {
             Log.Message($"CanHookupNow called. {pawn.LabelShort} -> {partner.LabelShort}");
             if (!PawnCanLoveNow(pawn) || !PawnCanLoveNow(partner)) return false;
@@ -159,7 +159,7 @@ namespace Maux36.RimPsyche.Relationship
                         bed = otherPawn.CurJob.GetTarget(TargetIndex.A).Thing as Building_Bed;
                     if (bed == null || bed.Medical || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
                     if (!bed.AnyUnownedSleepingSlot) continue;
-                    if (!CanHookupNow(p, otherPawn)) continue;
+                    if (!CanHookupNow(p, otherPawn, joinInBed: true)) continue;
                     if (!CanUseRomanceParterBedNow(bed, p)) continue;
                 }
                 if (!lovinCounted)
