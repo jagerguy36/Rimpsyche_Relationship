@@ -14,8 +14,12 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             if (!RimpsycheRelationshipSettings.RPR_Intimacy_IntegrateSelection) return true;
             Pawn initiator = context.FirstSelectedPawn;
             if (initiator == null || partner == null || initiator == partner) return true;
-            if (initiator.compPsyche() is not { } initPsyche || partner.compPsyche() == null) return true;
-            if (initPsyche.LoversCache.TryGetValue(partner.thingIDNumber, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) return true;
+            if (!RPR_Utility.IsOurRelationFlow(initiator, partner)) return true;
+            PawnRelationDef relDef;
+            bool hasRelation = initiator.compPsyche() is { } initPsyche
+                ? initPsyche.TryGetRomanticRelationDef(partner, out relDef)
+                : partner.compPsyche().TryGetRomanticRelationDef(initiator, out relDef);
+            if (hasRelation && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) return true;
             __result = new FloatMenuOption("SEX_CannotSeduce".Translate(partner.LabelShort) + "RPR_Intimacy_SeduceNotPartners".Translate(), null, MenuOptionPriority.DisabledOption);
             return false;
         }

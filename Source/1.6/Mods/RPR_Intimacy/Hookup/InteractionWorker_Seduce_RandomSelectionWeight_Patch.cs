@@ -15,8 +15,7 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
                 return false;
             }
             if (!RimpsycheRelationshipSettings.RPR_Intimacy_IntegrateSelection) return true;
-            //Pairs our flirt/Show Affection covers skip Intimacy seduce
-            if (initiator.compPsyche()?.Enabled != true || recipient.compPsyche()?.Enabled != true) return true;
+            if (!RPR_Utility.IsOurRelationFlow(initiator, recipient)) return true; //Pairs in our relation flow skip Intimacy seduce
             __result = 0f;
             return false;
         }

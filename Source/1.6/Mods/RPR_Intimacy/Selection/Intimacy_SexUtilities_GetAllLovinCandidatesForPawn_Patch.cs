@@ -12,12 +12,25 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
     {
         public static void Postfix(ref List<Pawn> __result, Pawn asker) 
         {
-            if (!RimpsycheRelationshipSettings.RPR_Intimacy_IntegrateSelection || asker.compPsyche() is not { } askerPsyche) return;
+            if (!RimpsycheRelationshipSettings.RPR_Intimacy_IntegrateSelection) return;
+            var askerPsyche = asker.compPsyche();
+            bool askerHasPsyche = askerPsyche != null;
             var filtered = new List<Pawn>(__result.Count);
             foreach (var candidate in __result)
             {
-                if (candidate.compPsyche() == null || (askerPsyche.LoversCache.TryGetValue(candidate.thingIDNumber, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)))
+                if (!RPR_Utility.IsOurRelationFlow(asker, candidate))
+                {
                     filtered.Add(candidate);
+                    continue;
+                }
+                if (askerHasPsyche)
+                {
+                    if (askerPsyche.TryGetRomanticRelationDef(candidate, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) filtered.Add(candidate);
+                }
+                else
+                {
+                    if (candidate.compPsyche().TryGetRomanticRelationDef(asker, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) filtered.Add(candidate);
+                }
             }
             __result = filtered;
         }
