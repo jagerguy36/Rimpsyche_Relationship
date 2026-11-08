@@ -1,5 +1,6 @@
 using HarmonyLib;
 using RimWorld;
+using rjw;
 using rjw.Modules.Attraction;
 using rjw.Modules.Attraction.StandardPreferences;
 using System.Collections.Generic;
@@ -50,6 +51,35 @@ namespace Maux36.RimPsyche.Relationship.RJW
             if (__result >= 0.75f) return;
             if (!RPR_Utility.AnyRomanticRelationExists(request.Pawn, request.Target)) return;
             __result = 0.75f;
+        }
+    }
+
+    // RJW asks "would a partner get mad?" through the partners' ideo
+    // Vanilla RW and Rel Module both does it based on the pawn's ideo (ApplyCheating checks if the pawn has a free slot)
+    // Only used by CanFoolAround and R_Homewrecking
+    // Returns true when someone would be mad: the pawn has no free slot, and a committed partner who isn't Free Approved
+    [HarmonyPatch(typeof(xxx), nameof(xxx.HasNonPolyPartner))]
+    public static class RJW_xxx_HasNonPolyPartner_Patch
+    {
+        public static bool Prefix(Pawn pawn, ref bool __result)
+        {
+            __result = false;
+            if (pawn.relations == null) return false;
+            if (RPR_Utility.HasAvailablePartnerSlot(pawn)) return false;
+            bool anyoneWouldMind = false;
+            List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if (!RelationshipDatabase.CommittedRelationsHash.Contains(directRelations[i].def)) continue;
+                Pawn other = directRelations[i].otherPawn;
+                if (other.Destroyed || other.Dead) continue;
+                if (ModsConfig.IdeologyActive && other.Ideo?.HasPrecept(DefOfRPR.Lovin_FreeApproved) == true) continue;
+                if (RJWHookupSettings.CheatIfSafe && (other.Suspended || other.MapHeld != pawn.MapHeld)) continue;
+                anyoneWouldMind = true;
+                break;
+            }
+            __result = anyoneWouldMind;
+            return false;
         }
     }
 }

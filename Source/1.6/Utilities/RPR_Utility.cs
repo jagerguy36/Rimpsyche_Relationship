@@ -59,7 +59,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return FormsRelationsThroughFlirt(pawn) || FormsRelationsThroughFlirt(other);
         }
-        private static bool FormsRelationsThroughFlirt(Pawn pawn)
+        public static bool FormsRelationsThroughFlirt(Pawn pawn)
         {
             if (pawn.compPsyche()?.Enabled != true) return false;
             if (pawn.IsColonist) return true;
