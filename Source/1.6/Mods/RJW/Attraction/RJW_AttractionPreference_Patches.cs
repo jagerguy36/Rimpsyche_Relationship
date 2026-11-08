@@ -82,4 +82,27 @@ namespace Maux36.RimPsyche.Relationship.RJW
             return false;
         }
     }
+
+    // Neutralize SharedBedMeansPoly to false;
+    [HarmonyPatch(typeof(AttractionUtility), nameof(AttractionUtility.CanFoolAround), [typeof(Pawn), typeof(bool)])]
+    public static class RJW_AttractionUtility_CanFoolAround_SharedBed_Patch
+    {
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var sharedBedMeansPoly = AccessTools.Field(typeof(RJWHookupSettings), nameof(RJWHookupSettings.SharedBedMeansPoly));
+            bool patched = false;
+            foreach (var code in instructions)
+            {
+                if (!patched && code.LoadsField(sharedBedMeansPoly))
+                {
+                    yield return new CodeInstruction(OpCodes.Ldc_I4_0).MoveLabelsFrom(code);
+                    patched = true;
+                    continue;
+                }
+                yield return code;
+            }
+            if (!patched)
+                Log.Error("[Rimpsyche - Relationship] RJW AttractionUtility.CanFoolAround: no SharedBedMeansPoly load found. Patch had no effect.");
+        }
+    }
 }
