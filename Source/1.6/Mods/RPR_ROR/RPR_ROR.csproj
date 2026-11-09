@@ -62,6 +62,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Affection\Affection_Patches.cs" />
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Interruption\RomanticInteraction_Busy_Patches.cs" />
     <Compile Include="RomanceNeed\RomanceNeed_Gain_Patches.cs" />
