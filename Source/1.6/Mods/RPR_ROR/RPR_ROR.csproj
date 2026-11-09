@@ -48,6 +48,10 @@
       <HintPath>..\..\..\..\1.6\Assemblies\Rimpsyche_Relationship.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="RomanceOnTheRim">
+      <HintPath>..\..\..\..\..\..\..\..\workshop\content\294100\2654432921\1.6\Assemblies\RomanceOnTheRim.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -59,6 +63,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="HarmonyInit.cs" />
+    <Compile Include="Interruption\RomanticInteraction_Busy_Patches.cs" />
+    <Compile Include="RomanceNeed\RomanceNeed_Gain_Patches.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

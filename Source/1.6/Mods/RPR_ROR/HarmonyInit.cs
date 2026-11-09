@@ -9,8 +9,8 @@ namespace Maux36.RimPsyche.Relationship.ROR
     {
         static HarmonyInit()
         {
-            Log.Message("[Rimpsyche - Relationship] Patching Intimacy");
-            Harmony harmony = new Harmony("rimworld.mod.Maux.RimPsyche.Relationship.RPR_Intimacy");
+            Log.Message("[Rimpsyche - Relationship] Patching Romance on the Rim");
+            Harmony harmony = new Harmony("rimworld.mod.Maux.RimPsyche.Relationship.RPR_ROR");
             harmony.PatchAllUncategorized(Assembly.GetExecutingAssembly());
         }
     }

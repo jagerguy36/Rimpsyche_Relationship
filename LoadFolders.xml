@@ -7,5 +7,6 @@
 		<li IfModActive="rim.job.world">Mods/RJW/1.6</li>
 		<li IfModActive="LovelyDovey.Sex.WithEuterpe">Mods/Intimacy/1.6</li>
 		<li IfModActive="LovelyDovey.Sex.WithEuterpe">Mods/Intimacy/Common</li>
+		<li IfModActive="telardo.RomanceOnTheRim">Mods/ROR/1.6</li>
 	</v1.6>
 </loadFolders>
