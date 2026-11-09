@@ -11,18 +11,18 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (!IsSocialHookup(props)) return;
             Log.Message("fell through social hookup check");
-            //Aftersex runs once per act (initiator's driver), so both sides are handled here. Partners on another map don't find out.
+            //Aftersex runs once per act (initiator's driver), so both sides are handled here.
             RPR_Utility.ApplyCheating(props.pawn, props.partner);
             RPR_Utility.ApplyCheating(props.partner, props.pawn);
             if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(props.pawn, props.partner)))
                 RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
         }
-        private static bool IsSocialHookup(SexProps props)
+        private static bool IsSocialHookup(SexProps props) //Check if cheating and relationship promotion should happen
         {
             Pawn a = props.pawn, b = props.partner;
             if (a == null || b == null) return false; // solo
             if (a == b) return false; // solo
-            if (props.isRape || props.isWhoring || props.isCoreLovin) return false; // not consensual | cover lovin only possible between lovers.
+            if (props.isRape || props.isWhoring || props.isCoreLovin) return false; // not consensual | core lovin only possible between lovers.
             if (!a.RaceProps.Humanlike || !b.RaceProps.Humanlike) return false;
             return a.compPsyche()?.Enabled == true && b.compPsyche()?.Enabled == true;
         }
