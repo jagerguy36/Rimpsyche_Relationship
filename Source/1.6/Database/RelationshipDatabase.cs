@@ -80,7 +80,7 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.RelationshipCeiling.Add(DefOfRPR.RPR_Date, 0.6f);
             RimpsycheDatabase.RelationshipCeiling.Add(DefOfRPR.RPR_Lovefriend, 0.85f);
 
-            RimpsycheDatabase.DateThoughtDef = DefOfRPR.RPR_HadDate;
+            RimpsycheDatabase.DateThoughtDefs.Add(DefOfRPR.RPR_HadDate);
             RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
         }
     }
