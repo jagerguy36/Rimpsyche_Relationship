@@ -60,11 +60,18 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\..\..\..\..\..\RimWorldWin64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Affection\Affection_Patches.cs" />
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Interruption\RomanticInteraction_Busy_Patches.cs" />
+    <Compile Include="JoyTogether\GetJoyTogether_HandOver_Patches.cs" />
+    <Compile Include="JoyTogether\JoyDate_Skygaze_Patch.cs" />
+    <Compile Include="Relations\Lovefriend_Relation_Patches.cs" />
     <Compile Include="RomanceNeed\RomanceNeed_Gain_Patches.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

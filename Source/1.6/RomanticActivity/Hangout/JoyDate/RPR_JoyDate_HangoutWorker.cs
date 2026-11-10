@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_JoyDate_HangoutWorker : RPR_HangoutWorker
     {
-        private enum JoyGiverKind
+        public enum JoyGiverKind
         {
             WatchBuilding,
             BuildingSitAdjacent,
@@ -18,13 +18,13 @@ namespace Maux36.RimPsyche.Relationship
             Billiard,
             Skygaze
         }
-        private readonly struct Option(JoyGiverDef jg, JobDef j, JoyGiverKind k)
+        public readonly struct Option(JoyGiverDef jg, JobDef j, JoyGiverKind k)
         {
             public readonly JoyGiverDef joyGiver = jg; //Original JoyGiverDef
             public readonly JobDef job = j;
             public readonly JoyGiverKind kind = k;
         }
-        private static readonly List<Option> Options =
+        public static readonly List<Option> Options =
         [
             new( DefOfRPR.Play_Hoopstone, DefOfRPR.RPR_HoopstoneTogether, JoyGiverKind.WatchBuilding),
             new( DefOfRPR.Play_Horseshoes, DefOfRPR.RPR_HorseshoesTogether, JoyGiverKind.WatchBuilding),

@@ -16,6 +16,8 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> ConsummatedRelationsHash = [];
 
+        public static HashSet<JoyGiverDef> JoyDateJoyGiversHash = [];
+
         static RelationshipDatabase()
         {
             Initialize();
@@ -60,6 +62,11 @@ namespace Maux36.RimPsyche.Relationship
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Lover);
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Fiance);
             ConsummatedRelationsHash.Add(PawnRelationDefOf.Spouse);
+
+            foreach (var option in RPR_JoyDate_HangoutWorker.Options)
+            {
+                JoyDateJoyGiversHash.Add(option.joyGiver);
+            }
 
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovebuddy);
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Sweetheart);
