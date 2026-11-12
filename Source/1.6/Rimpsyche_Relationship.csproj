@@ -125,6 +125,7 @@
     <Compile Include="HarmonyPatches\Romance\InteractionWorker_RomanceAttempt_RandomSelectionWeight_Patch.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_Flirt.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_AskToMoveIn.cs" />
+    <Compile Include="Interaction\RPR_InteractionWorker_NoRandomRomanceAttempt.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_DevelopCrush.cs" />
     <Compile Include="Utilities\RPR_FlirtUtility.cs" />
     <Compile Include="RimpsycheRelationship.cs" />
