@@ -10,12 +10,13 @@ namespace Maux36.RimPsyche.Relationship.ROR
     //vanilla lovin 0.5.
 
     //Each pawn's driver adds its own side.
-    [HarmonyPatch(typeof(RPR_HangoutDriver), nameof(RPR_HangoutDriver.DateTimeSpent))]
-    public static class RPR_HangoutDriver_DateTimeSpent_Patch
+    //Romantic dates only.
+    [HarmonyPatch(typeof(RPR_HangoutDriver), nameof(RPR_HangoutDriver.HangoutTimeSpent))]
+    public static class RPR_HangoutDriver_HangoutTimeSpent_Patch
     {
-        public static void Postfix(Pawn pawn, Pawn partner, float share)
+        public static void Postfix(Pawn pawn, Pawn partner, float share, bool isRomantic)
         {
-            if (!RPR_Utility.LovePartnerRelationExists(pawn, partner)) return;
+            if (!isRomantic || !RPR_Utility.LovePartnerRelationExists(pawn, partner)) return;
             pawn.TryAffectRomanceNeedLevel(0.35f * share);
         }
     }

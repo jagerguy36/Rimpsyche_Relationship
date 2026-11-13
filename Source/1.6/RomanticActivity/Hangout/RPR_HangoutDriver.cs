@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -22,8 +23,8 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.compPsyche()?.ReleaseBusy();
                 if (condition != JobCondition.Succeeded && PartnerDriver != null)
                     PartnerDriver.partnerJobKilled = true;
-                if (isRomantic && ActivityStarted)
-                    DateTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks));
+                if (ActivityStarted)
+                    HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), isRomantic);
             });
             this.FailOnDespawnedOrNull(PartnerInd);
             this.FailOn(() => ShouldBeCalledOff());
@@ -58,9 +59,10 @@ namespace Maux36.RimPsyche.Relationship
             SetupConditions();
             foreach (Toil toil in MakeActivityToils()) yield return toil;
         }
-        //ROR compat patch point. Each pawn's driver calls it when a romantic date ends after it started.
-        //share: elapsed part of the date (1 = full date).
-        public static void DateTimeSpent(Pawn pawn, Pawn partner, float share) { }
+        //Compat patch point. Each pawn's driver calls it when a hangout ends after it started.
+        //share: elapsed part of the hangout (1 = full).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void HangoutTimeSpent(Pawn pawn, Pawn partner, float share, bool isRomantic) { }
         public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
         {
             return RPR_Hookup_LovinWorker.TryStartHookup(initiator, recipient, true);
