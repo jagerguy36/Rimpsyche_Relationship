@@ -72,6 +72,7 @@
     <Compile Include="HarmonyPatches\Pawn_InteractionsTracker_TryInteractRandomly_Patch.cs" />
     <Compile Include="HarmonyPatches\Pawn_RelationsTracker_GainedOrLostDirectRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\QuestPart_PawnJoinOffer_QuestPartTick_Patch.cs" />
+    <Compile Include="HarmonyPatches\JoinInBed\JobDriver_Lovin_MakeNewToils_Patch.cs" />
     <Compile Include="HarmonyPatches\JoinInBed\JobGiver_GetRest_TryGiveJob_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />

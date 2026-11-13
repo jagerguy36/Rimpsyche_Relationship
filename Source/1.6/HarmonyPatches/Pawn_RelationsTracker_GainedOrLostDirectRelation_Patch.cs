@@ -4,7 +4,6 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    [HarmonyPatchCategory("RPS_No_RPS")]
     [HarmonyPatch(typeof(Pawn_RelationsTracker), "GainedOrLostDirectRelation")]
     public static class Pawn_RelationsTracker_GainedOrLostDirectRelation_Patch
     {

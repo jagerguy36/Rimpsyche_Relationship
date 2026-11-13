@@ -69,6 +69,7 @@
   <ItemGroup>
     <Compile Include="Attraction\RJW_AttractionPreference_Patches.cs" />
     <Compile Include="HarmonyInit.cs" />
+    <Compile Include="Hookup\RJW_AfterSexUtility_FinalizeThought_Patches.cs" />
     <Compile Include="Hookup\RJW_JobDriver_SexQuick_Patches.cs" />
     <Compile Include="Hookup\RJW_JoinInBed_Patches.cs" />
     <Compile Include="Libido\SexNeeds.cs" />
