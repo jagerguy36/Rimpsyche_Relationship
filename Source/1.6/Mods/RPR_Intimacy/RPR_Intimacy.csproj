@@ -80,6 +80,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RPR_LovinUtility_Patches\RPR_LovinUtility_Patch.cs" />
     <Compile Include="Seduce\FloatMenuOptionProvider_TryToSeduce_GetSingleOptionFor_Patch.cs" />
+    <Compile Include="Seduce\RPR_FlirtUtility_SteamyRefusal_Patches.cs" />
     <Compile Include="Selection\Intimacy_SexUtilities_GetAllLovinCandidatesForPawn_Patch.cs" />
   </ItemGroup>
   <ItemGroup>
