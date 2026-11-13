@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RPR_InteractionWorker_Flirt : InteractionWorker
     {
         private const float flirthMaxOpinion = 80f;
-        private const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
+        public const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -69,7 +69,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            if (initiator.CurJob?.def == JobDefOf.TryRomance)
+            bool ordered = RPR_InteractionUtility.IsOrderedToRomance(initiator, recipient);
+            if (ordered)
             {
                 initiator.relations.romanceEnableTick = Find.TickManager.TicksGame + TryRomanceCooldownTicks;
             }
@@ -95,13 +96,13 @@ namespace Maux36.RimPsyche.Relationship
 
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore + spontaneityFactor;
-            if (isSweet && convoCount < 4 && initiator.CurJob?.def != JobDefOf.TryRomance)
+            if (isSweet && convoCount < 4 && !ordered)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                 return;
             }
             reciPsyche.Sexuality.LearnOrientationOf(initiator);
-            if (initiator.CurJob?.def == JobDefOf.TryRomance) initPsyche.Sexuality.LearnOrientationOf(recipient);
+            if (ordered) initPsyche.Sexuality.LearnOrientationOf(recipient);
             else initPsyche.Sexuality.IncrementRelationshipWith(recipient, 0f);
             float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
             InteractionDef logDef = isSweet ? DefOfRPR.RPR_RomanticInteraction_SweetFlirt : DefOfRPR.RPR_RomanticInteraction_SteamyFlirt;
