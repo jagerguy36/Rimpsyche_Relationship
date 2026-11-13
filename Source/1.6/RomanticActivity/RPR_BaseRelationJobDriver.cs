@@ -118,7 +118,10 @@ namespace Maux36.RimPsyche.Relationship
         {
             arrived = true;
             if(PartnerDriver != null)
+            {
                 PartnerDriver.partnerArrived = true;
+                if (PartnerDriver.arrived) partnerArrived = true;
+            }
         }
         protected Toil MakeMillAroundToil(IntVec3 destination)
         {
