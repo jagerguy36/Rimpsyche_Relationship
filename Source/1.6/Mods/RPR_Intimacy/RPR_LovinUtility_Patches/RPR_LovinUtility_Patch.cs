@@ -12,8 +12,14 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
         public static bool Prefix(ref bool __result, Pawn pawn)
         {
             Need_Intimacy need_Intimacy = pawn.needs.TryGetNeed<Need_Intimacy>();
-            //No need: fall back to our own rule.
-            if (need_Intimacy == null) return true;
+            //Pawns without need never asks if Intimacy's need system on. It can still accept.
+            // With the need system off, fall back to our own rule.
+            if (need_Intimacy == null)
+            {
+                if (!IntimacyALovinExpansion.settings.intimacyNeedEnabled) return true;
+                __result = false;
+                return false;
+            }
 
             if (CommonChecks.IsNeedy(pawn))
             {
@@ -39,8 +45,14 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
         public static bool Prefix(ref float __result, Pawn pawn)
         {
             Need_Intimacy need_Intimacy = pawn.needs.TryGetNeed<Need_Intimacy>();
-            //No need: fall back to our own rule.
-            if (need_Intimacy == null) return true;
+            //Pawns without need never asks if Intimacy's need system on. It can still accept.
+            // With the need system off, fall back to our own rule.
+            if (need_Intimacy == null)
+            {
+                if (!IntimacyALovinExpansion.settings.intimacyNeedEnabled) return true;
+                __result = 0f;
+                return false;
+            }
             float needyBound = CommonChecks.IsNeedy(pawn) ? 0.9f : 0.7f; // where pawns start seeking lovin
             __result = Mathf.InverseLerp(needyBound, 0.2f, need_Intimacy.CurLevelPercentage);
             return false;
