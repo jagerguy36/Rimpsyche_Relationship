@@ -1,7 +1,7 @@
 ﻿using RimWorld;
 using System;
 using System.Collections.Generic;
-using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Verse;
 
@@ -393,13 +393,21 @@ namespace Maux36.RimPsyche.Relationship
             Find.PlayLog.Add(entry);
             return entry;
         }
-        /// <summary>
-        /// Sex outside the relationship. Applied if the cheater has no free partner slot left and the new partner isn't one of their love partners.
-        /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-35) to -70.
-        /// </summary>
+        //Whether a committed partner minds the cheater sleeping with the newPartner
+        //Compat patch point (Intimacy polycule precepts)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool PartnerMindsAct(Pawn partner, Pawn cheater, Pawn newPartner)
+        {
+            if (ModsConfig.IdeologyActive && partner.Ideo?.HasPrecept(DefOfRPR.Lovin_FreeApproved) == true) return false;
+            return true;
+        }
         private const float InfidelityOpinionOffset = -45f;
         private const int InfidelityDurationTicks = 60 * 60000;
         private static readonly List<Pawn> tmpCheatedOn = [];
+        /// <summary>
+        /// Sex outside the relationship applies CheatedOnMe thought if the cheater has no free partner slot left and the new partner isn't one of their love partners.
+        /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-35) to -70.
+        /// </summary>
         public static void ApplyCheating(Pawn cheater, Pawn newPartner)
         {
             if (LovePartnerRelationExists(cheater, newPartner)) return;
@@ -412,7 +420,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (other == newPartner || other.Destroyed || other.Dead) continue;
                 if (other.MapHeld != cheater.MapHeld) continue; // Partners away from the cheater's map don't find out. (Maybe expose this to settings?)
                 if (!RelationshipDatabase.CommittedRelationsHash.Contains(directRelations[i].def)) continue;
-                if (ModsConfig.IdeologyActive && other.Ideo?.HasPrecept(DefOfRPR.Lovin_FreeApproved) == true) continue;
+                if (!PartnerMindsAct(other, cheater, newPartner)) continue;
                 var memories = other.needs?.mood?.thoughts.memories;
                 if (memories == null) continue;
                 // One mood thought per cheater: each act renews it instead of stacking a second one.

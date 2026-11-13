@@ -69,6 +69,7 @@
   <ItemGroup>
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Hookup\InteractionWorker_Seduce_RandomSelectionWeight_Patch.cs" />
+    <Compile Include="Cheating\RPR_Utility_PartnerMindsAct_Patch.cs" />
     <Compile Include="Common_Patches\CommonChecks_Patches.cs" />
     <Compile Include="SocialIntimacyGain\Interaction_SocialIntimacy_Patches.cs" />
     <Compile Include="Hookup\JobDriver_Sex_Patches.cs" />
