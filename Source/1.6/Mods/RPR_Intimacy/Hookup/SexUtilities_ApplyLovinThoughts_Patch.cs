@@ -9,12 +9,13 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
     {
         public static void Postfix(Pawn pawn, Pawn partner)
         {
-            var pawnPsyche = pawn.compPsyche();
-            if (pawnPsyche?.Enabled != true || partner.compPsyche()?.Enabled != true) return;
             //Each pawn's driver calls this, so each handles its own side.
+            var pawnPsyche = pawn.compPsyche();
+            if (pawnPsyche?.Enabled != true) return;
+            RPR_Utility.ApplyCheating(pawn, partner);
+            if (partner.compPsyche()?.Enabled != true) return;
             pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
             pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
-            RPR_Utility.ApplyCheating(pawn, partner);
             //The Lovebuddy chance is rolled by the lead.
             if (pawn.jobs.curDriver is JobDriver_SexLead && Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, partner)))
                 RPR_Utility.MakeLoveBuddies(pawn, partner);
