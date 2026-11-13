@@ -139,10 +139,6 @@ namespace Maux36.RimPsyche.Relationship
                 if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
                 {
                     hangoutCandidates.Clear();
-                    if (isRomantic)
-                        NotifyDate(initiator, recipient);
-                    else
-                        NotifyHangout(initiator, recipient);
                     return true;
                 }
                 hangoutCandidates.Remove(chosen);

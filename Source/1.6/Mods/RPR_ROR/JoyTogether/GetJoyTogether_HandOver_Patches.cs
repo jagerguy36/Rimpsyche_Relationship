@@ -29,10 +29,7 @@ namespace Maux36.RimPsyche.Relationship.ROR
             if (initiator.compPsyche()?.Enabled != true || recipient.compPsyche()?.Enabled != true) return true;
             __result = DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, true);
             if (__result)
-            {
-                RPR_InteractionUtility.NotifyDate(initiator, recipient);
                 RomanticInteractionUtility.MakeInteractionBubble(initiator, recipient, RomanticInteractionDefOf.RomanceOnTheRim_Interaction_GetJoyTogether.Symbol);
-            }
             return false;
         }
     }

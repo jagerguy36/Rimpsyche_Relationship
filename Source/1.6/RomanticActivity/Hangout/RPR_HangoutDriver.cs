@@ -20,11 +20,18 @@ namespace Maux36.RimPsyche.Relationship
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.AddFinishAction((condition) => {
-                pawn.compPsyche()?.ReleaseBusy();
+                var pawnPsyche = pawn.compPsyche();
+                pawnPsyche?.ReleaseBusy();
                 if (condition != JobCondition.Succeeded && PartnerDriver != null)
                     PartnerDriver.partnerJobKilled = true;
                 if (ActivityStarted)
+                {
+                    //Record the date/hangout for this pawn. each driver records its own side
+                    var relationship = pawnPsyche?.Relationship;
+                    if (isRomantic) relationship?.Notify_DateWith(Partner);
+                    else relationship?.Notify_Hangout();
                     HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), isRomantic);
+                }
             });
             this.FailOnDespawnedOrNull(PartnerInd);
             this.FailOn(() => ShouldBeCalledOff());
