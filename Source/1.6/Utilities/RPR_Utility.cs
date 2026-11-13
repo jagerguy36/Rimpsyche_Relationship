@@ -346,7 +346,12 @@ namespace Maux36.RimPsyche.Relationship
                 }
             }
         }
-        private static void TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
+        //Makes room for a new committed partner.
+        public static void BreakCommittedRelationsForNewPartner(Pawn pawn, out List<Pawn> exes)
+        {
+            RomanceWorker.BreakLoverAndFianceRelations(pawn, out exes);
+        }
+        public static void TryCullCasualRelations(Pawn pawn, out List<Pawn> culled)
         {
             culled = new List<Pawn>();
             if (HasAvailablePartnerSlot(pawn)) return;
