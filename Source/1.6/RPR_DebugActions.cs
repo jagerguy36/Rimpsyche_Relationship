@@ -2,6 +2,7 @@
 using RimWorld;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 using Verse;
 
@@ -22,6 +23,35 @@ namespace Maux36.RimPsyche.Relationship
                 return;
             }
             Log.Message($"{pawn.Name} has no crush");
+        }
+
+        //Romance timers for in-game testing: drift, sex as attention, dates, relationship value. Lifespan shown is the base (patience-adjusted one is private in Core).
+        [DebugAction("Rimpsyche", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
+        public static void LogRomanceTimers(Pawn pawn)
+        {
+            var psyche = pawn.compPsyche();
+            if (psyche?.Enabled != true) return;
+            int now = Find.TickManager.TicksGame;
+            var rel = psyche.Relationship;
+            var sb = new StringBuilder($"[RPR] {pawn.LabelShort} — romance timers (tick {now})\n");
+            sb.Append($"  since last flirt: {Days(rel.TicksSinceLastFlirt)} | since last date/hangout (shared break): {Days(rel.TicksSinceLastDateHangout)}");
+            sb.Append($" | lovin cooldown left: {Days(Mathf.Max(0, pawn.mindState.canLovinTick - now))} | sex need: {RPR_LovinUtility.GetSexNeed(pawn):F2}");
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(pawn);
+            sb.Append($" | crush: {(crushId == -1 ? "none" : crushId.ToString())}\n");
+            foreach (var r in pawn.relations.DirectRelations)
+            {
+                if (!psyche.TryGetRomanticRelationDef(r.otherPawn, out var def) || def != r.def) continue;
+                int sinceRomance = rel.GetTickSinceLastRomanticInteractionWith(r.otherPawn);
+                sb.Append($"  {r.otherPawn.LabelShort} ({def.label}): last romance {(sinceRomance == int.MaxValue ? "never" : Days(sinceRomance) + " ago")}");
+                if (RimpsycheDatabase.RelationCullTick.TryGetValue(def, out int cull)) sb.Append($" (drifts at {Days(cull)})");
+                sb.Append($" | together {Days(now - r.startTicks)}");
+                if (RimpsycheDatabase.RelationMaxAgeTick.TryGetValue(def, out int maxAge)) sb.Append($" (base lifespan {Days(maxAge)})");
+                int sinceDate = RPR_InteractionUtility.TicksSinceLastDateWith(pawn, r.otherPawn);
+                sb.Append($" | last date with: {(sinceDate == int.MaxValue ? "never" : Days(sinceDate))}");
+                sb.Append($" | relationship {psyche.Sexuality.GetRelationshipWith(r.otherPawn):F3}\n");
+            }
+            Log.Message(sb.ToString());
+            static string Days(int ticks) => (ticks / 60000f).ToString("F1") + " d";
         }
 
         [DebugAction("Rimpsyche", null, false, false, false, false, false, 0, false, actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 1000)]
@@ -136,11 +166,13 @@ namespace Maux36.RimPsyche.Relationship
             var reciPsyche = recipient.compPsyche();
 
             //Success Chance (Uses recipient's factors)
-            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
+            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
             float reciFlirtedScore = RPR_FlirtUtility.GetFlirtScore(recipient, initiator);
-            float reciCrushOffset = RPR_FlirtUtility.GetCrushScoreOffset(recipient);
+            float scoreOffset = reciFlirtedScore + RPR_FlirtUtility.GetCrushScoreOffset(recipient, initiator); //0~3 + 0~1.5 : 0~4.5
             float reciConvoScore = RPR_FlirtUtility.GetConvoScore(recipient, initiator, out _);
-            float sweetBase = RPR_FlirtUtility.GetBaseSweetSuccesChance(reciConvoScore + reciFlirtedScore + reciCrushOffset) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
+
+            float sweetBase = RPR_FlirtUtility.GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
                 sweetSuccessChance = RPR_FlirtUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
@@ -162,8 +194,8 @@ namespace Maux36.RimPsyche.Relationship
             //Success Chance (Uses recipient's factors)
             float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25
             float reciFlirtedScore = RPR_FlirtUtility.GetFlirtScore(recipient, initiator);
-            float reciCrushOffset = RPR_FlirtUtility.GetCrushScoreOffset(recipient);
-            float steamySuccessChance = RPR_FlirtUtility.GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, reciFlirtedScore, reciCrushOffset);
+            float reciCrushOffset = RPR_FlirtUtility.GetCrushScoreOffset(recipient, initiator);
+            float steamySuccessChance = RPR_FlirtUtility.GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, reciFlirtedScore + reciCrushOffset);
             return steamySuccessChance;
         }
 

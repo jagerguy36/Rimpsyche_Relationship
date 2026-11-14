@@ -80,39 +80,14 @@ namespace Maux36.RimPsyche.Relationship
         }
         private const float CrushScoreFactor = 1.5f;
         private const float CrushThoughtDurationTicks = 900000f;//Quadrum
-        public static float GetCrushScoreOffset(Pawn pawn)
+        // Only counts when pawn's crush is on otherPawn.
+        public static float GetCrushScoreOffset(Pawn pawn, Pawn otherPawn)
         {
             var compPsyche = pawn.compPsyche();
             if (compPsyche?.Enabled != true) return 0f;
-            var relationship = compPsyche.Relationship;
-            //Never accessed since save loaded
-            if (relationship.crushEndTick == -1)
-            {
-                var memories = pawn.needs.mood.thoughts.memories.Memories;
-                for (int i = 0; i < memories.Count; i++)
-                {
-                    Thought_Memory thought_Memory = memories[i];
-                    if (thought_Memory.def == DefOfRPR.RPR_Smitten && thought_Memory is Thought_MemorySocial socialThought && !socialThought.otherPawn.Dead)
-                    {
-                        var ticksLeft = socialThought.DurationTicks - socialThought.age;
-                        relationship.crushEndTick = Find.TickManager.TicksGame + ticksLeft;
-                        relationship.crushPawnIdNumber = socialThought.otherPawn.thingIDNumber;
-                        float tickPCT = Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
-                        return CrushScoreFactor * tickPCT;
-                    }
-                }
-                //If no memory, then mark the current tick as the end tick.
-                relationship.crushEndTick = Find.TickManager.TicksGame;
-                relationship.crushPawnIdNumber = -1;
-                return 0f;
-            }
-            else if (relationship.crushEndTick > Find.TickManager.TicksGame)
-            {
-                var ticksLeft = relationship.crushEndTick - Find.TickManager.TicksGame;
-                float tickPCT = Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
-                return CrushScoreFactor * tickPCT;
-            }
-            return 0f;
+            if (GetCrushPawnIdNumber(pawn, compPsyche) != otherPawn.thingIDNumber) return 0f;
+            var ticksLeft = compPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
+            return CrushScoreFactor * Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
         }
 
         private const int SuppressTicks = 15000;   // 0.25 day
@@ -182,34 +157,35 @@ namespace Maux36.RimPsyche.Relationship
 
             //Success Chance (Uses recipient's factors)
             //Sweet
-            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
+            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
             float reciFlirtedScore = GetFlirtScore(recipient, initiator);
-            float reciCrushOffset = GetCrushScoreOffset(recipient);
+            float scoreOffset = reciFlirtedScore + GetCrushScoreOffset(recipient, initiator); //0~3 + 0~1.5 : 0~4.5
             float reciConvoScore = GetConvoScore(recipient, initiator, out _);
-            float sweetBase = GetBaseSweetSuccesChance(reciConvoScore + reciFlirtedScore + reciCrushOffset) * reciSweetFactor; //--> 5: 0.375~[0.5]~0.625 | 8: 0.6~[0.8]~1 
+            float sweetBase = GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
                 sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
             
             //Steamy
             float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
-            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, reciFlirtedScore, reciCrushOffset);
+            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, scoreOffset);
             Log.Message($"SCORES: relationMult:{relationMult} reciSweetFactor:{reciSweetFactor} reciConvoScore:{reciConvoScore} reciFlirtedScore:{reciFlirtedScore} sweetBase:{sweetBase} reciLiberalFactor:{reciLiberalFactor} steamySuccessChance:{steamySuccessChance} relationMult:{relationMult} crushFactor:{crushFactor}");
             return (sweetScore, steamyScore, Mathf.Clamp01(sweetSuccessChance * relationMult * crushFactor), Mathf.Clamp01(steamySuccessChance * relationMult * crushFactor));
         }
-        public static float GetBaseSweetSuccesChance(float score)
+        public static float GetBaseSweetSuccesChance(float score, float reciSweetOffset, float scoreOffset) //--> 5: 0~[0.45]~0.6 | 8: 0.675~[0.72]~0.75 at scoreOffset==0
         {
-            return 0.9f * (1f - (1f / Mathf.Max(score, 1f)));
+            return 0.9f * (1f - (1f / Mathf.Max(score - 3f + reciSweetOffset + scoreOffset, 1f)));
         }
         //Success Chance for Steamy
         //Vanilla: Use baseRomSuccessChance w/ otherPawn's liberalFactor, sexDrive, and need factored on the baseline(0.1*score)
         //RJW/Intimacy: use their own system value like need level, their own appraisal in place of "LovinTick etc"
         //RJW/Intimacy: should return 0 for pawns who won't get it on in their own system.
-        public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float liberalFactor, float flirtedScore, float crushOffset)
+        public static float GetSteamySuccessChance(Pawn initiator, Pawn recipient, float liberalFactor, float scoreOffset)
         {
             float reciSexdrive = RPR_LovinUtility.SteamySexdriveFactor(recipient); //A steamy advance appeals to those with drive.
             float reciNeedFactor = RPR_LovinUtility.SteamyNeedFactor(recipient); //Need's small say, same as the initiator's.
-            float steamyBase = 0.1f * (5f + flirtedScore + crushOffset) * liberalFactor * reciSexdrive * reciNeedFactor;
+            float steamyBase = 0.1f * (5f + scoreOffset) * liberalFactor * reciSexdrive * reciNeedFactor;
             float steamySuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, steamyBase);
             if (steamySuccessChance > 0f)
                 steamySuccessChance = AdjustSuccessChanceMaxOpinion(50f, steamySuccessChance, recipient.relations.OpinionOf(initiator));
@@ -272,7 +248,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (mem.otherPawn == otherPawn && RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
                     flirtedOpinion += ms.opinionOffset;
             }
-            return flirtedOpinion * 0.05f;
+            return flirtedOpinion * 0.05f; //0~3
         }
         public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
         {

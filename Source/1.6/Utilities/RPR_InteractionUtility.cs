@@ -191,7 +191,7 @@ namespace Maux36.RimPsyche.Relationship
                         int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
                         float datedPeriodFactor = Mathf.Min(1f, datedTick / (float)DateDurationTick);
                         Log.Message($"Hangout Chance case for Dates. Dated for {datedTick / 60000:F2} days.");
-                        return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore);
+                        return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
                     }
                 }
             }

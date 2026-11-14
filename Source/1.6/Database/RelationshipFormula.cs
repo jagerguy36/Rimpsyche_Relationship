@@ -17,6 +17,24 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
+        public static RimpsycheFormula RPR_sweetReceiveOffset = new(
+            "RPR_sweetReceiveOffset",
+            (tracker) =>
+            {
+                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.75~1.25
+                return 4f * (sweetFactor - 1f); //-1~1
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+        public static RimpsycheFormula RPR_sweetReceiveFactor = new(
+            "RPR_sweetReceiveFactor",
+            (tracker) =>
+            {
+                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.75~1.25
+                return 1f + 0.4f * (sweetFactor - 1f); //0.9~1.1
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
         public static RimpsycheFormula RPR_SteamyFactor = new(
             "RPR_SteamyFactor",
             (tracker) =>
