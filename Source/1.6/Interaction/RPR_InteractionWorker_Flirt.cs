@@ -35,7 +35,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
                 {
                     Log.Message($"==================Has raincheck. Raincheck boost triggered");
-                    return 10f;
+                    return 20f;
                 }
                 Log.Message($"Cannot do it now");
             }
@@ -63,7 +63,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (crushId == recipient.thingIDNumber) crushFactor = 1.75f; //More likely to flirt with the crush
                 else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
             }
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
 
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
         }

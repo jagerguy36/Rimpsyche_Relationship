@@ -96,7 +96,8 @@ namespace Maux36.RimPsyche.Relationship
         public static float GetRecencyFactor(int tickSinceLastFlirt)
         {
             int tickSinceRecovering = tickSinceLastFlirt - SuppressTicks;
-            return Mathf.Lerp(SuppressedFloor, 1f, tickSinceRecovering / (float)RecoveryTicks);
+            float recoveryProgress = Mathf.Clamp01(tickSinceRecovering / (float)RecoveryTicks);
+            return 0.05f + 0.95f * recoveryProgress * recoveryProgress;
         }
 
         //=======Steamy/Sweet Score=======
