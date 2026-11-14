@@ -27,6 +27,7 @@
   <RPR_LetterLabelSmitten>Smitten</RPR_LetterLabelSmitten>
   <RPR_LetterSmitten>{INITIATOR_nameDef} will be more likely to try to woo {RECIPIENT_nameDef}.</RPR_LetterSmitten>
 
+  <RPR_LetterLabelLovefriends>Making it official</RPR_LetterLabelLovefriends>
   <RPR_LetterLabelMovedIn>Moving in together</RPR_LetterLabelMovedIn>
   <RPR_LetterMovedIn>{INITIATOR_nameDef} asked {RECIPIENT_nameDef} to move in, and {RECIPIENT_pronoun} said yes.\n\nThey are now lovers and will share a bed.</RPR_LetterMovedIn>
 

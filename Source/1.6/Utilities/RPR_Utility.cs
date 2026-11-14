@@ -182,7 +182,6 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             TryCullCasualRelations(initiator, out var culledA);
             TryCullCasualRelations(recipient, out var culledB);
-            LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
             TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferLovefriend");
 
             if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
@@ -190,6 +189,7 @@ namespace Maux36.RimPsyche.Relationship
             PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_MakeOfficial, initiator, recipient, [DefOfRPR.Sentence_RimpsycheRelationship_MakeOfficialAccepted]);
             Find.PlayLog.Add(playLogEntry_Interaction);
             RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
+            if (letterDef == LetterDefOf.PositiveEvent) letterLabel = "RPR_LetterLabelLovefriends".Translate();
             var sb = new StringBuilder(playLogEntry_Interaction.ToGameStringFromPOV(initiator));
             if (!letterText.NullOrEmpty()) sb.Append("\n\n").Append(letterText);
             for (int i = 0; i < culledA.Count; i++)
@@ -305,6 +305,8 @@ namespace Maux36.RimPsyche.Relationship
                 recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
                 TryCullCasualRelations(initiator, out culledA);
                 TryCullCasualRelations(recipient, out culledB);
+                ExpireCrush(initiator, recipient);
+                ExpireCrush(recipient, initiator);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
                 TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferBond");
                 return PromotionStep.NewLovers;
@@ -406,7 +408,7 @@ namespace Maux36.RimPsyche.Relationship
         private static readonly List<Pawn> tmpCheatedOn = [];
         /// <summary>
         /// Sex outside the relationship applies CheatedOnMe thought if the cheater has no free partner slot left and the new partner isn't one of their love partners.
-        /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-35) to -70.
+        /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-25) to -70.
         /// </summary>
         public static void ApplyCheating(Pawn cheater, Pawn newPartner)
         {
@@ -471,6 +473,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             pawn.needs?.mood?.thoughts.memories.RemoveMemoriesOfDefWhereOtherPawnIs(DefOfRPR.RPR_Smitten, otherPawn);
             var compPsyche = pawn.compPsyche();
+            if (compPsyche == null) return;
             compPsyche.Relationship.crushPawnIdNumber = -1;
             compPsyche.Relationship.crushEndTick = -1;
         }
