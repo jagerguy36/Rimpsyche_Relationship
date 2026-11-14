@@ -121,7 +121,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public override string GetTipString()
         {
-            return hangoutDef.LabelCap + "\n" + base.GetTipString();
+            TaggedString label = isRomantic ? "RPR_DateLabel".Translate().CapitalizeFirst() : hangoutDef.LabelCap;
+            return label + "\n" + base.GetTipString();
         }
 
 
