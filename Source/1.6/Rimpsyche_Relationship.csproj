@@ -87,6 +87,8 @@
     <Compile Include="HarmonyPatches\InteractionWorker_RomanceAttempt_TryCreatePsychicBondBetween_Patch.cs" />
     <Compile Include="HarmonyPatches\ThoughtWorker_SharedBed_Patch.cs" />
     <Compile Include="HarmonyPatches\TryRomancePatch.cs" />
+    <Compile Include="HarmonyPatches\InteractionWorker_RomanceAttempt_SuccessChance_Patch.cs" />
+    <Compile Include="HarmonyPatches\RomanceChanceDisplayPatches.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_GoHangout.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_ShowAffection.cs" />
     <Compile Include="Jobs\RPR_JobDriver_AwaitPawn.cs" />

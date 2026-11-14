@@ -170,8 +170,28 @@ namespace Maux36.RimPsyche.Relationship
             //Steamy
             float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
             float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, scoreOffset);
-            Log.Message($"SCORES: relationMult:{relationMult} reciSweetFactor:{reciSweetFactor} reciConvoScore:{reciConvoScore} reciFlirtedScore:{reciFlirtedScore} sweetBase:{sweetBase} reciLiberalFactor:{reciLiberalFactor} steamySuccessChance:{steamySuccessChance} relationMult:{relationMult} crushFactor:{crushFactor}");
             return (sweetScore, steamyScore, Mathf.Clamp01(sweetSuccessChance * relationMult * crushFactor), Mathf.Clamp01(steamySuccessChance * relationMult * crushFactor));
+        }
+        // Flirt Success chance shown in the romance menu and the social tab tooltip.
+        public static float OrderedFlirtChance(Pawn initiator, Pawn recipient, float baseChance)
+        {
+            var initPsyche = initiator.compPsyche();
+            var reciPsyche = recipient.compPsyche();
+            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true)
+                return InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, baseChance);
+
+            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out _);
+            bool isSweet = steamyScore < sweetScore;
+            if (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient))
+                return 0f;
+
+            float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
+            // Flirt interaction fail line logic. Should keep it synced.
+            bool softened = relationDef == DefOfRPR.RPR_Date
+                || (relationDef == DefOfRPR.RPR_Sweetheart && isSweet)
+                || (relationDef == DefOfRPR.RPR_Lovebuddy && !isSweet)
+                || GetCrushPawnIdNumber(recipient) == initiator.thingIDNumber;
+            return softened ? 0.5f + 0.5f * chance : chance;
         }
         public static float GetBaseSweetSuccesChance(float score, float reciSweetOffset, float scoreOffset) //--> 5: 0~[0.45]~0.6 | 8: 0.675~[0.72]~0.75 at scoreOffset==0
         {

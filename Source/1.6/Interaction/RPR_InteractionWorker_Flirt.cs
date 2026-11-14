@@ -96,7 +96,7 @@ namespace Maux36.RimPsyche.Relationship
 
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore + spontaneityFactor;
-            if (isSweet && convoCount < 4 && !ordered)
+            if (!ordered && isSweet && convoCount < 4)
             {
                 DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
                 return;
