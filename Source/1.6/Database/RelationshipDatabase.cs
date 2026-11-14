@@ -9,6 +9,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RelationshipDatabase
     {
         public static HashSet<ushort> InterruptibleJobHashSet = new();
+        public static HashSet<ushort> InterruptibleRecipeHashSet = new();
         public static HashSet<ushort> ActivityAllowedDutyHash = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
 
@@ -31,6 +32,14 @@ namespace Maux36.RimPsyche.Relationship
                 if (jobdef != null)
                 {
                     InterruptibleJobHashSet.Add(jobdef.shortHash);
+                }
+            }
+            foreach (var recipeDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_InterruptibleRecipeDefs")?.strings)
+            {
+                var recipeDef = DefDatabase<RecipeDef>.GetNamed(recipeDefName, false);
+                if (recipeDef != null)
+                {
+                    InterruptibleRecipeHashSet.Add(recipeDef.shortHash);
                 }
             }
             foreach (var dutyDefName in DefDatabase<RimpsycheStringListDef>.GetNamed("RPR_ActivityAllowedDutyDefs")?.strings)
