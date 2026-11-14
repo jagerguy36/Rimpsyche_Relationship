@@ -36,6 +36,11 @@ namespace Maux36.RimPsyche.Relationship
             yield return Toils_Reserve.Reserve(LocationInd);
             Toil gotoShotPlace = Toils_Goto.GotoCell(LocationInd, PathEndMode.OnCell);
             gotoShotPlace.socialMode = RandomSocialMode.Off;
+            gotoShotPlace.tickIntervalAction = delegate (int delta)
+            {
+                if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
+                    pawn.interactions.TryInteractWith(Partner, DefOfRimpsyche.Rimpsyche_StartConversation);
+            };
             yield return gotoShotPlace;
             yield return MakeShotToil();
             yield return Toils_Reserve.Release(LocationInd);
