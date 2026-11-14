@@ -18,6 +18,9 @@ namespace Maux36.RimPsyche.Relationship
 
         private bool isRomantic = false;
 
+        private int initStage = -1;
+        private int reciStage = -1;
+
         protected List<RulePackDef> extraSentencePacks;
         protected string InitiatorName
         {
@@ -52,7 +55,7 @@ namespace Maux36.RimPsyche.Relationship
             Initiator = initiator;
             Recipient = recipient;
         }
-        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, bool isRomantic, List<RulePackDef> extraSentencePacks = null)
+        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, bool isRomantic, int initStage, int reciStage, List<RulePackDef> extraSentencePacks = null)
         {
             Log.Message($"log entry created with : logNameOverride={logNameOverride}, isRomantic={isRomantic}");
             hangoutDef = def;
@@ -60,6 +63,8 @@ namespace Maux36.RimPsyche.Relationship
             Recipient = recipient;
             activityName = logNameOverride;
             this.isRomantic = isRomantic;
+            this.initStage = initStage;
+            this.reciStage = reciStage;
             this.extraSentencePacks = extraSentencePacks;
         }
 
@@ -138,6 +143,7 @@ namespace Maux36.RimPsyche.Relationship
             GrammarRequest request = base.GenerateGrammarRequest();
             request.Constants.Add("ACTIVITY", activityName ?? "default");
             request.Constants.Add("ROMANTIC", isRomantic ? "true" : "false");
+            int povStage = pov == Recipient ? reciStage : initStage;
             string text;
             if (pov == Initiator)
             {
@@ -171,8 +177,10 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     request.Clear();
                     request.Includes.Add(extraSentencePacks[i]);
+                    request.Constants.Add("STAGE", povStage.ToString());
                     request.Rules.AddRange(GrammarUtility.RulesForPawn("INITIATOR", Initiator, request.Constants));
                     request.Rules.AddRange(GrammarUtility.RulesForPawn("RECIPIENT", Recipient, request.Constants));
+                    request.Rules.AddRange(GrammarUtility.RulesForPawn("SELF", pov == Recipient ? Recipient : Initiator, request.Constants));
                     text = text + " " + GrammarResolver.Resolve(extraSentencePacks[i].FirstRuleKeyword, request, "extraSentencePack", forceLog, extraSentencePacks[i].FirstUntranslatedRuleKeyword);
                 }
             }
@@ -188,6 +196,8 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_References.Look(ref Recipient, "recipient", saveDestroyedThings: true);
             Scribe_Values.Look(ref isRomantic, "isRomantic", false);
             Scribe_Values.Look(ref activityName, "activityName", null);
+            Scribe_Values.Look(ref initStage, "initStage", -1);
+            Scribe_Values.Look(ref reciStage, "reciStage", -1);
             Scribe_Collections.Look(ref extraSentencePacks, "extras", LookMode.Undefined);
         }
         public override string ToString()

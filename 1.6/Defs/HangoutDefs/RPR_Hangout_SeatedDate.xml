@@ -11,17 +11,25 @@
         <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>
         <li>r_interaction(ROMANTIC==false)->[friendly_log]</li>
 
-        <!-- Friendly -->
-        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
-        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal together.</li>
-        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink together.</li>
-        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
-
         <!-- Romantic -->
-        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some quiet time together.</li>
+        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent a quiet date together.</li>
+        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together on a date.</li>
         <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
+        <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together on a date.</li>
         <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink on a date.</li>
+        <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had drinks on a date.</li>
         <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+
+        <!-- Friendly -->
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together.</li>
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some downtime together.</li>
+        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal.</li>
+        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together.</li>
+        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink.</li>
+        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a drink together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hung out.</li>
       </rulesStrings>
     </logRulesInitiator>
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>

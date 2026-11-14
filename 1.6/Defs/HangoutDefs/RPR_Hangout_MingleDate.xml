@@ -11,13 +11,13 @@
         <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>
         <li>r_interaction(ROMANTIC==false)->[friendly_log]</li>
 
-        <!-- Friendly -->
-        <li>friendly_log(ACTIVITY==Mingle)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hung around together for a while.</li>
-        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
-
         <!-- Romantic -->
-        <li>romantic_log(ACTIVITY==Mingle)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] kept their promise and spent some time together.</li>
-        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>romantic_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] took a stroll together.</li>
+        <li>romantic_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went for a walk together.</li>
+
+        <!-- Friendly -->
+        <li>friendly_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] wandered around together.</li>
+        <li>friendly_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] walked around together.</li>
       </rulesStrings>
     </logRulesInitiator>
   </Maux36.RimPsyche.Relationship.RPR_HangoutDef>

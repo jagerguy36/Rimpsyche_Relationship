@@ -44,7 +44,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public virtual bool PsychicBonidng(Pawn pawn, Pawn partner) { return false; }
         public virtual void PregnancyCheck(Pawn pawn, Pawn partner) { }
-        protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
+        protected void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
             Log.Message($"RecordInteraction called.");
             if (skipLog) return;

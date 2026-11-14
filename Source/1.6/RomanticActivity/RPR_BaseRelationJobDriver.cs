@@ -93,7 +93,6 @@ namespace Maux36.RimPsyche.Relationship
             durationTicks = 2500;
         }
         protected abstract IEnumerable<Toil> MakeActivityToils();
-        protected abstract void RecordInteraction(List<RulePackDef> extraSentencePacks = null);
         protected abstract void ApplyOutcome();
 
         // Toils

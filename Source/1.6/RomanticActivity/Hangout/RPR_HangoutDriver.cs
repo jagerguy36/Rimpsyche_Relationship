@@ -111,7 +111,7 @@ namespace Maux36.RimPsyche.Relationship
             toil.AddFinishAction(() => JoyUtility.TryGainRecRoomThought(pawn));
             return toil;
         }
-        protected override void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
+        protected void RecordInteraction(int initStage, int reciStage)
         {
             if (skipLog) return;
             //if (TaleDef != null)
@@ -120,7 +120,11 @@ namespace Maux36.RimPsyche.Relationship
             //}
             if (HangoutDef != null && !skipLog)
             {
-                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, isRomantic, extraSentencePacks);
+                RulePackDef reactionPack;
+                if (isRomantic) reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_RomanticReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_RomanticReaction;
+                else reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReaction;
+                List<RulePackDef> sentencePacks = new List<RulePackDef> { reactionPack };
+                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, isRomantic, initStage, reciStage, sentencePacks);
                 Find.PlayLog.Add(entry);
             }
         }
@@ -130,7 +134,6 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Entered ApplyOutcome");
             var partnerDriver = PartnerDriver;
             if (partnerDriver == null) return; //Interrupt job;
-            RecordInteraction();
             Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Applying outcome. InitScore:{score} | ReciScore: {partnerDriver.score} | TotalConvoCount:{TotalConvoCount}");
             float pawnScore = score;
             float partnerScore = partnerDriver.score;
@@ -150,6 +153,7 @@ namespace Maux36.RimPsyche.Relationship
                 reciStage = FriendlyStageFor(partnerScore, totalCount);
                 thoughtDefToGive = DefOfRPR.RPR_HadFriendlyHangout;
             }
+            RecordInteraction(initStage, reciStage);
             Thought_Memory initThought = ThoughtMaker.MakeThought(thoughtDefToGive, initStage);
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
             pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
