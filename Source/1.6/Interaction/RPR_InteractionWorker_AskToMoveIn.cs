@@ -8,7 +8,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_InteractionWorker_AskToMoveIn : InteractionWorker
     {
-        private const float BaseSelectionWeight = 0.4f;
+        private const float BaseSelectionWeight = 0.3f;
         private const float BaseAcceptanceChance = 0.9f;
         private const int DaysInYear = 60;
         private const float DaysInYearFloat = (float)DaysInYear;
@@ -39,6 +39,7 @@ namespace Maux36.RimPsyche.Relationship
                     break;
                 }
             }
+            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} | movein weight: {w}");
             return w;
         }
 
@@ -57,6 +58,7 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
 
             bool accepted = Rand.Chance(AcceptanceChance(initiator, recipient));
+            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} | movein chance: {AcceptanceChance(initiator, recipient)}, accepted:{accepted}");
 
             if (accepted)
             {

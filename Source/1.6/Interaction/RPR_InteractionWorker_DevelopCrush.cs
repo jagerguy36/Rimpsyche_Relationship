@@ -8,7 +8,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RPR_InteractionWorker_DevelopCrush : InteractionWorker
     {
         private const float crushMaxOpinion = 40f;
-        private const float baseSelectionWeight = 0.05f;
+        private const float baseSelectionWeight = 0.01f;
         public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {

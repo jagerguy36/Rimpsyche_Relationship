@@ -7,7 +7,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_InteractionWorker_ShowAffection : InteractionWorker
     {
-        private const float BaseWeight = 0.05f; //Kind words == 0.01
+        private const float BaseWeight = 0.01f; //Kind words == 0.01
         private const float PullStrength = 2f;
         private const int AffectionCalmTicks = 30000; //calm for half a day
         private const int AffectionCalmExpireTicks = 60000; //calm expires in a day
