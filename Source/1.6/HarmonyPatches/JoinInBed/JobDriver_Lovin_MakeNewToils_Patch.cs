@@ -17,15 +17,18 @@ namespace Maux36.RimPsyche.Relationship
                 if (toil.debugName == "LayDown")
                 {
                     found = true;
-                    var pawn = __instance.pawn;
-                    var partner = (Pawn)__instance.job.GetTarget(___PartnerInd);
-                    toil.AddFinishAction(delegate
+                    if (__instance.job != null)
                     {
-                        var pawnPsyche = pawn.compPsyche();
-                        if (pawnPsyche?.Enabled != true || partner.compPsyche()?.Enabled != true) return;
-                        pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
-                        pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
-                    });
+                        var pawn = __instance.pawn;
+                        var partner = (Pawn)__instance.job.GetTarget(___PartnerInd);
+                        toil.AddFinishAction(delegate
+                        {
+                            var pawnPsyche = pawn.compPsyche();
+                            if (pawnPsyche?.Enabled != true || partner.compPsyche()?.Enabled != true) return;
+                            pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
+                            pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
+                        });
+                    }
                 }
                 yield return toil;
             }
