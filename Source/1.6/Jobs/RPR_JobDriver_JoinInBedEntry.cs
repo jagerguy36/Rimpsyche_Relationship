@@ -45,6 +45,11 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.pather.StartPath(Bed, PathEndMode.Touch);
             };
             approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
+            approach.FailOn(() =>
+            {
+                Job partnerJob = Partner.CurJob;
+                return partnerJob?.def != JobDefOf.LayDown || partnerJob.GetTarget(TargetIndex.A).Thing != Bed;
+            });
             yield return approach;
             Toil wait = ToilMaker.MakeToil("RPR_JoiningPartnerInBed");
             wait.defaultCompleteMode = ToilCompleteMode.Delay;

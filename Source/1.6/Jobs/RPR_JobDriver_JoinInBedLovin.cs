@@ -50,8 +50,34 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override IEnumerable<Toil> MakeActivityToils()
         {
-            Toil gotoBed = RPR_LovinUtility.GotoBedAndJoin(BedInd);
-            yield return Toils_Jump.JumpIf(gotoBed, () => !isInitiator || Partner.CurrentBed() == Bed);
+            Toil gotoBed = RPR_LovinUtility.GotoBedAndJoin(BedInd); //Joiner going to bed toil
+            gotoBed.FailOn(() => Partner.CurrentBed() != Bed);
+            Toil setupToil = ToilMaker.MakeToil("MakeNewToils");
+            setupToil.initAction = delegate
+            {
+                //Joining
+                if (isInitiator)
+                {
+                    Job newJob = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, pawn, Bed);
+                    Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
+                    activityStartTick = Find.TickManager.TicksGame;
+                    durationTicks = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
+                    Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
+                    PsychicBonidng(pawn, Partner); //TryCreatePsychicBondBetween postfix handles relationship promotion for lovin
+                    //Prevent New Lovin toil from starting for 5000 ticks
+                    pawn.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
+                    Partner.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
+                }
+                //Joined
+                else
+                {
+                    activityStartTick = Find.TickManager.TicksGame;
+                    durationTicks = 9999999;
+                }
+            };
+            setupToil.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return Toils_Jump.JumpIf(setupToil, () => !isInitiator); //Partner jump straight to setup toil
+            yield return Toils_Jump.JumpIf(gotoBed, () => Partner.CurrentBed() == Bed); //If Partner in bed, go to bed
             Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");
             approach.initAction = delegate
             {
@@ -59,6 +85,11 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.pather.StartPath(Bed, PathEndMode.Touch);
             };
             approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
+            approach.FailOn(() =>
+            {
+                Job partnerJob = Partner.CurJob;
+                return partnerJob?.def != JobDefOf.LayDown || partnerJob.GetTarget(TargetIndex.A).Thing != Bed;
+            });
             yield return approach;
             Toil wait = ToilMaker.MakeToil("RPR_JoiningPartnerInBed");
             wait.defaultCompleteMode = ToilCompleteMode.Delay;
@@ -99,31 +130,7 @@ namespace Maux36.RimPsyche.Relationship
             });
             yield return wait;
             yield return gotoBed;
-            Toil toil = ToilMaker.MakeToil("MakeNewToils");
-            toil.initAction = delegate
-            {
-                //Joining
-                if (isInitiator)
-                {
-                    Job newJob = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, pawn, Bed);
-                    Partner.jobs.StartJob(newJob, JobCondition.InterruptForced);
-                    activityStartTick = Find.TickManager.TicksGame;
-                    durationTicks = (int)(2500f * Mathf.Clamp(Rand.Range(0.1f, 1.1f), 0.1f, 2f));
-                    Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.InitiatedLovin, pawn.Named(HistoryEventArgsNames.Doer)));
-                    PsychicBonidng(pawn, Partner); //TryCreatePsychicBondBetween postfix handles relationship promotion for lovin
-                    //Prevent New Lovin toil from starting for 5000 ticks
-                    pawn.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
-                    Partner.mindState.canLovinTick = Find.TickManager.TicksGame + 5000;
-                }
-                //Joined
-                else
-                {
-                    activityStartTick = Find.TickManager.TicksGame;
-                    durationTicks = 9999999;
-                }
-            };
-            toil.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return toil;
+            yield return setupToil;
             //LaydownToil never ends on its own. Joiner's duration tick triggers BaseDriver's ActivityElapsed case.
             //partnerDriver.EndJobWith(JobCondition.Succeeded) is run and pawn job also goes JobCondition.Succeeded;
             //However it ends, Job cleaning runs and then calls ToilOutcome.
