@@ -164,9 +164,8 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (opinion <= 20) continue;
                     if (otherPawn.Faction != Faction.OfPlayer) continue;
-                    bed = otherPawn.CurrentBed();
-                    if (bed == null && otherPawn.CurJob?.def == JobDefOf.LayDown)  //On the way to bed
-                        bed = otherPawn.CurJob.GetTarget(TargetIndex.A).Thing as Building_Bed;
+                    if (otherPawn.CurJob?.def != JobDefOf.LayDown) continue; //Lying down to sleep or rest, or on the way to bed
+                    bed = otherPawn.CurJob.GetTarget(TargetIndex.A).Thing as Building_Bed;
                     if (bed == null || bed.Medical || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
                     if (!bed.AnyUnownedSleepingSlot) continue;
                     if (sleepOnly)
