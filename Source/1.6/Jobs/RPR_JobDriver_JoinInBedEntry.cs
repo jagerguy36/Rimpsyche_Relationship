@@ -5,7 +5,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    public class RPR_JobDriver_JoinInBedEntry : JobDriver
+    public class RPR_JobDriver_JoinInBedEntry : JobDriver //For sex mod job handover, so that we run their driver and make the pawn share the bed after.
     {
         private const TargetIndex PartnerInd = TargetIndex.A;
         private const TargetIndex BedInd = TargetIndex.B;
