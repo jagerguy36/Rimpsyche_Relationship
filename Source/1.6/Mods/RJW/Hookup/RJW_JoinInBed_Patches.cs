@@ -1,6 +1,9 @@
 using HarmonyLib;
 using RimWorld;
 using rjw;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -87,6 +90,79 @@ namespace Maux36.RimPsyche.Relationship
             if (__instance.isInitiator) SexUtility.ProcessSex(props); // Once per act. Records, trait gain, pregnancy etc.
             SexUtility.SatisfyPersonal(props); // Each pawn's driver satisfies its own pawn.
             return !(PregnancyHelper.HumanlikePregnancyPossible(pawn, partner) && xxx.is_human(pawn) && xxx.is_human(partner)); //This condition means RJW's Aftersex didn't run its impregnation, so vanilla impregnation should run.
+        }
+    }
+    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.JoinedLovinJob))]
+    public static class RJW_RPR_LovinUtility_JoinedLovinJob_Patch
+    {
+        public static bool Prefix(ref Job __result, Job lovinJob)
+        {
+            if (!RJWSettings.override_lovin) return true; //If rjw does not touch vanilla lovin then let RPR driver run
+            __result = lovinJob; //If rjw overrides it then don't touch it and let the patched JobDriver_SexBaseRecieverLoved run.
+            return false;
+        }
+    }
+    //Use LayDownJoined for the joining pawn while receiving.
+    [HarmonyPatch(typeof(JobDriver_SexBaseRecieverLoved), "MakeSexToil")]
+    public static class RJW_JobDriver_SexBaseRecieverLoved_MakeSexToil_Patch
+    {
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var layDown = AccessTools.Method(typeof(Toils_LayDown), nameof(Toils_LayDown.LayDown));
+            var layDownForReceiver = AccessTools.Method(typeof(RJW_JobDriver_SexBaseRecieverLoved_MakeSexToil_Patch), nameof(LayDownForReceiver));
+            bool patched = false;
+            foreach (var code in instructions)
+            {
+                if (!patched && code.Calls(layDown))
+                {
+                    yield return new CodeInstruction(OpCodes.Ldarg_0); //driver itself as the last argument
+                    code.opcode = OpCodes.Call;
+                    code.operand = layDownForReceiver;
+                    patched = true;
+                }
+                yield return code;
+            }
+            if (!patched)
+                Log.Error("[Rimpsyche - Relationship] RJW JobDriver_SexBaseRecieverLoved.MakeSexToil: no Toils_LayDown.LayDown call found. Patch had no effect.");
+        }
+        public static Toil LayDownForReceiver(TargetIndex bedIndex, bool hasBed, bool lookForOtherJobs, bool canSleep, bool gainRestAndHealth, PawnPosture noBedLayingPosture, bool deathrest, JobDriver driver)
+        {
+            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn)) //Not the owner: joining pawn.
+                return RPR_LovinUtility.LayDownJoined(bedIndex, lookForOtherJobs, canSleep, gainRestAndHealth);
+            return Toils_LayDown.LayDown(bedIndex, hasBed, lookForOtherJobs, canSleep, gainRestAndHealth, noBedLayingPosture, deathrest);
+        }
+    }
+    //After RJW's bed sex queue management.
+    [HarmonyPatch]
+    public static class RJW_JobDriver_SexBaseRecieverLoved_MakeNewToils_Patch
+    {
+        public static MethodBase TargetMethod()
+        {
+            return AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(JobDriver_SexBaseRecieverLoved), "MakeNewToils"));
+        }
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var keepLyingDown = AccessTools.Method(typeof(JobInBedUtility), nameof(JobInBedUtility.KeepLyingDown));
+            var keepLyingDownOrJoin = AccessTools.Method(typeof(RJW_JobDriver_SexBaseRecieverLoved_MakeNewToils_Patch), nameof(KeepLyingDownOrJoin));
+            bool patched = false;
+            foreach (var code in instructions)
+            {
+                if (!patched && code.Calls(keepLyingDown))
+                {
+                    code.operand = keepLyingDownOrJoin; //same arguments (driver, bedIndex)
+                    patched = true;
+                }
+                yield return code;
+            }
+            if (!patched)
+                Log.Error("[Rimpsyche - Relationship] RJW JobDriver_SexBaseRecieverLoved.MakeNewToils: no KeepLyingDown call found. Patch had no effect.");
+        }
+        public static void KeepLyingDownOrJoin(JobDriver driver, TargetIndex bedIndex)
+        {
+            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn))
+                driver.KeepLyingDownJoin(bedIndex);
+            else
+                driver.KeepLyingDown(bedIndex);
         }
     }
 }

@@ -37,15 +37,15 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
-            //Joining
-            if (isInitiator)
-            {
-                this.KeepLyingDownJoin(BedInd);
-            }
-            //Joined
-            else
+            //Bed owner can be the initiator too (MTB lovin)
+            //The owner runs keepLyingDown, the other pawn (joiner) runs KeepLyingDownJoin
+            if (Bed.IsOwner(pawn))
             {
                 this.KeepLyingDown(BedInd);
+            }
+            else
+            {
+                this.KeepLyingDownJoin(BedInd);
             }
         }
         protected override IEnumerable<Toil> MakeActivityToils()

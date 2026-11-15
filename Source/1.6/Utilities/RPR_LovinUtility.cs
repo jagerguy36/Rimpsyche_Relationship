@@ -55,6 +55,11 @@ namespace Maux36.RimPsyche.Relationship
         {
             return false;
         }
+        //Lovin job when there is a JoinInBed pawn
+        public static Job JoinedLovinJob(Job lovinJob)
+        {
+            return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, lovinJob.targetA, lovinJob.targetB);
+        }
         // !Sex mods patch point
         public static float GetSexNeed(Pawn pawn)
         {
