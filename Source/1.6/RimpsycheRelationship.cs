@@ -33,6 +33,8 @@ namespace Maux36.RimPsyche.Relationship
             listing_Standard.Gap(6f);
             listing_Standard.CheckboxLabeled("RimpsycheRelationshipAllowPrisonerPrisoner".Translate(), ref RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner, "RimpsycheRelationshipAllowPrisonerPrisonerTooltip".Translate());
             listing_Standard.Gap(6f);
+            listing_Standard.CheckboxLabeled("RimpsycheRelationshipAllowSlaveJoinInBed".Translate(), ref RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed, "RimpsycheRelationshipAllowSlaveJoinInBedTooltip".Translate());
+            listing_Standard.Gap(6f);
             listing_Standard.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
             listing_Standard.Gap(6f);
             Color oldColor = GUI.color;
@@ -69,6 +71,7 @@ namespace Maux36.RimPsyche.Relationship
                 RimpsycheRelationshipSettings.RPR_AllowRelationColonistPrisoner = false;
                 RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner = false;
                 RimpsycheRelationshipSettings.RPR_RomanceJoinSooner = true;
+                RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed = false;
             }
 
             listing_Standard.End();

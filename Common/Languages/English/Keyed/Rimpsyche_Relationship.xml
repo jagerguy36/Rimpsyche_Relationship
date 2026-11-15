@@ -7,6 +7,8 @@
   <RimpsycheRelationshipAllowColonistPrisonerTooltip>If enabled, colonists and prisoners can develop romantic relationships.</RimpsycheRelationshipAllowColonistPrisonerTooltip>
   <RimpsycheRelationshipAllowPrisonerPrisoner>Allow prisoner-prisoner relationships</RimpsycheRelationshipAllowPrisonerPrisoner>
   <RimpsycheRelationshipAllowPrisonerPrisonerTooltip>If enabled, prisoners can develop romantic relationships with each other.</RimpsycheRelationshipAllowPrisonerPrisonerTooltip>
+  <RimpsycheRelationshipAllowSlaveJoinInBed>Slaves can share a lover's bed</RimpsycheRelationshipAllowSlaveJoinInBed>
+  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>If enabled, a slave and a free colonist in a relationship can join each other in bed. Vanilla keeps their beds separate.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
   <RimpsycheRelationshipRJWIntegrateSelection>Integrate RJW partner selection</RimpsycheRelationshipRJWIntegrateSelection>
   <RimpsycheRelationshipRJWIntegrateSelectionTooltip>Enabled: The Relationship module takes control of partner selection for pawns with a psyche. Pawns find new hookups through flirting, and turn to their existing partners for release.\n\nDisabled: RJW takes control of partner selection. Pawns magically know who would be interested in a hookup when looking for release. This can cause some inconsistencies.</RimpsycheRelationshipRJWIntegrateSelectionTooltip>
   <RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>Requires RJW.</RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>
