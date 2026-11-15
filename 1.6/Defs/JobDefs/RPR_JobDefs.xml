@@ -4,6 +4,7 @@
     <defName>RPR_JoinInBed</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBed</driverClass>
     <reportString>joining in bed.</reportString>
+    <casualInterruptible>false</casualInterruptible>
     <carryThingAfterJob>true</carryThingAfterJob>
     <dropThingBeforeJob>false</dropThingBeforeJob>
   </JobDef>
