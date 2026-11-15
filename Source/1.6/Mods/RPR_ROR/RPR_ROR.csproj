@@ -70,6 +70,7 @@
     <Compile Include="Affection\LordJob_RomanticInteraction_Relationship_Patches.cs" />
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Interruption\RomanticInteraction_Busy_Patches.cs" />
+    <Compile Include="JoinInBed\JoinInBedPatch.cs" />
     <Compile Include="JoyTogether\GetJoyTogether_HandOver_Patches.cs" />
     <Compile Include="JoyTogether\JoyDate_Skygaze_Patch.cs" />
     <Compile Include="Relations\Lovefriend_Relation_Patches.cs" />

@@ -30,9 +30,14 @@ namespace Maux36.RimPsyche.Relationship
             Lord lord = pawn.GetLord();
             if ((lord == null || lord.CurLordToil == null || lord.CurLordToil.AllowRestingInBed) && !pawn.IsWildMan() && (!pawn.InMentalState || pawn.MentalState.AllowRestingInBed))
             {
-                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ChooseJoinBedPartner(pawn, out Building_Bed joinBed); //Checks joinability and willingness
+                DirectPawnRelation directPawnRelation = RPR_LovinUtility.ChooseJoinBedPartner(pawn, out Building_Bed joinBed, out bool sleepOnly); //Checks joinability and willingness
                 if (directPawnRelation != null)
                 {
+                    if (sleepOnly)
+                    {
+                        __result = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, joinBed); //Just join in bed
+                        return false;
+                    }
                     Pawn partner = directPawnRelation.otherPawn;
                     var job = TryGiveJoinInBedJob(joinBed, pawn, partner);
                     if (job != null)

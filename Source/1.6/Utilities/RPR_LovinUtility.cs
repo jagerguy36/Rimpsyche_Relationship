@@ -123,11 +123,16 @@ namespace Maux36.RimPsyche.Relationship
         {
             return ReceptiveFactor(partner);
         }
+        public static bool WantsToJoinInBed(Pawn pawn, out bool sleepOnly)
+        {
+            sleepOnly = false;
+            return NeedyForHookup(pawn);
+        }
         public static Dictionary<int, float> tmpLovinScore = new Dictionary<int, float>();
-        public static DirectPawnRelation ChooseJoinBedPartner(Pawn p, out Building_Bed joinBed)
+        public static DirectPawnRelation ChooseJoinBedPartner(Pawn p, out Building_Bed joinBed, out bool sleepOnly)
         {
             joinBed = null;
-            if (!NeedyForHookup(p)) return null;
+            if (!WantsToJoinInBed(p, out sleepOnly)) return null;
             Building_Bed homeBed = p.ownership?.OwnedBed;
             var memories = p.needs?.mood?.thoughts?.memories?.Memories;
             float totalWeight = 0f;
@@ -159,7 +164,11 @@ namespace Maux36.RimPsyche.Relationship
                         bed = otherPawn.CurJob.GetTarget(TargetIndex.A).Thing as Building_Bed;
                     if (bed == null || bed.Medical || !bed.IsOwner(otherPawn) || bed.IsOwner(p)) continue;
                     if (!bed.AnyUnownedSleepingSlot) continue;
-                    if (!CanHookupNow(p, otherPawn, joinInBed: true)) continue;
+                    if (sleepOnly)
+                    {
+                        if (!IdeoAllowsLovin(p, otherPawn)) continue;
+                    }
+                    else if (!CanHookupNow(p, otherPawn, joinInBed: true)) continue;
                     if (!CanUseRomanceParterBedNow(bed, p)) continue;
                 }
                 if (!lovinCounted)
