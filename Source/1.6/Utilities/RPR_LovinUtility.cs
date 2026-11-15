@@ -174,7 +174,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (!IdeoAllowsLovin(p, otherPawn)) continue;
                     }
                     else if (!CanHookupNow(p, otherPawn, joinInBed: true)) continue;
-                    if (!CanUseRomanceParterBedNow(bed, p)) continue;
+                    if (!IsValidRomanceParterBed(bed, p)) continue;
                 }
                 if (!lovinCounted)
                 {
@@ -218,23 +218,28 @@ namespace Maux36.RimPsyche.Relationship
             joinBed = pickedBed;
             return picked;
         }
+        //Choosing the bed (vanilla IsValidBedFor)
+        public static bool IsValidRomanceParterBed(Building_Bed building_Bed, Pawn sleeper)
+        {
+            if (!CanUseRomanceParterBedNow(building_Bed, sleeper)) return false;
+            if (!sleeper.CanReserveAndReach(building_Bed, PathEndMode.OnCell, Danger.Some, building_Bed.SleepingSlotsCount, -1, null, false)) return false;
+            return true;
+        }
+        //Every tick (vanilla CanUseBedNow)
         public static bool CanUseRomanceParterBedNow(Building_Bed building_Bed, Pawn sleeper)
         {
             if (building_Bed == null) return false;
             if (!building_Bed.Spawned) return false;
             if (building_Bed.Map != sleeper.MapHeld) return false;
             if (building_Bed.IsBurning()) return false;
+            if (sleeper.HarmedByVacuum && building_Bed.Position.GetVacuum(building_Bed.Map) >= 0.5f) return false;
             if (!RestUtility.CanUseBedEver(sleeper, building_Bed.def)) return false;
             if (building_Bed.CompAssignableToPawn.IdeoligionForbids(sleeper)) return false;
+            if (!RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed && building_Bed.ForSlaves != (sleeper.GuestStatus == GuestStatus.Slave)) return false;
+            if (sleeper.Downed && !building_Bed.IsOwner(sleeper)) return false; //A downed joiner gives the bed back
             if (!building_Bed.AnyUnownedSleepingSlot) return false;
             if (!building_Bed.AnyUnoccupiedSleepingSlot && sleeper.CurrentBed() != building_Bed) return false;
-            if (!sleeper.CanReserveAndReach(building_Bed, PathEndMode.OnCell, Danger.Some, building_Bed.SleepingSlotsCount, -1, null, false)) return false;
             if (building_Bed.IsForbidden(sleeper)) return false;
-            Job curJob = sleeper.CurJob;
-            if ((curJob == null || !curJob.ignoreForbidden) && !sleeper.Downed && building_Bed.IsForbidden(sleeper))
-            {
-                return false;
-            }
             return true;
         }
         public static Toil GotoBedAndJoin(TargetIndex bedIndex)

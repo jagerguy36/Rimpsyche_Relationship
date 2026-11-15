@@ -5,7 +5,7 @@ using Verse.AI;
 namespace Maux36.RimPsyche.Relationship.RJW
 {
     //a horny pawn at bedtime joins lover's bed
-    public class RPR_JobGiver_JoinInBedRJW : JobGiver_GetRest
+    public class RPR_JobGiver_JoinInBedRJW : RPR_JobGiver_GetRestJoinPartner
     {
         protected override Job TryGiveJob(Pawn pawn)
         {

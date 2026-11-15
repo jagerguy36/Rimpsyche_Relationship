@@ -74,7 +74,6 @@
     <Compile Include="HarmonyPatches\QuestPart_PawnJoinOffer_QuestPartTick_Patch.cs" />
     <Compile Include="HarmonyPatches\JoinInBed\JobDriver_Lovin_MakeNewToils_Patch.cs" />
     <Compile Include="HarmonyPatches\JoinInBed\JobGiver_DoLovin_TryGiveJob_Patch.cs" />
-    <Compile Include="HarmonyPatches\JoinInBed\JobGiver_GetRest_TryGiveJob_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_Breakup_Interacted_Patch.cs" />
@@ -96,6 +95,7 @@
     <Compile Include="Jobs\RPR_JobDriver_JoinInBedLovin.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBedEntry.cs" />
     <Compile Include="Jobs\RPR_JobDriver_JoinInBed.cs" />
+    <Compile Include="Jobs\RPR_JobGiver_GetRestJoinPartner.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HorseshoesTogether_Jobdriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_WatchBuilding_BaseDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_PokerTogether_JobDriver.cs" />

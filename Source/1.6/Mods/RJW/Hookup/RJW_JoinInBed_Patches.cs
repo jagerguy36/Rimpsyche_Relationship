@@ -10,7 +10,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
-    [HarmonyPatch(typeof(JobGiver_GetRest_TryGiveJob_Patch), nameof(JobGiver_GetRest_TryGiveJob_Patch.TryGiveJoinInBedJob))]
+    [HarmonyPatch(typeof(RPR_JobGiver_GetRestJoinPartner), nameof(RPR_JobGiver_GetRestJoinPartner.TryGiveJoinInBedJob))]
     public static class RJW_JobGiver_GetRest_TryGiveJoinInBedJob_Patch
     {
         public static bool Prefix(ref Job __result, Building_Bed bed, Pawn partner)
