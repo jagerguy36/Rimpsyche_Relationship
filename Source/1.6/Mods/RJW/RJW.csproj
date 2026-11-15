@@ -75,6 +75,7 @@
     <Compile Include="Libido\SexNeeds.cs" />
     <Compile Include="Hookup\RJW_SexUtility_Aftersex_Patch.cs" />
     <Compile Include="Hookup\RPR_Hookup_MakeoutWorker_Patch.cs" />
+    <Compile Include="JobGiver\RPR_JobGiver_JoinInBedRJW.cs" />
     <Compile Include="Interaction\RJW_RMB_Socialize_Socialize_Patch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RPR_LovinUtility_Patches\RPR_LovinUtility_Patch.cs" />

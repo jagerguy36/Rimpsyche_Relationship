@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Horny pawn at bedtime. join lover's bed to spend the night before RJW join in bed -->
+  <ThinkTreeDef>
+    <defName>RPR_RJW_JoinInBedTree</defName>
+    <insertTag>RJW_CasualSex_Normal</insertTag>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="Maux36.RimPsyche.Relationship.RJW.RPR_JobGiver_JoinInBedRJW" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+</Defs>
