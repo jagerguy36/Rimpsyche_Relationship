@@ -28,7 +28,7 @@ namespace Maux36.RimPsyche.Relationship
             if (lord != null && lord.CurLordToil != null && !lord.CurLordToil.AllowRestingInBed) return restJob;
             if (pawn.IsWildMan() || (pawn.InMentalState && !pawn.MentalState.AllowRestingInBed)) return restJob;
             //Will sleep in bed
-            DirectPawnRelation directPawnRelation = RPR_LovinUtility.ChooseJoinBedPartner(pawn, out Building_Bed joinBed, out bool sleepOnly); //check joinability and willingness
+            DirectPawnRelation directPawnRelation = RPR_BedJoiningUtility.ChooseJoinBedPartner(pawn, out Building_Bed joinBed, out bool sleepOnly); //check joinability and willingness
             if (directPawnRelation == null) return restJob;
             if (sleepOnly) return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, joinBed); //join in bed without lovin
             return TryGiveJoinInBedJob(joinBed, pawn, directPawnRelation.otherPawn) ?? restJob;
@@ -36,7 +36,7 @@ namespace Maux36.RimPsyche.Relationship
         //Sex mods patch point
         public static Job TryGiveJoinInBedJob(Building_Bed bed, Pawn pawn, Pawn partner)
         {
-            if (Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.JoinInBedReceptiveFactor(partner))))
+            if (Rand.Chance(Mathf.Clamp01(RPR_BedJoiningUtility.JoinInBedReceptiveFactor(partner))))
             {
                 return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, partner, bed);
             }

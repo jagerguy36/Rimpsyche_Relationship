@@ -16,12 +16,12 @@ namespace Maux36.RimPsyche.Relationship
         public static bool Prefix(ref Job __result, Building_Bed bed, Pawn partner)
         {
             if (!RJWSettings.override_lovin) return true;
-            __result = Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.JoinInBedReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
+            __result = Rand.Chance(Mathf.Clamp01(RPR_BedJoiningUtility.JoinInBedReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
             return false;
         }
     }
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.JoinInBedReceptiveFactor))]
-    public static class RJW_RPR_LovinUtility_JoinInBedReceptiveFactor_Patch
+    [HarmonyPatch(typeof(RPR_BedJoiningUtility), nameof(RPR_BedJoiningUtility.JoinInBedReceptiveFactor))]
+    public static class RJW_RPR_BedJoiningUtility_JoinInBedReceptiveFactor_Patch
     {
         public static bool Prefix(ref float __result, Pawn partner)
         {
@@ -44,8 +44,8 @@ namespace Maux36.RimPsyche.Relationship
         }
     }
     //RJW's own bed lovin. Keeps the partner lying and queues their LayDown afterwards.
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.StartJoinInBedSex))]
-    public static class RJW_RPR_LovinUtility_StartJoinInBedSex_Patch
+    [HarmonyPatch(typeof(RPR_BedJoiningUtility), nameof(RPR_BedJoiningUtility.StartJoinInBedSex))]
+    public static class RJW_RPR_BedJoiningUtility_StartJoinInBedSex_Patch
     {
         public static bool Prefix(ref bool __result, Pawn joiner, Pawn partner, Building_Bed bed)
         {
@@ -92,8 +92,8 @@ namespace Maux36.RimPsyche.Relationship
             return !(PregnancyHelper.HumanlikePregnancyPossible(pawn, partner) && xxx.is_human(pawn) && xxx.is_human(partner)); //This condition means RJW's Aftersex didn't run its impregnation, so vanilla impregnation should run.
         }
     }
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.JoinedLovinJob))]
-    public static class RJW_RPR_LovinUtility_JoinedLovinJob_Patch
+    [HarmonyPatch(typeof(RPR_BedJoiningUtility), nameof(RPR_BedJoiningUtility.JoinedLovinJob))]
+    public static class RJW_RPR_BedJoiningUtility_JoinedLovinJob_Patch
     {
         public static bool Prefix(ref Job __result, Job lovinJob)
         {
@@ -128,7 +128,7 @@ namespace Maux36.RimPsyche.Relationship
         public static Toil LayDownForReceiver(TargetIndex bedIndex, bool hasBed, bool lookForOtherJobs, bool canSleep, bool gainRestAndHealth, PawnPosture noBedLayingPosture, bool deathrest, JobDriver driver)
         {
             if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn)) //Not the owner: joining pawn.
-                return RPR_LovinUtility.LayDownJoined(bedIndex, lookForOtherJobs, canSleep, gainRestAndHealth);
+                return RPR_BedJoiningUtility.LayDownJoined(bedIndex, lookForOtherJobs, canSleep, gainRestAndHealth);
             return Toils_LayDown.LayDown(bedIndex, hasBed, lookForOtherJobs, canSleep, gainRestAndHealth, noBedLayingPosture, deathrest);
         }
     }

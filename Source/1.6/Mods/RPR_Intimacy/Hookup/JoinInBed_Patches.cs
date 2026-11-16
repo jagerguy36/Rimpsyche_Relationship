@@ -12,12 +12,12 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
     {
         public static bool Prefix(ref Job __result, Building_Bed bed, Pawn partner)
         {
-            __result = Rand.Chance(Mathf.Clamp01(RPR_LovinUtility.JoinInBedReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
+            __result = Rand.Chance(Mathf.Clamp01(RPR_BedJoiningUtility.JoinInBedReceptiveFactor(partner))) ? JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedEntry, partner, bed) : null;
             return false;
         }
     }
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.StartJoinInBedSex))]
-    public static class RPR_LovinUtility_StartJoinInBedSex_Patch
+    [HarmonyPatch(typeof(RPR_BedJoiningUtility), nameof(RPR_BedJoiningUtility.StartJoinInBedSex))]
+    public static class RPR_BedJoiningUtility_StartJoinInBedSex_Patch
     {
         public static bool Prefix(ref bool __result, Pawn joiner, Pawn partner, Building_Bed bed)
         {

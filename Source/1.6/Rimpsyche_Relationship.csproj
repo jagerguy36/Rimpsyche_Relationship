@@ -65,6 +65,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BedJoining\RPR_BedJoiningUtility.cs" />
     <Compile Include="Database\RelationshipDatabase.cs" />
     <Compile Include="Database\RelationshipFormula.cs" />
     <Compile Include="DefOfRPR.cs" />
@@ -72,8 +73,8 @@
     <Compile Include="HarmonyPatches\Pawn_InteractionsTracker_TryInteractRandomly_Patch.cs" />
     <Compile Include="HarmonyPatches\Pawn_RelationsTracker_GainedOrLostDirectRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\QuestPart_PawnJoinOffer_QuestPartTick_Patch.cs" />
-    <Compile Include="HarmonyPatches\JoinInBed\JobDriver_Lovin_MakeNewToils_Patch.cs" />
-    <Compile Include="HarmonyPatches\JoinInBed\JobGiver_DoLovin_TryGiveJob_Patch.cs" />
+    <Compile Include="BedJoining\HarmonyPatches\JobDriver_Lovin_MakeNewToils_Patch.cs" />
+    <Compile Include="BedJoining\HarmonyPatches\JobGiver_DoLovin_TryGiveJob_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BedSharing_Patches.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\BreakLoverAndFianceRelations_Patch.cs" />
     <Compile Include="HarmonyPatches\LoveFriendPatches\InteractionWorker_Breakup_Interacted_Patch.cs" />
@@ -92,10 +93,10 @@
     <Compile Include="Interaction\RPR_InteractionWorker_GoHangout.cs" />
     <Compile Include="Interaction\RPR_InteractionWorker_ShowAffection.cs" />
     <Compile Include="Jobs\RPR_JobDriver_AwaitPawn.cs" />
-    <Compile Include="Jobs\RPR_JobDriver_JoinInBedLovin.cs" />
-    <Compile Include="Jobs\RPR_JobDriver_JoinInBedEntry.cs" />
-    <Compile Include="Jobs\RPR_JobDriver_JoinInBed.cs" />
-    <Compile Include="Jobs\RPR_JobGiver_GetRestJoinPartner.cs" />
+    <Compile Include="BedJoining\JobDriver\RPR_JobDriver_JoinInBedLovin.cs" />
+    <Compile Include="BedJoining\JobDriver\RPR_JobDriver_JoinInBedEntry.cs" />
+    <Compile Include="BedJoining\JobDriver\RPR_JobDriver_JoinInBed.cs" />
+    <Compile Include="BedJoining\JobGiver\RPR_JobGiver_GetRestJoinPartner.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HorseshoesTogether_Jobdriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_WatchBuilding_BaseDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_PokerTogether_JobDriver.cs" />

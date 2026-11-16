@@ -111,13 +111,13 @@ namespace Maux36.RimPsyche.Relationship
         public static bool LovePartnerRelationExists(Pawn pawn, Pawn partner)
         {
             var compPsyche = pawn.compPsyche();
-            if (compPsyche?.LoversCache.TryGetValue(partner.thingIDNumber, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
+            if (compPsyche?.TryGetRomanticRelationDef(partner, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
                 return true;
             return false;
         }
         public static bool LovePartnerRelationExists(CompPsyche pawnPsyche, Pawn partner)
         {
-            if (pawnPsyche?.LoversCache.TryGetValue(partner.thingIDNumber, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
+            if (pawnPsyche?.TryGetRomanticRelationDef(partner, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
                 return true;
             return false;
         }

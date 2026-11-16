@@ -14,7 +14,7 @@ namespace Maux36.RimPsyche.Relationship
             if (__result == null) return;
             Pawn partner = __result.targetA.Pawn;
             if (pawn.CurJob?.def != DefOfRPR.RPR_JoinInBed && partner?.CurJob?.def != DefOfRPR.RPR_JoinInBed) return;
-            __result = RPR_LovinUtility.JoinedLovinJob(__result);
+            __result = RPR_BedJoiningUtility.JoinedLovinJob(__result);
         }
     }
 }

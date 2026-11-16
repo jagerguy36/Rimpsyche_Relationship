@@ -13,8 +13,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            yield return RPR_LovinUtility.GotoBedAndJoin(BedOrRestSpotIndex).FailOn(() => pawn.Downed && !pawn.health.CanCrawl && !Bed.OccupiedRect().Contains(pawn.Position));
-            yield return RPR_LovinUtility.LayDownJoined(BedOrRestSpotIndex, LookForOtherJobs, CanSleep, CanRest);
+            yield return RPR_BedJoiningUtility.GotoBedAndJoin(BedOrRestSpotIndex).FailOn(() => pawn.Downed && !pawn.health.CanCrawl && !Bed.OccupiedRect().Contains(pawn.Position));
+            yield return RPR_BedJoiningUtility.LayDownJoined(BedOrRestSpotIndex, LookForOtherJobs, CanSleep, CanRest);
         }
     }
 }

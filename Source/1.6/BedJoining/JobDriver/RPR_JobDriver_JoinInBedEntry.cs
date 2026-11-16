@@ -35,7 +35,7 @@ namespace Maux36.RimPsyche.Relationship
             Toil handOver = ToilMaker.MakeToil("RPR_JoinInBedHandOver");
             handOver.initAction = delegate
             {
-                if (!RPR_LovinUtility.StartJoinInBedSex(pawn, Partner, Bed))
+                if (!RPR_BedJoiningUtility.StartJoinInBedSex(pawn, Partner, Bed))
                     EndJobWith(JobCondition.Incompletable);
             };
             handOver.defaultCompleteMode = ToilCompleteMode.Instant;

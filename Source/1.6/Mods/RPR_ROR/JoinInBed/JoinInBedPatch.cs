@@ -5,8 +5,8 @@ using Verse;
 namespace Maux36.RimPsyche.Relationship.ROR
 {
 
-    [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.WantsToJoinInBed))]
-    public static class ROR_RPR_LovinUtility_WantsToJoinInBed_Patch
+    [HarmonyPatch(typeof(RPR_BedJoiningUtility), nameof(RPR_BedJoiningUtility.WantsToJoinInBed))]
+    public static class ROR_RPR_BedJoiningUtility_WantsToJoinInBed_Patch
     {
         public static void Postfix(ref bool __result, Pawn pawn, ref bool sleepOnly)
         {

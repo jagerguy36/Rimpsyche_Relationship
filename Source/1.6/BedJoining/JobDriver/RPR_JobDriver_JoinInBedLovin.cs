@@ -50,7 +50,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override IEnumerable<Toil> MakeActivityToils()
         {
-            Toil gotoBed = RPR_LovinUtility.GotoBedAndJoin(BedInd); //Joiner going to bed toil
+            Toil gotoBed = RPR_BedJoiningUtility.GotoBedAndJoin(BedInd); //Joiner going to bed toil
             gotoBed.FailOn(() => Partner.CurrentBed() != Bed);
             Toil setupToil = ToilMaker.MakeToil("MakeNewToils");
             setupToil.initAction = delegate
@@ -134,7 +134,7 @@ namespace Maux36.RimPsyche.Relationship
             //LaydownToil never ends on its own. Joiner's duration tick triggers BaseDriver's ActivityElapsed case.
             //partnerDriver.EndJobWith(JobCondition.Succeeded) is run and pawn job also goes JobCondition.Succeeded;
             //However it ends, Job cleaning runs and then calls ToilOutcome.
-            Toil toil2 = RPR_LovinUtility.LayDownJoined(BedInd, lookForOtherJobs: false, canSleep: false, gainRestAndHealth: false);
+            Toil toil2 = RPR_BedJoiningUtility.LayDownJoined(BedInd, lookForOtherJobs: false, canSleep: false, gainRestAndHealth: false);
             //ChangeToGetJoined
             toil2.FailOn(() => Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin);
             toil2.AddPreTickIntervalAction(delegate (int delta)
