@@ -51,7 +51,6 @@ namespace Maux36.RimPsyche.Relationship
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
-            var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
             if (!Rand.Chance(AcceptanceChance(initiator, recipient, reciPsyche)))
             {

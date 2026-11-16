@@ -80,7 +80,19 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
             var initPsyche = initiator.compPsyche();
             var reciPsyche = recipient.compPsyche();
-            
+
+            //Bailout 
+            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true)
+            {
+                initPsyche?.Relationship.RegisterRomanceInteraction(recipient);
+                reciPsyche?.Relationship.RegisterRomanceInteraction(initiator);
+                if (Rand.Chance(InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, 1f)))
+                    RPR_FlirtUtility.ResolveSuccess(initiator, recipient, extraSentencePacks, DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood, DefOfRPR.RPR_RomanticInteraction_SweetFlirt);
+                else
+                    RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, DefOfRPR.RPR_RomanticInteraction_SweetFlirt);
+                return;
+            }
+
             //Register
             initPsyche.Relationship.RegisterRomanceInteraction(recipient);
             reciPsyche.Relationship.RegisterRomanceInteraction(initiator);

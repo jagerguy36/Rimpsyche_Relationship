@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
             var initPsyche = initiator.compPsyche();
             if (initPsyche?.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
-            if (initPsyche?.Enabled != true) return 0f;
+            if (reciPsyche?.Enabled != true) return 0f;
             //Currently has other romantic relationship
             if (RPR_Utility.AnyRomanticRelationExists(initPsyche, recipient)) return 0f;
             //Their casual relation went nowhere

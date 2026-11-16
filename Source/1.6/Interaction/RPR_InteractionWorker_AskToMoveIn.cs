@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             if (rel == null) return 0f;
-            if (initiator.Inhumanized() || recipient.Inhumanized()) return 0f;
+            if (initiator.compPsyche()?.Enabled != true || recipient.compPsyche()?.Enabled != true) return 0f;
             if (RPR_Utility.HasMemoryOf(initiator, recipient, DefOfRPR.RPR_MoveInDeclined)) return 0f;
 
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
