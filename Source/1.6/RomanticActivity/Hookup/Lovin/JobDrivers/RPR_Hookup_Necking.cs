@@ -42,8 +42,8 @@ namespace Maux36.RimPsyche.Relationship
             pawn.needs.mood?.thoughts.memories.TryGainMemory(thought_Memory, Partner);
             //Each pawn's driver adds its own side of the relationship. Half of full lovin, like the mood.
             var pawnPsyche = pawn.compPsyche();
-            if (pawnPsyche?.Enabled == true && partner.compPsyche()?.Enabled == true)
-                pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.005f);
+            if (pawnPsyche?.Enabled == true)
+                pawn.compPsyche().Sexuality.IncrementRelationshipWith(partner, 0.005f);
         }
     }
 
