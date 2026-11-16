@@ -30,4 +30,13 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
     }
+
+    [HarmonyPatch(typeof(Thought_SharedBed), "BaseMoodOffset", MethodType.Getter)]
+    public static class Thought_SharedBed_BaseMoodOffset_Patch
+    {
+        public static void Postfix(Thought_SharedBed __instance, ref float __result)
+        {
+            if (__instance.CurStageIndex == 1) __result -= 5f;
+        }
+    }
 }
