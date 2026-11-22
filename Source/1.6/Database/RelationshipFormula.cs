@@ -106,7 +106,6 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
-        //TODO: Formula work
         public static RimpsycheFormula RPR_RelationFocusFactor = new(
             "RPR_RelationFocusFactor",
             (tracker) =>

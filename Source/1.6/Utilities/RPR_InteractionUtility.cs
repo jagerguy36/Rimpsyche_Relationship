@@ -246,7 +246,6 @@ namespace Maux36.RimPsyche.Relationship
                 RPR_Utility.MakeLoveFriendsFromDate(initiator, recipient);
             }
         }
-        //TODO: Adding Developing Relationship Pressure at least on external path side
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
             Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
