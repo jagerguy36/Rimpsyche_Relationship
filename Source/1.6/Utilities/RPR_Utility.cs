@@ -97,27 +97,23 @@ namespace Maux36.RimPsyche.Relationship
         public static bool AnyRomanticRelationExists(Pawn first, Pawn second)
         {
             var firstPsyche = first.compPsyche();
+            if (firstPsyche == null) return LovePartnerRelationUtility.LovePartnerRelationExists(first, second); //No psyche: casual relations only form between psyche pawns, so committed ones are all there is.
             return AnyRomanticRelationExists(firstPsyche, second);
         }
-        public static bool AnyRomanticRelationExists(CompPsyche firstPsyche, Pawn second)
+        public static bool AnyRomanticRelationExists(CompPsyche firstPsyche, Pawn second) //Assumes the caller checked the null psyche.
         {
-            if (firstPsyche?.TryGetRomanticRelationDef(second, out var relation) == true)
-            {
-                return true;
-            }
-            return false;
+            return firstPsyche.TryGetRomanticRelationDef(second, out _);
         }
         // Faster check for Existing LovePartnerRelationship
         public static bool LovePartnerRelationExists(Pawn pawn, Pawn partner)
         {
             var compPsyche = pawn.compPsyche();
-            if (compPsyche?.TryGetRomanticRelationDef(partner, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
-                return true;
-            return false;
+            if (compPsyche == null) return LovePartnerRelationUtility.LovePartnerRelationExists(pawn, partner);
+            return LovePartnerRelationExists(compPsyche, partner);
         }
-        public static bool LovePartnerRelationExists(CompPsyche pawnPsyche, Pawn partner)
+        public static bool LovePartnerRelationExists(CompPsyche pawnPsyche, Pawn partner) //Assumes the caller checked the null psyche.
         {
-            if (pawnPsyche?.TryGetRomanticRelationDef(partner, out var relationDef) == true && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
+            if (pawnPsyche.TryGetRomanticRelationDef(partner, out var relationDef) && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
                 return true;
             return false;
         }
