@@ -43,7 +43,7 @@ namespace Maux36.RimPsyche.Relationship
             //Each pawn's driver adds its own side of the relationship. Half of full lovin, like the mood.
             var pawnPsyche = pawn.compPsyche();
             if (pawnPsyche?.Enabled == true)
-                pawn.compPsyche().Sexuality.IncrementRelationshipWith(partner, 0.005f);
+                pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.005f);
         }
     }
 

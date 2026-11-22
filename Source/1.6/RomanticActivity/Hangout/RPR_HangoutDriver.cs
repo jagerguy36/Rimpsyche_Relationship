@@ -7,6 +7,7 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    //Assume Psyche.Enabled check is already done.
     public abstract class RPR_HangoutDriver : RPR_BaseRelationJobDriver
     {
         public int convoCount;
@@ -85,7 +86,6 @@ namespace Maux36.RimPsyche.Relationship
         protected void InitChatInterval()
         {
             var compPsyche = pawn.compPsyche();
-            if (compPsyche?.Enabled != true) return;
             float baseIntervalTicks = BaseNonRomanticChatIntervalTicks;
             if (isRomantic) baseIntervalTicks = BaseRomanticChatIntervalTicks;
             chatIntervalTicks = baseIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
@@ -161,8 +161,8 @@ namespace Maux36.RimPsyche.Relationship
             if (isRomantic)
             {
                 //ROR dates: 0.02. 0 (bad) ~ 0.02 (perfect).
-                pawn.compPsyche()?.Sexuality.IncrementRelationshipWith(Partner, 0.005f * initStage);
-                Partner.compPsyche()?.Sexuality.IncrementRelationshipWith(pawn, 0.005f * reciStage);
+                pawn.compPsyche().Sexuality.IncrementRelationshipWith(Partner, 0.005f * initStage);
+                Partner.compPsyche().Sexuality.IncrementRelationshipWith(pawn, 0.005f * reciStage);
             }
             if (totalCount < MinConversationsToJudge || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after.
             float meanScore = 0.5f * (pawnScore + partnerScore) / totalCount;
