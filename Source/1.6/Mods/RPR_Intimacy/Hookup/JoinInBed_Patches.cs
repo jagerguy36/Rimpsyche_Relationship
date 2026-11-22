@@ -8,7 +8,7 @@ using Verse.AI;
 namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
 {
     [HarmonyPatch(typeof(RPR_JobGiver_GetRestJoinPartner), nameof(RPR_JobGiver_GetRestJoinPartner.TryGiveJoinInBedJob))]
-    public static class JobGiver_GetRest_TryGiveJoinInBedJob_Patch
+    public static class RPR_JobGiver_GetRestJoinPartner_TryGiveJoinInBedJob_Patch
     {
         public static bool Prefix(ref Job __result, Building_Bed bed, Pawn partner)
         {
