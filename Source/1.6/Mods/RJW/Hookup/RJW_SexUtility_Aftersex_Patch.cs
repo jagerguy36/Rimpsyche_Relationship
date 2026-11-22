@@ -12,8 +12,8 @@ namespace Maux36.RimPsyche.Relationship
             if (!IsSocialHookup(props)) return;
             Log.Message("fell through social hookup check");
             //Aftersex runs once per act (initiator's driver), so both sides are handled here.
-            if (props.pawn.compPsyche()?.Enabled == true) RPR_Utility.ApplyCheating(props.pawn, props.partner);
-            if (props.partner.compPsyche()?.Enabled == true) RPR_Utility.ApplyCheating(props.partner, props.pawn);
+            RPR_Utility.ApplyCheating(props.pawn, props.partner);
+            RPR_Utility.ApplyCheating(props.partner, props.pawn);
             //Checks both psyches itself.
             if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(props.pawn, props.partner)))
                 RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
