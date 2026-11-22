@@ -12,10 +12,10 @@ namespace Maux36.RimPsyche.Relationship
         public static int durationTick = DefOfRPR.RPR_Smitten.DurationTicks;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
-            //Already has a crush
-            if (RPR_FlirtUtility.GetCrushPawnIdNumber(initiator) != -1) return 0f;
             var initPsyche = initiator.compPsyche();
             if (initPsyche?.Enabled != true) return 0f;
+            //Already has a crush
+            if (RPR_FlirtUtility.GetCrushPawnIdNumber(initiator, initPsyche) != -1) return 0f;
             var reciPsyche = recipient.compPsyche();
             if (reciPsyche?.Enabled != true) return 0f;
             //Currently has other romantic relationship

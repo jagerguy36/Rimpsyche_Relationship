@@ -211,6 +211,8 @@ namespace Maux36.RimPsyche.Relationship
         public static void ApplySuccessfulHangoutRelationshipOutcome(Pawn initiator, Pawn recipient)
         {
             Log.Message("ApplySuccessfulHangoutRelationshipOutcome");
+            var initPsyche = initiator.compPsyche();
+            if (initPsyche?.Enabled != true || recipient.compPsyche()?.Enabled != true) return;
             if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
             {
                 if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient))
@@ -220,7 +222,6 @@ namespace Maux36.RimPsyche.Relationship
                 RPR_Utility.BondAsLovers(initiator, recipient);
                 return;
             }
-            var initPsyche = initiator.compPsyche();
             initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             Log.Message($"relationDef: {relationDef?.defName}");
             //Progress relationsihp
@@ -296,7 +297,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static int TicksSinceLastDateWith(Pawn pawn, Pawn partner)
         {
-            var relationship = pawn.compPsyche().Relationship;
+            var relationship = pawn.compPsyche()?.Relationship;
+            if (relationship == null) return int.MaxValue;
             if (relationship.LastDateTickWith.TryGetValue(partner.thingIDNumber, out int lastTick))
                 return Mathf.Max(0, Find.TickManager.TicksGame - lastTick);
             return int.MaxValue;
