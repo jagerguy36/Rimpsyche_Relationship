@@ -54,14 +54,15 @@ namespace Maux36.RimPsyche.Relationship
             else
                 relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0f);
 
-            //Crush based chance factor
-            //TODO: fading crush factor
+            //Crush based chance factor. Fades with the smitten opinion: full until the memory starts fading, 1 at its end
             float crushFactor = 1f;
-            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator);
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator, initPsyche);
             if (crushId != -1)
             {
-                if (crushId == recipient.thingIDNumber) crushFactor = 1.75f; //More likely to flirt with the crush
-                else crushFactor = 0.1f; //Less likely to flirt with someone other than the crush
+                float ticksLeft = initPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
+                float crushStrength = Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, ticksLeft); //1 until the last 30%, then down to 0
+                if (crushId == recipient.thingIDNumber) crushFactor = 1f + 0.75f * crushStrength; //More likely to flirt with the crush (1.75 -> 1)
+                else crushFactor = 1f - 0.9f * crushStrength; //Less likely to flirt with someone other than the crush (0.1 -> 1)
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
 
