@@ -24,10 +24,8 @@ namespace Maux36.RimPsyche.Relationship.ROR
         {
             if (__instance is LordJob_Kiss || __instance is LordJob_PillowTalk)
             {
-                var initPsyche = __instance.Initiator.compPsyche();
-                var reciPsyche = __instance.Recipient.compPsyche();
-                if (initPsyche?.Enabled == true) initPsyche.Relationship.RegisterRomanceInteraction(__instance.Recipient);
-                if (reciPsyche?.Enabled == true) reciPsyche.Relationship.RegisterRomanceInteraction(__instance.Initiator);
+                __instance.Initiator.compPsyche()?.Relationship.RegisterRomanceInteraction(__instance.Recipient);
+                __instance.Recipient.compPsyche()?.Relationship.RegisterRomanceInteraction(__instance.Initiator);
                 return;
             }
             RPR_InteractionUtility.NotifyDate(__instance.Initiator, __instance.Recipient);

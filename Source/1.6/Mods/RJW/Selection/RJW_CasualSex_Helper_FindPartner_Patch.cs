@@ -31,6 +31,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
                 }
                 else
                 {
+                    //IsOurRelationFlow checked enabled psyche.
                     if (p.compPsyche().TryGetRomanticRelationDef(pawn, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) yield return p;
                 }
             }

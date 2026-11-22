@@ -29,6 +29,7 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
                 }
                 else
                 {
+                    //IsOurRelationFlow checked enabled psyche.
                     if (candidate.compPsyche().TryGetRomanticRelationDef(asker, out var relDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relDef)) filtered.Add(candidate);
                 }
             }

@@ -20,10 +20,9 @@ namespace Maux36.RimPsyche.Relationship.ROR
             if (!__instance.Interacted) return;
             var initPsyche = ___Initiator.compPsyche();
             var reciPsyche = ___Recipient.compPsyche();
-            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             float amount = 0.02f * Mathf.Clamp01((Find.TickManager.TicksGame - ___StartInteractionTick) / (float)GetInteractionDuration(__instance));
-            initPsyche.Sexuality.IncrementRelationshipWith(___Recipient, amount);
-            reciPsyche.Sexuality.IncrementRelationshipWith(___Initiator, amount);
+            if (initPsyche?.Enabled == true) initPsyche.Sexuality.IncrementRelationshipWith(___Recipient, amount);
+            if (reciPsyche?.Enabled == true) reciPsyche.Sexuality.IncrementRelationshipWith(___Initiator, amount);
         }
     }
 
@@ -40,10 +39,9 @@ namespace Maux36.RimPsyche.Relationship.ROR
             if (!__instance.Interacted) return;
             var initPsyche = ___Initiator.compPsyche();
             var reciPsyche = ___Recipient.compPsyche();
-            if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return;
             float amount = 0.02f * GetRomanceNeedGainFromInteraction(__instance);
-            initPsyche.Sexuality.IncrementRelationshipWith(___Recipient, amount);
-            reciPsyche.Sexuality.IncrementRelationshipWith(___Initiator, amount);
+            if (initPsyche?.Enabled == true) initPsyche.Sexuality.IncrementRelationshipWith(___Recipient, amount);
+            if (reciPsyche?.Enabled == true) reciPsyche.Sexuality.IncrementRelationshipWith(___Initiator, amount);
         }
     }
 }

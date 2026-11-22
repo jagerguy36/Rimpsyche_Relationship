@@ -10,15 +10,9 @@ namespace Maux36.RimPsyche.Relationship
         public static void Postfix(bool __result, JobDriver_SexQuick __instance)
         {
             if (!__result) return; //Failed reservation.
-            var initPsyche = __instance.pawn.compPsyche();
-            if (initPsyche == null) { Log.Message($"pawn {__instance.pawn.LabelShort} does not have psyche"); }
-            if (initPsyche == null) return;
-            var reciPsyche = __instance.Partner.compPsyche();
-            if (reciPsyche == null) { Log.Message($"partner {__instance.Partner.LabelShort} does not have psyche"); }
-            if (reciPsyche == null) return;
             Log.Message($"leased pawn {__instance.pawn.LabelShort} and {__instance.Partner.LabelShort}");
-            initPsyche.TryClaimBusy();
-            reciPsyche.TryClaimBusy();
+            __instance.pawn.compPsyche()?.TryClaimBusy();
+            __instance.Partner.compPsyche()?.TryClaimBusy();
         }
     }
     [HarmonyPatch(typeof(JobDriver_SexQuick), "MakeNewToils")]

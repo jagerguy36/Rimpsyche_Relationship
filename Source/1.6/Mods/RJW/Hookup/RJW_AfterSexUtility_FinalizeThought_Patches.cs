@@ -12,9 +12,10 @@ namespace Maux36.RimPsyche.Relationship.RJW
         {
             if (thoughtgain != ThoughtDefOf.GotSomeLovin) return;
             var pawnPsyche = pawn.compPsyche();
-            if (pawnPsyche?.Enabled != true || partner.compPsyche()?.Enabled != true) return;
-            pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
+            if (pawnPsyche == null) return;
             pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
+            //each call handles its own side.
+            if (pawnPsyche.Enabled) pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
         }
     }
 }
