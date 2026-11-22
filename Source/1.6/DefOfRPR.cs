@@ -83,6 +83,7 @@ namespace Maux36.RimPsyche.Relationship
         public static JobDef RPR_PokerTogether;
         public static JobDef RPR_BilliardsTogether;
         public static JobDef RPR_SkygazeTogether;
+        public static JobDef RPR_WatchTelevisionTogether;
 
         public static JobDef RPR_MingleTogether;
 
@@ -98,6 +99,7 @@ namespace Maux36.RimPsyche.Relationship
         public static JoyGiverDef Play_GameOfUr;
         public static JoyGiverDef Play_Billiards;
         public static JoyGiverDef Skygaze;
+        public static JoyGiverDef WatchTelevision;
 
         public static InteractionDef Breakup;
 

@@ -102,4 +102,13 @@
     <joyKind>Meditative</joyKind>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
+
+  <JobDef>
+    <defName>RPR_WatchTelevisionTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_WatchTelevisionTogether_JobDriver</driverClass>
+    <reportString>watching television together.</reportString>
+    <joyKind>Television</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <joyMaxParticipants>8</joyMaxParticipants>
+  </JobDef>
 </Defs>

@@ -33,6 +33,7 @@ namespace Maux36.RimPsyche.Relationship
             new( JoyGiverDefOf.Play_Poker, DefOfRPR.RPR_PokerTogether, JoyGiverKind.BuildingSitAdjacent),
             new( DefOfRPR.Play_Billiards, DefOfRPR.RPR_BilliardsTogether, JoyGiverKind.Billiard),
             new( DefOfRPR.Skygaze, DefOfRPR.RPR_SkygazeTogether, JoyGiverKind.Skygaze),
+            new( DefOfRPR.WatchTelevision, DefOfRPR.RPR_WatchTelevisionTogether, JoyGiverKind.WatchBuilding),
         ];
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
         {
