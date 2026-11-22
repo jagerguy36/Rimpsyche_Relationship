@@ -37,6 +37,14 @@ namespace Maux36.RimPsyche.Relationship
             listing_Standard.Gap(6f);
             listing_Standard.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
             listing_Standard.Gap(6f);
+            listing_Standard.Label("RimpsycheRelationshipCasualNotification".Translate(), tooltip: "RimpsycheRelationshipCasualNotificationTooltip".Translate());
+            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Off".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Off, 12f))
+                RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Off;
+            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Message".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Message, 12f))
+                RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Message;
+            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Letter".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Letter, 12f))
+                RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Letter;
+            listing_Standard.Gap(6f);
             Color oldColor = GUI.color;
             if (ModsConfig.IsActive("rim.job.world"))
             {
@@ -72,6 +80,7 @@ namespace Maux36.RimPsyche.Relationship
                 RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner = false;
                 RimpsycheRelationshipSettings.RPR_RomanceJoinSooner = true;
                 RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed = false;
+                RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Message;
             }
 
             listing_Standard.End();

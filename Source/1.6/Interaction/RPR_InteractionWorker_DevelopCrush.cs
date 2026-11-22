@@ -36,14 +36,7 @@ namespace Maux36.RimPsyche.Relationship
             letterDef = null;
             lookTargets = null;
             initiator.compPsyche().Relationship.RegisterCrush(recipient, durationTick);
-            if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
-            {
-                letterLabel = "RPR_LetterLabelSmitten".Translate();
-                letterText = "RPR_LetterSmitten".Translate(initiator.Named("INITIATOR"), recipient.Named("RECIPIENT")).Resolve();
-                letterDef = LetterDefOf.PositiveEvent;
-                lookTargets = new LookTargets(initiator, recipient);
-            }
-            return;
+            RPR_Utility.NotifyCasual(initiator, recipient, "RPR_MessageCrush", "RPR_LetterLabelCrush", true);
         }
     }
 }

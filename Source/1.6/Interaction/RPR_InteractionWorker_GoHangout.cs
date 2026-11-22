@@ -65,10 +65,8 @@ namespace Maux36.RimPsyche.Relationship
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }
-            else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
+            else
             {
-                Messages.Message("RPR_MingleFailed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")),
-                    new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutNothingToDo);
             }
         }

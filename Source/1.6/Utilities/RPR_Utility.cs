@@ -128,9 +128,20 @@ namespace Maux36.RimPsyche.Relationship
                 return false;
             return (pawn1Target == pawn2 && pawn2Target == pawn1);
         }
+        public static void NotifyCasual(Pawn pawn1, Pawn pawn2, string textKey, string labelKey, bool positive)
+        {
+            var mode = RimpsycheRelationshipSettings.RPR_CasualNotification;
+            if (mode == CasualNotificationMode.Off) return;
+            if (!PawnUtility.ShouldSendNotificationAbout(pawn1) && !PawnUtility.ShouldSendNotificationAbout(pawn2)) return;
+            TaggedString text = textKey.Translate(pawn1.Named("PAWN1"), pawn2.Named("PAWN2")).Resolve();
+            if (mode == CasualNotificationMode.Message)
+                Messages.Message(text, new LookTargets(pawn1, pawn2), positive ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.NeutralEvent);
+            else
+                Find.LetterStack.ReceiveLetter(labelKey.Translate(), text, positive ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent, new LookTargets(pawn1, pawn2));
+        }
         public static void MakeSweetHearts(Pawn initiator, Pawn recipient)
         {
-            Messages.Message("Became Sweethearts", MessageTypeDefOf.NeutralEvent);
+            NotifyCasual(initiator, recipient, "RPR_MessageSweethearts", "RPR_LetterLabelSweethearts", true);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
             initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
             recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
@@ -139,7 +150,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void MakeLoveBuddies(Pawn initiator, Pawn recipient)
         {
-            Messages.Message("Became Lovebuddies", MessageTypeDefOf.NeutralEvent);
+            NotifyCasual(initiator, recipient, "RPR_MessageLovebuddies", "RPR_LetterLabelLovebuddies", true);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
             initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
             recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
@@ -148,7 +159,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void MakeDates(Pawn initiator, Pawn recipient)
         {
-            Messages.Message("Started Dating", MessageTypeDefOf.NeutralEvent);
+            NotifyCasual(initiator, recipient, "RPR_MessageDating", "RPR_LetterLabelDating", true);
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
@@ -160,7 +171,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void MakeLoveFriendsFromDate(Pawn initiator, Pawn recipient)
         {
-            Messages.Message("Became Lovefriends", MessageTypeDefOf.NeutralEvent);
             RomanceWorker.BreakLoverAndFianceRelations(initiator, out var oldLoversAndFiances);
             RomanceWorker.BreakLoverAndFianceRelations(recipient, out var oldLoversAndFiances2);
             RemoveBrokeUpAndFailedRomanceThoughts(initiator, recipient);
