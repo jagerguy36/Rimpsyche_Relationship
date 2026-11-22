@@ -7,6 +7,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_InteractionWorker_NoRandomRomanceAttempt : InteractionWorker_RomanceAttempt
     {
+        private const int TryRomanceCooldownTicks = 900000;
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             return 0f;
@@ -14,6 +15,8 @@ namespace Maux36.RimPsyche.Relationship
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
             Log.Message($"RPR_InteractionWorker_NoRandomRomanceAttempt called. SuccessChance: {SuccessChance(initiator, recipient)}");
+            if (RPR_InteractionUtility.IsOrderedToRomance(initiator, recipient))
+                initiator.relations.romanceEnableTick = Find.TickManager.TicksGame + TryRomanceCooldownTicks;
             letterText = null;
             letterLabel = null;
             letterDef = null;

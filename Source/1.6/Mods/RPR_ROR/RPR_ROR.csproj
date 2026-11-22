@@ -68,6 +68,7 @@
   <ItemGroup>
     <Compile Include="Affection\Affection_Patches.cs" />
     <Compile Include="Affection\LordJob_RomanticInteraction_Relationship_Patches.cs" />
+    <Compile Include="OrderedRomance\ArrangedRomance_Patches.cs" />
     <Compile Include="HarmonyInit.cs" />
     <Compile Include="Interruption\RomanticInteraction_Busy_Patches.cs" />
     <Compile Include="JoinInBed\JoinInBedPatch.cs" />
