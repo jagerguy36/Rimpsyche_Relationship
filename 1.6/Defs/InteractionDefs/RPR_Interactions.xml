@@ -37,20 +37,18 @@
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry(p=4)->[INITIATOR_nameDef] [sweet_verb] [RECIPIENT_nameDef] by [sweet_tactic].</li>
-        <li>r_logentry->[INITIATOR_nameDef] tried to catch [RECIPIENT_nameDef]'s eye.</li>
-        <li>r_logentry->[INITIATOR_nameDef] smiled at [RECIPIENT_nameDef] a little longer than usual.</li>
-        <li>r_logentry->[INITIATOR_nameDef] chatted with [RECIPIENT_nameDef], clearly hoping for more.</li>
+        <li>r_logentry->[INITIATOR_nameDef] tried to make [RECIPIENT_nameDef] blush.</li>
+        <li>r_logentry->[INITIATOR_nameDef] said something sweet to make [RECIPIENT_nameDef] smile.</li>
+        <li>r_logentry->[INITIATOR_nameDef] sent a flirtatious smile [RECIPIENT_nameDef]'s way.</li>
 
         <li>sweet_verb(p=3)->flirted with</li>
         <li>sweet_verb->tried to charm</li>
         <li>sweet_verb->tried to win over</li>
-        <li>sweet_verb->courted</li>
 
         <li>sweet_tactic(p=2)->complimenting [RECIPIENT_possessive] [sweet_feature]</li>
         <li>sweet_tactic->joking about [sweet_topic]</li>
-        <li>sweet_tactic->giving [RECIPIENT_objective] [INITIATOR_possessive] full attention</li>
-        <li>sweet_tactic->slipping a compliment into the conversation</li>
         <li>sweet_tactic->comparing [RECIPIENT_objective] to a [romantic_adj] [romantic_noun]</li>
+        <li>sweet_tactic->using a cheesy pickup line</li>
 
         <li>sweet_feature->smile</li>
         <li>sweet_feature->laugh</li>
@@ -59,9 +57,6 @@
         <li>sweet_feature->kindness</li>
         <li>sweet_feature->sense of humor</li>
         <li>sweet_feature->ideas</li>
-        <li>sweet_feature->cooking</li>
-        <li>sweet_feature->handiwork</li>
-        <li>sweet_feature->way with animals</li>
 
         <li>romantic_adj->lovely</li>
         <li>romantic_adj->bright</li>
@@ -112,9 +107,9 @@
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry(p=4)->[INITIATOR_nameDef] [steamy_verb] [RECIPIENT_nameDef] by [steamy_tactic].</li>
-        <li>r_logentry->[INITIATOR_nameDef] made a cheeky remark to [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] gave [RECIPIENT_nameDef] a smoldering look.</li>
         <li>r_logentry->[INITIATOR_nameDef] gave [RECIPIENT_nameDef] an appreciative once-over.</li>
-        <li>r_logentry->[INITIATOR_nameDef] dropped [RECIPIENT_nameDef] a not-so-subtle hint about [INITIATOR_possessive] interest in [RECIPIENT_objective].</li>
+        <li>r_logentry->[INITIATOR_nameDef] dropped [RECIPIENT_nameDef] a not-so-subtle hint about what [INITIATOR_pronoun] had in mind.</li>
 
         <li>steamy_verb(p=3)->flirted with</li>
         <li>steamy_verb->made a pass at</li>
@@ -124,7 +119,6 @@
         <li>steamy_tactic->winking at [RECIPIENT_objective]</li>
         <li>steamy_tactic->making a suggestive joke about [steamy_topic]</li>
         <li>steamy_tactic->flashing [INITIATOR_possessive] most suggestive smile</li>
-        <li>steamy_tactic->making sure [RECIPIENT_pronoun] saw [INITIATOR_objective] at [INITIATOR_possessive] best</li>
         <li>steamy_tactic->letting [RECIPIENT_objective] know that [INITIATOR_pronoun] found [RECIPIENT_objective] attractive</li>
 
         <li>steamy_feature->looks</li>
@@ -147,21 +141,20 @@
         <li>steamy_topic->playing [Game]</li>
         <li>steamy_topic->cooking with [Vegetable]s</li>
         <li>steamy_topic->eating [Vegetable]s</li>
-        <li>steamy_topic->[Vegetable]s</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
 
   <InteractionDef>
     <defName>RPR_RomanticInteraction_Raincheck</defName>
-    <label>hangout</label>
+    <label>date</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on the date they had promised each other.</li>
-        <li>r_logentry->[INITIATOR_nameDef] reminded [RECIPIENT_nameDef] of their promised date, and they made time for it.</li>
-        <li>r_logentry->[INITIATOR_nameDef] took [RECIPIENT_nameDef] up on the date they had planned.</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] made time for their promised date.</li>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] out on the date they had planned.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
@@ -193,7 +186,7 @@
     <defName>Sentence_RimpsycheRelationship_FlirtedHangout</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->The flirt went so well that they went on a date right away.</li>
+        <li>sent->It worked, and they went on a date right away.</li>
         <li>sent->[RECIPIENT_nameDef] loved it, and they set off on a date.</li>
         <li>sent->[RECIPIENT_nameDef] received it well, and they went off to spend some time together.</li>
       </rulesStrings>
@@ -206,7 +199,7 @@
       <rulesStrings>
         <li>sent->The flirt went so well that they agreed to go on a date later.</li>
         <li>sent->[RECIPIENT_nameDef] liked it, and they promised each other a date soon.</li>
-        <li>sent->The flirt went well, and they decided to spend some time together later.</li>
+        <li>sent->[RECIPIENT_nameDef] was charmed, and they decided to spend some time together later.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -215,9 +208,8 @@
     <defName>Sentence_RimpsycheRelationship_FlirtedHookup</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->The flirt went so well that they decided to hook up.</li>
-        <li>sent->The flirt was a great success, and one thing led to another.</li>
-        <li>sent->Things escalated quickly, and they decided to hook up.</li>
+        <li>sent->[RECIPIENT_nameDef] was clearly interested, and they decided to hook up.</li>
+        <li>sent->[RECIPIENT_nameDef] took the hint, and they wasted no time hooking up.</li>
         <li>sent->The flirting quickly turned into something more intimate.</li>
       </rulesStrings>
     </rulePack>
@@ -240,7 +232,7 @@
     <rulePack>
       <rulesStrings>
         <li>sent->It didn't quite land.</li>
-        <li>sent->The moment never quite came together.</li>
+        <li>sent->[RECIPIENT_nameDef] wasn't in the mood.</li>
         <li>sent->It fell flat.</li>
       </rulesStrings>
     </rulePack>
