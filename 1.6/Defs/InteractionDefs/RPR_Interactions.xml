@@ -260,7 +260,7 @@
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to make it official.</li>
         <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to go steady.</li>
-        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] if they could be together.</li>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to be more than just a date.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
@@ -294,7 +294,7 @@
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] said yes, and they're moving in together.</li>
         <li>sent->[RECIPIENT_nameDef] was ready.</li>
-        <li>sent->They agreed it was time to share a home.</li>
+        <li>sent->They agreed it was time.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -378,12 +378,15 @@
     <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
     <logRulesInitiator>
       <rulesStrings>
-        <li>r_logentry->[INITIATOR_nameDef] canoodled with [RECIPIENT_nameDef].</li>
         <li>r_logentry->[INITIATOR_nameDef] said something sweet to [RECIPIENT_nameDef].</li>
         <li>r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] that [INITIATOR_pronoun] loved [RECIPIENT_objective].</li>
         <li>r_logentry->[INITIATOR_nameDef] called [RECIPIENT_nameDef] by a pet name.</li>
-        <li>r_logentry->[INITIATOR_nameDef] shared a quiet moment with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] shared a [moment_adj] moment with [RECIPIENT_nameDef].</li>
         <li>r_logentry->[INITIATOR_nameDef] gave [RECIPIENT_nameDef] a fond look.</li>
+        <li>moment_adj->quiet</li>
+        <li>moment_adj->tender</li>
+        <li>moment_adj->loving</li>
+        <li>moment_adj->romantic</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
