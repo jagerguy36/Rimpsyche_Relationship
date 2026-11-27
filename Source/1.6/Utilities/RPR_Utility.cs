@@ -165,8 +165,6 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
             initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
-            ExpireCrush(initiator, recipient);
-            ExpireCrush(recipient, initiator);
             TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferDate");
         }
         public static void MakeLoveFriendsFromDate(Pawn initiator, Pawn recipient)
@@ -311,8 +309,6 @@ namespace Maux36.RimPsyche.Relationship
                 recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
                 TryCullCasualRelations(initiator, out culledA);
                 TryCullCasualRelations(recipient, out culledB);
-                ExpireCrush(initiator, recipient);
-                ExpireCrush(recipient, initiator);
                 LovePartnerRelationUtility.TryToShareBed(initiator, recipient);
                 TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferBond");
                 return PromotionStep.NewLovers;
@@ -381,6 +377,19 @@ namespace Maux36.RimPsyche.Relationship
                 partner.compPsyche()?.Sexuality.ClampRelationshipWith(pawn, 0.05f);
                 culled.Add(partner);
             }
+
+            //Also cull crush
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(pawn);
+            if (crushId == -1) return;
+            for (int i = 0; i < rels.Count; i++)
+            {
+                if (rels[i].otherPawn.thingIDNumber == crushId && RelationshipDatabase.CommittedRelationsHash.Contains(rels[i].def)) return;
+            }
+            pawn.needs?.mood?.thoughts.memories.RemoveMemoriesOfDef(DefOfRPR.RPR_Smitten);
+            var relationship = pawn.compPsyche().Relationship;
+            relationship.crushPawnIdNumber = -1;
+            relationship.crushEndTick = -1;
+
         }
         private static PlayLogEntry_Interaction LogPromotion(Pawn initiator, Pawn recipient, PromotionStep step, bool isPsychic=false)
         {
