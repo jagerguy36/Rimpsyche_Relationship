@@ -38,6 +38,28 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_CalledOffInitiator</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[INITIATOR_nameDef] decided it wasn't working out.</li>
+        <li>sent->[INITIATOR_nameDef] called things off afterwards.</li>
+        <li>sent->[INITIATOR_nameDef] said it wasn't going anywhere.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_CalledOffRecipient</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] decided it wasn't working out.</li>
+        <li>sent->[RECIPIENT_nameDef] called things off afterwards.</li>
+        <li>sent->[RECIPIENT_nameDef] said it wasn't going anywhere.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_FriendlyReaction</defName>
     <rulePack>
       <rulesStrings>

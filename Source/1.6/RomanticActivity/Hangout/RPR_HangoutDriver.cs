@@ -111,7 +111,7 @@ namespace Maux36.RimPsyche.Relationship
             toil.AddFinishAction(() => JoyUtility.TryGainRecRoomThought(pawn));
             return toil;
         }
-        protected void RecordInteraction(int initStage, int reciStage)
+        protected void RecordInteraction(int initStage, int reciStage, RulePackDef calledOffPack = null)
         {
             if (skipLog) return;
             //if (TaleDef != null)
@@ -124,6 +124,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (isRomantic) reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_RomanticReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_RomanticReaction;
                 else reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReaction;
                 List<RulePackDef> sentencePacks = new List<RulePackDef> { reactionPack };
+                if (calledOffPack != null) sentencePacks.Add(calledOffPack);
                 LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, isRomantic, initStage, reciStage, sentencePacks);
                 Find.PlayLog.Add(entry);
             }
@@ -153,7 +154,17 @@ namespace Maux36.RimPsyche.Relationship
                 reciStage = FriendlyStageFor(partnerScore, totalCount);
                 thoughtDefToGive = DefOfRPR.RPR_HadFriendlyHangout;
             }
-            RecordInteraction(initStage, reciStage);
+            //Call off progression.
+            RulePackDef calledOffPack = null;
+            DirectPawnRelation calledOffRel = null;
+            if (isRomantic && (initStage <= 1 || reciStage <= 1) && pawn.compPsyche().TryGetRomanticRelationDef(Partner, out var relationDef)
+                && (relationDef == DefOfRPR.RPR_Sweetheart || relationDef == DefOfRPR.RPR_Date))
+            {
+                if (initStage <= 1 && Rand.Chance(CallOffChance(pawn, Partner, initStage))) calledOffPack = DefOfRPR.Sentence_RimpsycheRelationship_CalledOffInitiator;
+                else if (reciStage <= 1 && Rand.Chance(CallOffChance(Partner, pawn, reciStage))) calledOffPack = DefOfRPR.Sentence_RimpsycheRelationship_CalledOffRecipient;
+                if (calledOffPack != null) calledOffRel = pawn.relations.GetDirectRelation(relationDef, Partner);
+            }
+            RecordInteraction(initStage, reciStage, calledOffPack);
             Thought_Memory initThought = ThoughtMaker.MakeThought(thoughtDefToGive, initStage);
             Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
             pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
@@ -167,6 +178,11 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.compPsyche().Sexuality.IncrementRelationshipWith(Partner, 0.005f * initStage);
                 Partner.compPsyche().Sexuality.IncrementRelationshipWith(pawn, 0.005f * reciStage);
             }
+            if (calledOffRel != null)
+            {
+                pawn.compPsyche().Relationship.DissolveCasualRelation(calledOffRel, true); //Both get "went nowhere". The notification comes from the DissolveCasualRelation postfix.
+                return;
+            }
             if (totalCount < MinConversationsToJudge || isRomantic != true) return; //Non-romantic hangouts cannot roll for RelationshipProgress. Non-romantic hangout cannot makeout after.
             float meanScore = 0.5f * (pawnScore + partnerScore) / totalCount;
 
@@ -175,6 +191,20 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
             if (Rand.Chance(hangoutSuccessChance))
                 RPR_InteractionUtility.ApplySuccessfulHangoutRelationshipOutcome(pawn, Partner);
+        }
+        private const float CallOffStrikeChance = 0.25f;
+        private const float UneventfulStrikeWeight = 0.4f;
+        private static float CallOffChance(Pawn caller, Pawn other, int thisStage)
+        {
+            float strikes = thisStage == 0 ? 1f : UneventfulStrikeWeight; //This date. Its memory is given after the roll.
+            var memories = caller.needs.mood.thoughts.memories.Memories;
+            for (int i = 0; i < memories.Count; i++)
+            {
+                if (memories[i].def != DefOfRPR.RPR_HadDate || memories[i].otherPawn != other) continue;
+                if (memories[i].CurStageIndex == 0) strikes += 1f;
+                else if (memories[i].CurStageIndex == 1) strikes += UneventfulStrikeWeight;
+            }
+            return CallOffStrikeChance * strikes / caller.compPsyche().Relationship.PatienceTowards(other);
         }
         private const int MinConversationsToJudge = 3;
         protected static int StageFor(float Score, int conversationCount)
