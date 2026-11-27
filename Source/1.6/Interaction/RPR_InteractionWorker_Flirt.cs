@@ -105,9 +105,9 @@ namespace Maux36.RimPsyche.Relationship
 
             //Flirt
             RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
-            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = RPR_FlirtUtility.GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out int convoCount);
+            (float sweetScore, float steamyScore) = RPR_FlirtUtility.GetApproachScores(initiator, initPsyche, recipient, out int convoCount);
             var spontaneityFactor = 0.15f * (1f + initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Spontaneity)) * Rand.Range(-1f, 1f);
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor} | sweetSuccessChance: {sweetSuccessChance} | steamySuccessChance: {steamySuccessChance}");
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor}");
 
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore < sweetScore + spontaneityFactor;
@@ -119,9 +119,9 @@ namespace Maux36.RimPsyche.Relationship
             reciPsyche.Sexuality.LearnOrientationOf(initiator);
             if (ordered) initPsyche.Sexuality.LearnOrientationOf(recipient);
             else initPsyche.Sexuality.IncrementRelationshipWith(recipient, 0f);
-            float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
             InteractionDef logDef = isSweet ? DefOfRPR.RPR_RomanticInteraction_SweetFlirt : DefOfRPR.RPR_RomanticInteraction_SteamyFlirt;
 
+            float chance = RPR_FlirtUtility.GetFlirtSuccessChance(initiator, recipient, reciPsyche, isSweet, out PawnRelationDef relationDef);
             float failLine = chance;
             float extremeLine = 0.5f * chance;
             bool established = false;
@@ -172,6 +172,27 @@ namespace Maux36.RimPsyche.Relationship
             //Failure Case
             if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
             {
+                //A no right after a yes is gentle.
+                if (failureMode == 0)
+                {
+                    int newestYesAge = int.MaxValue;
+                    int newestNoAge = int.MaxValue;
+                    var memories = initiator.needs.mood.thoughts.memories.Memories;
+                    for (int i = 0; i < memories.Count; i++)
+                    {
+                        var mem = memories[i];
+                        if (mem.otherPawn != recipient) continue;
+                        if (RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash))
+                        {
+                            if (mem.age < newestYesAge) newestYesAge = mem.age;
+                        }
+                        else if (RimpsycheDatabase.RebuffThoughtDefs.Contains(mem.def))
+                        {
+                            if (mem.age < newestNoAge) newestNoAge = mem.age;
+                        }
+                    }
+                    if (newestYesAge < newestNoAge) failureMode = 1;
+                }
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);
                 else RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef);

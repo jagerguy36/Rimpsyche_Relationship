@@ -113,7 +113,7 @@ namespace Maux36.RimPsyche.Relationship
         //This means even pawns with 8 sweetScore will still first aim to become lovebuddies instead of sweethearts if they are extremely steamy.
 
         //=============================
-        public static (float, float, float, float) GetRomanceScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, CompPsyche reciPsyche, out PawnRelationDef relationDef, out int convoCount)
+        public static (float, float) GetApproachScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, out int convoCount)
         {
             //Sweet Score
             float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
@@ -135,7 +135,11 @@ namespace Maux36.RimPsyche.Relationship
                 float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator); //Vanilla 0.9~1 | RJW 0.9~1.1
                 steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive * needFactor)
             }
-
+            return (sweetScore, steamyScore);
+        }
+        // Success chance of the chosen approach. uses recipient's factors.
+        public static float GetFlirtSuccessChance(Pawn initiator, Pawn recipient, CompPsyche reciPsyche, bool isSweet, out PawnRelationDef relationDef)
+        {
             //Relationship
             float relationMult = 1f;
             if (reciPsyche.TryGetRomanticRelationDef(initiator, out relationDef))
@@ -155,22 +159,25 @@ namespace Maux36.RimPsyche.Relationship
                 else crushFactor = 0.5f;
             }
 
-            //Success Chance (Uses recipient's factors)
-            //Sweet
-            float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
-            float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
             float reciFlirtedScore = GetFlirtScore(recipient, initiator);
             float scoreOffset = reciFlirtedScore + GetCrushScoreOffset(recipient, initiator); //0~3 + 0~1.5 : 0~4.5
-            float reciConvoScore = GetConvoScore(recipient, initiator, out _);
-            float sweetBase = GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
-            float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
-            if (sweetSuccessChance > 0f)
-                sweetSuccessChance = AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));
-            
-            //Steamy
-            float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
-            float steamySuccessChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, scoreOffset);
-            return (sweetScore, steamyScore, Mathf.Clamp01(sweetSuccessChance * relationMult * crushFactor), Mathf.Clamp01(steamySuccessChance * relationMult * crushFactor));
+            float successChance;
+            if (isSweet)
+            {
+                float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
+                float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
+                float reciConvoScore = GetConvoScore(recipient, initiator, out _);
+                float sweetBase = GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
+                successChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
+                if (successChance > 0f)
+                    successChance = AdjustSuccessChanceMaxOpinion(50f, successChance, recipient.relations.OpinionOf(initiator));
+            }
+            else
+            {
+                float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
+                successChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, scoreOffset);
+            }
+            return Mathf.Clamp01(successChance * relationMult * crushFactor);
         }
         // Flirt Success chance shown in the romance menu and the social tab tooltip.
         public static float OrderedFlirtChance(Pawn initiator, Pawn recipient, float baseChance)
@@ -180,12 +187,12 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true)
                 return InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, baseChance);
 
-            (float sweetScore, float steamyScore, float sweetSuccessChance, float steamySuccessChance) = GetRomanceScores(initiator, initPsyche, recipient, reciPsyche, out PawnRelationDef relationDef, out _);
+            (float sweetScore, float steamyScore) = GetApproachScores(initiator, initPsyche, recipient, out _);
             bool isSweet = steamyScore < sweetScore;
             if (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient))
                 return 0f;
 
-            float chance = isSweet ? sweetSuccessChance : steamySuccessChance;
+            float chance = GetFlirtSuccessChance(initiator, recipient, reciPsyche, isSweet, out PawnRelationDef relationDef);
             // Flirt interaction fail line logic. Should keep it synced.
             bool softened = relationDef == DefOfRPR.RPR_Date
                 || (relationDef == DefOfRPR.RPR_Sweetheart && isSweet)
