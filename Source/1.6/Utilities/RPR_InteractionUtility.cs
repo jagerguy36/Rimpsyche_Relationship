@@ -115,7 +115,7 @@ namespace Maux36.RimPsyche.Relationship
                     if (RelationshipDatabase.InterruptibleRecipeHashSet.Contains(recipe.shortHash)) return true;
                     if (!recipe.UsesUnfinishedThing) return false;
                     if (recipe.IsSurgery) return false;
-                    if (pawn.jobs.curDriver is JobDriver_DoBill billDriver && billDriver.billStartTick > 0 && Find.TickManager.TicksGame - billDriver.billStartTick >= 3000) return true;
+                    if (pawn.jobs.curDriver is JobDriver_DoBill billDriver && billDriver.billStartTick > 0) return true;
                 }
                 return false;
             }
