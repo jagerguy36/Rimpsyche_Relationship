@@ -84,10 +84,10 @@
     <defName>RPR_FlirtedFailed_Initiator</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
-    <durationDays>8</durationDays>
+    <durationDays>5</durationDays>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
-    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
     <stages>
       <li>
         <label>rejected my flirt</label>
@@ -116,10 +116,10 @@
     <defName>RPR_FlirtedFailed_Recipient</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
-    <durationDays>8</durationDays>
+    <durationDays>5</durationDays>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
-    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
     <stages>
       <li>
         <label>made an unwanted flirt</label>
