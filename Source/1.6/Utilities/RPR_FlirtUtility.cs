@@ -79,7 +79,6 @@ namespace Maux36.RimPsyche.Relationship
             return -1;
         }
         private const float CrushScoreFactor = 1.5f;
-        private const float CrushThoughtDurationTicks = 900000f;//Quadrum
         // Only counts when pawn's crush is on otherPawn.
         public static float GetCrushScoreOffset(Pawn pawn, Pawn otherPawn)
         {
@@ -87,7 +86,7 @@ namespace Maux36.RimPsyche.Relationship
             if (compPsyche?.Enabled != true) return 0f;
             if (GetCrushPawnIdNumber(pawn, compPsyche) != otherPawn.thingIDNumber) return 0f;
             var ticksLeft = compPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
-            return CrushScoreFactor * Mathf.Clamp01(ticksLeft / CrushThoughtDurationTicks);
+            return CrushScoreFactor * Mathf.Clamp01(ticksLeft / (float)DefOfRPR.RPR_Smitten.DurationTicks);
         }
 
         private const int SuppressTicks = 15000;   // 0.25 day
