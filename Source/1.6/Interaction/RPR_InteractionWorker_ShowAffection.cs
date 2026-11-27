@@ -124,7 +124,7 @@ namespace Maux36.RimPsyche.Relationship
         // 0 when not needy, 1 at frustrated. !Sex mods patch point
         public static float HookupUrgency(Pawn pawn) //0~1
         {
-            return Mathf.InverseLerp(0.5f, 0f, RPR_LovinUtility.GetSexNeed(pawn)); //Needy at 0.5 (12H past cooldown at prime), frustrated at 0 (24H)
+            return Mathf.InverseLerp(0.5f, 0f, RPR_LovinUtility.GetSexNeed(pawn)); //Needy at 0.5 (36H past cooldown at prime), frustrated at 0 (72H)
         }
         private static float HookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.56 at drive 1
         {

@@ -52,8 +52,9 @@ namespace Maux36.RimPsyche.Relationship
         // !Sex mods patch point
         public static float GetSexNeed(Pawn pawn)
         {
-            //MilestoeHourTick: infinite at age 0, 12H at prime, 60H at old age
-            float milestoneHourTick = 12f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
+            //MilestoeHourTick: infinite at age 0, 36H at prime, 180H at old age.
+            //Vanilla lovin MTB base is 12H, but it only rolls while in bed, so actual lovin happens about every ~36H. (44H~30H depending on the opinion)
+            float milestoneHourTick = 36f * LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn) * 2500f;
             float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
             if (tickDiff <= 0f)
             {
@@ -67,7 +68,7 @@ namespace Maux36.RimPsyche.Relationship
                 // right on canLovinTick --> 1
                 // milestoneHourTick past canLovinTick --> 0.5
                 // two milestoneHourtick past canLovinTick --> 0
-                // This means prime age pawn takes 1 day to deplete the need completely.
+                // This means prime age pawn takes 3 days to deplete the need completely.
 
             }
         }
