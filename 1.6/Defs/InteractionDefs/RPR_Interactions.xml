@@ -309,12 +309,22 @@
     </rulePack>
   </RulePackDef>
 
-
+  <InteractionDef>
+    <defName>RPR_Interaction_StartHangout</defName>
+    <label>hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_GoHangout</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->(Hangout)</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
 
   <InteractionDef>
     <defName>RPR_Interaction_Hangout</defName>
     <label>hangout</label>
-    <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_GoHangout</workerClass>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
     <logRulesInitiator>
       <rulesStrings>

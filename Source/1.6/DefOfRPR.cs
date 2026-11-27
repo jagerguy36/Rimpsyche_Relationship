@@ -28,6 +28,8 @@ namespace Maux36.RimPsyche.Relationship
         public static InteractionDef RPR_RomanticInteraction_AffectionStrained;
         public static InteractionDef RPR_RomanticInteraction_AffectionHookup;
         public static InteractionDef RPR_RomanticInteraction_AffectionDate;
+        public static InteractionDef RPR_Interaction_StartHangout;
+        public static InteractionDef RPR_Interaction_Hangout;
 
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedBad;

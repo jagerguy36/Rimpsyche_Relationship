@@ -41,8 +41,6 @@ namespace Maux36.RimPsyche.Relationship
             weight *= Mathf.Lerp(HangoutLowbound, 1f, Mathf.InverseLerp(0f, 40f, opinion));
             weight *= initPsyche.Evaluate(RelationshipFormula.RPR_FriendlyHangoutFactor);
             if (weight <= 0f) return 0f;
-            Log.Message("Friendly Hangout looking to seee if interaction possible");
-            if (!RPR_InteractionUtility.CanHangoutNow(initiator, recipient)) return 0f;
             return weight;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
@@ -51,17 +49,17 @@ namespace Maux36.RimPsyche.Relationship
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
+            if (!RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
+            {
+                DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+                return;
+            }
             var reciPsyche = recipient.compPsyche();
             if (!Rand.Chance(AcceptanceChance(initiator, recipient, reciPsyche)))
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutReject);
-                return;
             }
-
-            bool started = RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, false)
-                        || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, false);
-
-            if (started)
+            else if (RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, false) || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, false))
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }
@@ -69,6 +67,8 @@ namespace Maux36.RimPsyche.Relationship
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutNothingToDo);
             }
+            //StartHangout skips vanilla's log entry, so the hangout log is written here.
+            Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_Interaction_Hangout, initiator, recipient, extraSentencePacks));
         }
         public static float AcceptanceChance(Pawn initiator, Pawn recipient, CompPsyche reciPsyche)
         {

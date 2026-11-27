@@ -100,6 +100,7 @@ namespace Maux36.RimPsyche.Relationship
             if (pawn.jobs?.curJob is Job curJob)
             {
                 if (curJob.playerForced) return false;
+                var curJobDef = curJob.def;
                 var workGiverDef = curJob.workGiverDef;
                 if (workGiverDef != null)
                 {
@@ -107,9 +108,16 @@ namespace Maux36.RimPsyche.Relationship
                     if (workGiverDef.workType == WorkTypeDefOf.Doctor) return false;
                     if (workGiverDef.workType == WorkTypeDefOf.Firefighter) return false;
                 }
-                if (curJob.def.joyKind != null) return true;
-                if (curJob.def == JobDefOf.DoBill && curJob.bill?.recipe is RecipeDef recipe && RelationshipDatabase.InterruptibleRecipeHashSet.Contains(recipe.shortHash)) return true;
-                if (!RelationshipDatabase.InterruptibleJobHashSet.Contains(curJob.def.shortHash)) return false;
+                if (curJobDef.joyKind != null) return true;
+                if (RelationshipDatabase.InterruptibleJobHashSet.Contains(curJobDef.shortHash)) return true;
+                if (curJobDef == JobDefOf.DoBill && curJob.bill?.recipe is RecipeDef recipe)
+                {
+                    if (RelationshipDatabase.InterruptibleRecipeHashSet.Contains(recipe.shortHash)) return true;
+                    if (!recipe.UsesUnfinishedThing) return false;
+                    if (recipe.IsSurgery) return false;
+                    if (pawn.jobs.curDriver is JobDriver_DoBill billDriver && billDriver.billStartTick > 0 && Find.TickManager.TicksGame - billDriver.billStartTick >= 3000) return true;
+                }
+                return false;
             }
             return true;
         }

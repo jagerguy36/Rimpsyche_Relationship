@@ -99,6 +99,10 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.DateThoughtDefs.Add(DefOfRPR.RPR_HadDate);
             RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
             RimpsycheDatabase.RebuffThoughtDefs.Add(DefOfRPR.RPR_FlirtedFailed_Initiator);
+
+            RimpsycheDatabase.SelfLoggingInteractionDefs.Add(DefOfRPR.RPR_RomanticInteraction_StartFlirt);
+            RimpsycheDatabase.SelfLoggingInteractionDefs.Add(DefOfRPR.RPR_RomanticInteraction_ShowAffection);
+            RimpsycheDatabase.SelfLoggingInteractionDefs.Add(DefOfRPR.RPR_Interaction_StartHangout);
         }
     }
 

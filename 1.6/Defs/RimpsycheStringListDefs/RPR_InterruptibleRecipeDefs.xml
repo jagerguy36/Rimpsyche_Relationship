@@ -12,6 +12,18 @@
       <li>Make_StoneBlocksSlate</li>
       <li>Make_StoneBlocksMarble</li>
       <li>Make_StoneBlocksVacstone</li>
+      <!-- Smelting -->
+      <li>SmeltWeapon</li>
+      <li>SmeltApparel</li>
+      <li>ExtractMetalFromSlag</li>
+      <!-- Destroying / burning -->
+      <li>DestroyWeapon</li>
+      <li>DestroyApparel</li>
+      <li>BurnApparel</li>
+      <li>BurnWeapon</li>
+      <li>BurnDrugs</li>
+      <!-- Material processing -->
+      <li>Make_Patchleather</li>
     </strings>
   </Maux36.RimPsyche.RimpsycheStringListDef>
 
