@@ -98,6 +98,7 @@ namespace Maux36.RimPsyche.Relationship
 
             RimpsycheDatabase.DateThoughtDefs.Add(DefOfRPR.RPR_HadDate);
             RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
+            RimpsycheDatabase.RebuffThoughtDefs.Add(DefOfRPR.RPR_FlirtedFailed_Initiator);
         }
     }
 

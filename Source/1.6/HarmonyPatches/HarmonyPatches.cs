@@ -15,6 +15,10 @@ namespace Maux36.RimPsyche.Relationship
             {
                 harmony.PatchCategory("RPR_RomanceJoinSooner");
             }
+            //if (!Rimpsyche.SexualityModuleLoaded)
+            //{
+            //    harmony.PatchCategory("RPS_No_RPS");
+            //}
         }
     }
 }

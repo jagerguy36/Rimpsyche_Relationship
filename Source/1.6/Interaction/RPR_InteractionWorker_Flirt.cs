@@ -40,6 +40,8 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"Cannot do it now");
             }
 
+            if (initPsyche.Sexuality.NursingRebuffedMemory(recipient)) return 0f;
+
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
             //FlirtPacing
             float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Relationship.TicksSinceLastFlirt);
