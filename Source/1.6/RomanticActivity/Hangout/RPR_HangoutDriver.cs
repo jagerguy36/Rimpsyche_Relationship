@@ -194,17 +194,21 @@ namespace Maux36.RimPsyche.Relationship
         }
         private const float CallOffStrikeChance = 0.25f;
         private const float UneventfulStrikeWeight = 0.4f;
+        private const int MinCallOffRun = 2;
         private static float CallOffChance(Pawn caller, Pawn other, int thisStage)
         {
+            int runCount = 1;
             float strikes = thisStage == 0 ? 1f : UneventfulStrikeWeight; //This date. Its memory is given after the roll.
             var memories = caller.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < memories.Count; i++)
+            for (int i = memories.Count - 1; i >= 0; i--) //Memories are in order. Newest last.
             {
                 if (memories[i].def != DefOfRPR.RPR_HadDate || memories[i].otherPawn != other) continue;
-                if (memories[i].CurStageIndex == 0) strikes += 1f;
-                else if (memories[i].CurStageIndex == 1) strikes += UneventfulStrikeWeight;
+                if (memories[i].CurStageIndex >= 2) break; //The last good date.
+                strikes += memories[i].CurStageIndex == 0 ? 1f : UneventfulStrikeWeight;
+                runCount++;
             }
-            return CallOffStrikeChance * strikes / caller.compPsyche().Relationship.PatienceTowards(other);
+            if (runCount < MinCallOffRun) return 0f;
+            return CallOffStrikeChance * strikes * caller.compPsyche().Relationship.AfterDateBreakOffFactor(other);
         }
         private const int MinConversationsToJudge = 3;
         protected static int StageFor(float Score, int conversationCount)
