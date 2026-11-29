@@ -21,6 +21,7 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <durationDays>8</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
@@ -53,6 +54,7 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <durationDays>8</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
@@ -85,6 +87,7 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <durationDays>5</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
@@ -117,6 +120,7 @@
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <durationDays>5</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.9</stackedEffectMultiplier>

@@ -11,6 +11,7 @@ namespace Maux36.RimPsyche.Relationship
     {
         private const float flirthMaxOpinion = 80f;
         public const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
+        public const float CrushGiveUpBonus = 0.3f; //Max give-up share (0.6) + CrushGiveUpBonus must stay below 1.
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -40,7 +41,17 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"Cannot do it now");
             }
 
-            if (initPsyche.Sexuality.NursingRebuffedMemory(recipient)) return 0f;
+            //Crush strength
+            float crushStrength = 0f;
+            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator, initPsyche);
+            bool crushOnRecipient = crushId == recipient.thingIDNumber;
+            if (crushId != -1)
+            {
+                float ticksLeft = initPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
+                crushStrength = Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, ticksLeft); //1 until the last 30%, then down to 0
+            }
+            //Recovering from rejection
+            if (initPsyche.Sexuality.NursingRebuffedMemory(recipient, crushOnRecipient ? CrushGiveUpBonus * crushStrength : 0f)) return 0f;
 
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
             //FlirtPacing
@@ -55,15 +66,12 @@ namespace Maux36.RimPsyche.Relationship
             }
             else
                 relationMult *= RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 0f);
-
+            
             //Crush based chance factor. Fades with the smitten opinion: full until the memory starts fading, 1 at its end
             float crushFactor = 1f;
-            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator, initPsyche);
             if (crushId != -1)
             {
-                float ticksLeft = initPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
-                float crushStrength = Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, ticksLeft); //1 until the last 30%, then down to 0
-                if (crushId == recipient.thingIDNumber) crushFactor = 1f + 0.75f * crushStrength; //More likely to flirt with the crush (1.75 -> 1)
+                if (crushOnRecipient) crushFactor = 1f + 0.75f * crushStrength; //More likely to flirt with the crush (1.75 -> 1)
                 else crushFactor = 1f - 0.9f * crushStrength; //Less likely to flirt with someone other than the crush (0.1 -> 1)
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
@@ -175,23 +183,20 @@ namespace Maux36.RimPsyche.Relationship
                 //A no right after a yes is gentle.
                 if (failureMode == 0)
                 {
-                    int newestYesAge = int.MaxValue;
-                    int newestNoAge = int.MaxValue;
                     var memories = initiator.needs.mood.thoughts.memories.Memories;
+                    int newestAge = int.MaxValue;
+                    bool newestIsYes = false;
                     for (int i = 0; i < memories.Count; i++)
                     {
                         var mem = memories[i];
                         if (mem.otherPawn != recipient) continue;
-                        if (RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash))
-                        {
-                            if (mem.age < newestYesAge) newestYesAge = mem.age;
-                        }
-                        else if (RimpsycheDatabase.RebuffThoughtDefs.Contains(mem.def))
-                        {
-                            if (mem.age < newestNoAge) newestNoAge = mem.age;
-                        }
+                        bool yes = RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash);
+                        if (!yes && !RimpsycheDatabase.RebuffThoughtHash.Contains(mem.def.shortHash)) continue;
+                        if (mem.age > newestAge) continue;
+                        newestAge = mem.age;
+                        newestIsYes = yes;
                     }
-                    if (newestYesAge < newestNoAge) failureMode = 1;
+                    if (newestIsYes) failureMode = 1;
                 }
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);

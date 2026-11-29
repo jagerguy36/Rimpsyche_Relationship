@@ -15,15 +15,15 @@ namespace Maux36.RimPsyche.Relationship.ROR
             harmony.PatchAllUncategorized(Assembly.GetExecutingAssembly());
 
             //ROR activity memories
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RomanceOnTheRim_GetJoyTogether);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RomanceOnTheRim_SkygazeTogether);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RomanceOnTheRim_GetJoyTogether.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RomanceOnTheRim_SkygazeTogether.shortHash);
             if (CustomThoughtDefOf.RomanceOnTheRim_MusicalPerformance != null) //Royalty only
-                RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RomanceOnTheRim_MusicalPerformance);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RotR_Memory_SharedReading);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RotR_Memory_ReadTogether);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RotR_Memory_SnowballFight);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RotR_Memory_StrollTogether);
-            RimpsycheDatabase.DateThoughtDefs.Add(CustomThoughtDefOf.RotR_Memory_SwimTogether);
+                RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RomanceOnTheRim_MusicalPerformance.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RotR_Memory_SharedReading.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RotR_Memory_ReadTogether.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RotR_Memory_SnowballFight.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RotR_Memory_StrollTogether.shortHash);
+            RimpsycheDatabase.DateThoughtHash.Add(CustomThoughtDefOf.RotR_Memory_SwimTogether.shortHash);
         }
     }
 }
