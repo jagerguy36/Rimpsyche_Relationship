@@ -60,6 +60,28 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_BecameSweethearts</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->They agreed to get to know each other better.</li>
+        <li>sent->They decided to give each other a chance.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_StartedDating</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->They decided to see where it goes.</li>
+        <li>sent->They agreed to give it a try.</li>
+        <li>sent->Things started getting serious between them.</li>
+        <li>sent->They agreed to see more of each other.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_FriendlyReaction</defName>
     <rulePack>
       <rulesStrings>

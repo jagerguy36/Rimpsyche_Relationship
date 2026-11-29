@@ -216,44 +216,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 0.9f * (1f - (2f / (Mathf.Max(score, 3f) - 1f)));
         }
-        public static void ApplySuccessfulHangoutRelationshipOutcome(Pawn initiator, Pawn recipient)
-        {
-            Log.Message("ApplySuccessfulHangoutRelationshipOutcome");
-            var initPsyche = initiator.compPsyche();
-            if (initPsyche?.Enabled != true || recipient.compPsyche()?.Enabled != true) return;
-            if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient))
-            {
-                if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient))
-                {
-                    return;
-                }
-                RPR_Utility.BondAsLovers(initiator, recipient);
-                return;
-            }
-            initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
-            Log.Message($"relationDef: {relationDef?.defName}");
-            //Progress relationsihp
-            if (relationDef == null)
-            {
-                Log.Message("relationDef null case");
-                RPR_Utility.MakeSweetHearts(initiator, recipient);
-            }
-            else if (relationDef == DefOfRPR.RPR_Sweetheart)
-            {
-                Log.Message("relationDef sweetheart case");
-                RPR_Utility.MakeDates(initiator, recipient);
-            }
-            else if (relationDef == DefOfRPR.RPR_Lovebuddy)
-            {
-                Log.Message("relationDef lovebuddy case");
-                RPR_Utility.MakeDates(initiator, recipient);
-            }
-            else if (relationDef == DefOfRPR.RPR_Date)
-            {
-                Log.Message("relationDef dating case");
-                RPR_Utility.MakeLoveFriendsFromDate(initiator, recipient);
-            }
-        }
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
             Log.Message("GetBecomeLoveBuddyAfterHookupChance called");

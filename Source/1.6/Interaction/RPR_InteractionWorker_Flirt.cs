@@ -216,7 +216,7 @@ namespace Maux36.RimPsyche.Relationship
             // Sweethearts go on a date instead when extreme steamy. If they become Dates then they can go to bed.
             if (!isSweet && relationDef != DefOfRPR.RPR_Sweetheart)
                 return RPR_FlirtUtility.TryHookupOrGood(init, initPsyche, reci, reciPsyche);
-            if (!RPR_Utility.CanCreateRomanticRelation(init, reci))
+            if (!RPR_Utility.CanCreateRomanticRelation(init, reci)) //Pawns who can't create a relationship never dates.
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
             if (!established)
             {
