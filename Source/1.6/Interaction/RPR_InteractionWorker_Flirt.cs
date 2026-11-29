@@ -11,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship
     {
         private const float flirthMaxOpinion = 80f;
         public const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
-        public const float CrushGiveUpBonus = 0.3f; //Max give-up share (0.6) + CrushGiveUpBonus must stay below 1.
+        public const float CrushRebuffTolerance = 0.3f; //Max rebuff tolerance (0.6) + CrushRebuffTolerance must stay below 1.
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -51,7 +51,7 @@ namespace Maux36.RimPsyche.Relationship
                 crushStrength = Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, ticksLeft); //1 until the last 30%, then down to 0
             }
             //Recovering from rejection
-            if (initPsyche.Sexuality.NursingRebuffedMemory(recipient, crushOnRecipient ? CrushGiveUpBonus * crushStrength : 0f)) return 0f;
+            if (initPsyche.Sexuality.NursingRebuffedMemory(recipient, crushOnRecipient ? CrushRebuffTolerance * crushStrength : 0f)) return 0f;
 
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
             //FlirtPacing
@@ -176,6 +176,7 @@ namespace Maux36.RimPsyche.Relationship
             }
 
             float rand = Rand.Value;
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / chance: {chance} | failLine: {failLine} | extremeLine: {extremeLine} failureMode: {failureMode}");
 
             //Failure Case
             if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))

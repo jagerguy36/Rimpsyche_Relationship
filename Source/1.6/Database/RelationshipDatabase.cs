@@ -99,9 +99,9 @@ namespace Maux36.RimPsyche.Relationship
             RimpsycheDatabase.DateThoughtHash.Add(DefOfRPR.RPR_HadDate.shortHash);
             RimpsycheDatabase.WentNowhereThoughtDef = DefOfRPR.RPR_WentNowhere;
             RimpsycheDatabase.RebuffThoughtHash.Add(DefOfRPR.RPR_FlirtedFailed_Initiator.shortHash);
-            RimpsycheDatabase.RebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedFailed_Initiator.shortHash);
-            RimpsycheDatabase.RebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
-            RimpsycheDatabase.RebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
+            RimpsycheDatabase.FlirtRebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedFailed_Initiator.shortHash);
+            RimpsycheDatabase.FlirtRebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
+            RimpsycheDatabase.FlirtRebuffDecidingThoughtHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
 
             RimpsycheDatabase.SelfLoggingInteractionDefs.Add(DefOfRPR.RPR_RomanticInteraction_StartFlirt);
             RimpsycheDatabase.SelfLoggingInteractionDefs.Add(DefOfRPR.RPR_RomanticInteraction_ShowAffection);

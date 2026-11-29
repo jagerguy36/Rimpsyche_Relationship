@@ -304,10 +304,8 @@ namespace Maux36.RimPsyche.Relationship
             packs.Add(sentence);
             RPR_Utility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedWith_Initiator);
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient);
-            var initPsyche = init.compPsyche();
-            if (initPsyche?.Enabled == true) initPsyche.Sexuality.rebuffCacheDirty = true; //A yes can lift a rebuff
-            var reciPsyche = reci.compPsyche();
-            if (reciPsyche?.Enabled == true) reciPsyche.Sexuality.rebuffCacheDirty = true;
+            init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //A yes can lift a rebuff
+            reci.compPsyche()?.Sexuality.Notify_RebuffChanged();
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         public static void ResolveFizzle(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef)
@@ -320,8 +318,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             packs.Add(DefOfRPR.Sentence_RimpsycheRelationship_FlirtedBad);
             RPR_Utility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
-            var initPsyche = init.compPsyche();
-            if (initPsyche?.Enabled == true) initPsyche.Sexuality.rebuffCacheDirty = true; //New rebuff memory
+            init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //New rebuff memory
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
