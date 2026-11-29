@@ -163,10 +163,22 @@ namespace Maux36.RimPsyche.Relationship
             {
                 pawn.compPsyche().TryGetRomanticRelationDef(Partner, out var relationDef);
                 //Call off progression.
-                if ((initStage <= 1 || reciStage <= 1) && (relationDef == DefOfRPR.RPR_Sweetheart || relationDef == DefOfRPR.RPR_Date))
+                if ((initStage <= 2 || reciStage <= 2) && (relationDef == DefOfRPR.RPR_Sweetheart || relationDef == DefOfRPR.RPR_Date))
                 {
-                    if (initStage <= 1 && Rand.Chance(CallOffChance(pawn, Partner, initStage))) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_CalledOffInitiator;
-                    else if (reciStage <= 1 && Rand.Chance(CallOffChance(Partner, pawn, reciStage))) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_CalledOffRecipient;
+                    //"better off as friends"
+                    if (initStage <= 2 && Rand.Chance(CallOffChance(pawn, Partner, initStage)))
+                    {
+                        closingPack = pawn.relations.OpinionOf(Partner) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
+                            ? DefOfRPR.Sentence_RimpsycheRelationship_StayFriendsInitiator
+                            : DefOfRPR.Sentence_RimpsycheRelationship_CalledOffInitiator;
+                    }
+                    else if (reciStage <= 2 && Rand.Chance(CallOffChance(Partner, pawn, reciStage)))
+                    {
+                        closingPack = Partner.relations.OpinionOf(pawn) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
+                            ? DefOfRPR.Sentence_RimpsycheRelationship_StayFriendsRecipient
+                            : DefOfRPR.Sentence_RimpsycheRelationship_CalledOffRecipient;
+                    }
+                    //Either one called it off
                     if (closingPack != null) calledOffRel = pawn.relations.GetDirectRelation(relationDef, Partner);
                 }
                 //Progress
@@ -218,8 +230,11 @@ namespace Maux36.RimPsyche.Relationship
             else if (progressFrom == DefOfRPR.RPR_Date) RPR_Utility.MakeLoveFriendsFromDate(pawn, Partner);
         }
         private const float CallOffStrikeChance = 0.25f;
+        private const float AwkwardStrikeWeight = 1f;
         private const float UneventfulStrikeWeight = 0.4f;
+        private const float PleasantStrikeWeight = 0.2f;
         private const int MinCallOffRun = 2;
+        private const float MinCallOffStrikes = 0.8f; //Two uneventful dates.
         private static readonly List<Thought_Memory> tmpBadDates = new();
         public static float CallOffChance(Pawn caller, Pawn other, int thisStage)
         {
@@ -229,20 +244,28 @@ namespace Maux36.RimPsyche.Relationship
             {
                 var mem = memories[i];
                 if (mem.def != DefOfRPR.RPR_HadDate || mem.otherPawn != other) continue;
-                if (mem.CurStageIndex >= 2) { if (mem.age < lastGoodAge) lastGoodAge = mem.age; }
+                if (mem.CurStageIndex >= 3) { if (mem.age < lastGoodAge) lastGoodAge = mem.age; }
                 else tmpBadDates.Add(mem);
             }
             int runCount = 1;
-            float strikes = thisStage == 0 ? 1f : UneventfulStrikeWeight; //This date. Its memory is given after the roll.
+            float strikes = thisStage == 0 ? AwkwardStrikeWeight : thisStage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight; //This date. Its memory is given after the roll.
             foreach (var mem in tmpBadDates)
             {
                 if (mem.age >= lastGoodAge) continue; //Before the last good date.
-                strikes += mem.CurStageIndex == 0 ? 1f : UneventfulStrikeWeight;
+                int stage = mem.CurStageIndex;
+                strikes += stage == 0 ? AwkwardStrikeWeight : stage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight;
                 runCount++;
             }
             tmpBadDates.Clear();
-            if (runCount < MinCallOffRun) return 0f;
-            return CallOffStrikeChance * strikes * caller.compPsyche().Relationship.AfterDateBreakOffFactor(other);
+            if (runCount < MinCallOffRun || strikes < MinCallOffStrikes) return 0f;
+            var callerPsyche = caller.compPsyche(); //TODO: think about null or enabled check
+            float crushStrength = 0f;
+            if (RPR_FlirtUtility.GetCrushPawnIdNumber(caller, callerPsyche) == other.thingIDNumber)
+            {
+                float ticksLeft = callerPsyche.Relationship.crushEndTick - Find.TickManager.TicksGame;
+                crushStrength = Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, ticksLeft); //1 until the last 30%, then down to 0
+            }
+            return CallOffStrikeChance * strikes * callerPsyche.Relationship.AfterDateBreakOffFactor(other) * (1f - crushStrength);
         }
         private const int MinConversationsToJudge = 3;
         protected static int StageFor(float Score, int conversationCount)

@@ -60,6 +60,28 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_StayFriendsInitiator</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[INITIATOR_nameDef] said they were better off as friends.</li>
+        <li>sent->[INITIATOR_nameDef] suggested they just stay friends.</li>
+        <li>sent->[INITIATOR_nameDef] said [INITIATOR_pronoun] only saw [RECIPIENT_objective] as a friend.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_StayFriendsRecipient</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] said they were better off as friends.</li>
+        <li>sent->[RECIPIENT_nameDef] suggested they just stay friends.</li>
+        <li>sent->[RECIPIENT_nameDef] said [RECIPIENT_pronoun] only saw [INITIATOR_objective] as a friend.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_BecameSweethearts</defName>
     <rulePack>
       <rulesStrings>
