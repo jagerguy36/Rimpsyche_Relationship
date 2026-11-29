@@ -23,6 +23,7 @@ namespace Maux36.RimPsyche.Relationship
         public static InteractionDef RPR_RomanticInteraction_PsychicLovers;
         public static InteractionDef RPR_RomanticInteraction_MakeOfficial;
         public static InteractionDef RPR_RomanticInteraction_AskToMoveIn;
+        public static InteractionDef RPR_RomanticInteraction_BecameLovebuddies;
         public static InteractionDef RPR_RomanticInteraction_ShowAffection;
         public static InteractionDef RPR_RomanticInteraction_Affection;
         public static InteractionDef RPR_RomanticInteraction_AffectionStrained;

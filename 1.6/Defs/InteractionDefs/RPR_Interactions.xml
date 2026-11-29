@@ -252,6 +252,19 @@
   </InteractionDef>
 
   <InteractionDef>
+    <defName>RPR_RomanticInteraction_BecameLovebuddies</defName>
+    <label>became lovebuddies</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef]'s hookups turned into a regular thing.</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] became regular hookup partners.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
     <defName>RPR_RomanticInteraction_MakeOfficial</defName>
     <label>make it official</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>

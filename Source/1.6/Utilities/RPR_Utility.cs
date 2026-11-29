@@ -156,6 +156,9 @@ namespace Maux36.RimPsyche.Relationship
             recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
             initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
+
+            PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_BecameLovebuddies, initiator, recipient, null);
+            Find.PlayLog.Add(playLogEntry_Interaction);
         }
         public static void MakeDates(Pawn initiator, Pawn recipient)
         {
@@ -188,10 +191,10 @@ namespace Maux36.RimPsyche.Relationship
             TryCullCasualRelations(recipient, out var culledB);
             TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferLovefriend");
 
-            if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
-
             PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_MakeOfficial, initiator, recipient, [DefOfRPR.Sentence_RimpsycheRelationship_MakeOfficialAccepted]);
             Find.PlayLog.Add(playLogEntry_Interaction);
+
+            if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
             RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
             if (letterDef == LetterDefOf.PositiveEvent) letterLabel = "RPR_LetterLabelLovefriends".Translate();
             var sb = new StringBuilder(playLogEntry_Interaction.ToGameStringFromPOV(initiator));
