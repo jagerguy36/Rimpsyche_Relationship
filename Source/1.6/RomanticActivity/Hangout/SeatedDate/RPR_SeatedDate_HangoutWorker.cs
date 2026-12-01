@@ -180,37 +180,42 @@ namespace Maux36.RimPsyche.Relationship
             }
             return best;
         }
+        private static readonly List<IntVec3> tmpTableCells = [];
         private static bool TryFindTwoChairsBesideTable(Thing table, Pawn a, Pawn b, out Thing chair1, out IntVec3 spot1, out Thing chair2, out IntVec3 spot2)
         {
+            Map map = table.Map;
             spot1 = spot2 = IntVec3.Invalid;
             chair1 = chair2 = null;
+            tmpTableCells.Clear();
+            foreach (IntVec3 c in GenAdj.CellsAdjacentCardinal(table))
+                if (c.InBounds(map)) tmpTableCells.Add(c);
 
-            foreach (IntVec3 cell in GenAdj.CellsAdjacentCardinal(table))
+            for (int i = 0; i < tmpTableCells.Count; i++)
             {
-                Building edifice = cell.GetEdifice(table.Map);
-                if (edifice == null) continue;
-                if (!edifice.def.building.isSittable || edifice.Fogged()) continue;
-                if (edifice.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+                IntVec3 ca = tmpTableCells[i];
+                Building edA = ca.GetEdifice(map);
+                if (edA == null || !edA.def.building.isSittable || edA.Fogged()) continue;
+                if (edA.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+                if (!a.CanReserveSittableOrSpot(ca)) continue;
+                if (ca.VacuumConcernTo(a)) continue;
+                if (!a.CanReach(ca, PathEndMode.OnCell, Danger.Deadly)) continue;
 
-                if (!spot1.IsValid)
+                for (int j = 0; j < tmpTableCells.Count; j++)
                 {
-                    if (!a.CanReserveSittableOrSpot(cell)) continue;
-                    if (cell.VacuumConcernTo(a)) continue;
-                    if (!a.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
-                    spot1 = cell;
-                    chair1 = edifice;
-                    continue;
+                    if (j == i) continue;
+                    IntVec3 cb = tmpTableCells[j];
+                    Building edB = cb.GetEdifice(map);
+                    if (edB == null || !edB.def.building.isSittable || edB.Fogged()) continue;
+                    if (edB.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+                    // A non-multiSittable edifice resolves to one reservation regardless of cell.
+                    if (edB == edA && !edB.def.building.multiSittable) continue;
+                    if (!b.CanReserveSittableOrSpot(cb)) continue;
+                    if (cb.VacuumConcernTo(b)) continue;
+                    if (!b.CanReach(cb, PathEndMode.OnCell, Danger.Deadly)) continue;
+                    spot1 = ca; chair1 = edA; spot2 = cb; chair2 = edB;
+                    return true;
                 }
-                if (edifice == chair1 && !edifice.def.building.multiSittable) continue;
-                if (!b.CanReserveSittableOrSpot(cell)) continue;
-                if (cell.VacuumConcernTo(b)) continue;
-                if (!b.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
-                spot2 = cell;
-                chair2 = edifice;
-                return true;
             }
-            spot1 = spot2 = IntVec3.Invalid;
-            chair1 = chair2 = null;
             return false;
         }
         public static bool TryFindDrinksForBoth(Pawn a, Pawn b, IntVec3 centerA, IntVec3 centerB,

@@ -188,8 +188,8 @@ namespace Maux36.RimPsyche.Relationship
                     && RPR_Utility.CanCreateRomanticRelation(pawn, Partner))
                 {
                     var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(pawn, Partner);
-                    Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}");
                     progress = Rand.Chance(hangoutSuccessChance);
+                    Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}. progress:{progress}");
                     if (progress)
                     {
                         isBonding = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, Partner);

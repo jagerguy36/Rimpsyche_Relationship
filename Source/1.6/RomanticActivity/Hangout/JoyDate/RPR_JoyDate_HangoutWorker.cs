@@ -382,48 +382,50 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static bool TryFindTwoSeats(Thing building, Pawn a, Pawn b, bool requireChair, out IntVec3 cellA, out IntVec3 cellB)
         {
+            Map map = building.Map;
             cellA = cellB = IntVec3.Invalid;
+            int bestChairs = -1;
             tmpCells.Clear();
-            tmpCells.AddRange(GenAdjFast.AdjacentCellsCardinal(building));
+            foreach (IntVec3 c in GenAdjFast.AdjacentCellsCardinal(building))
+                if (c.InBounds(map)) tmpCells.Add(c);
             tmpCells.Shuffle();
 
-            Building edificeA = null;
-            //pass 0 strictly looks for chair
-            for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < tmpCells.Count; i++)
             {
-                for (int i = 0; i < tmpCells.Count; i++)
+                IntVec3 ca = tmpCells[i];
+                // Whoever sits on the building's interaction cell would block the other's reservation of the building.
+                if (building.def.hasInteractionCell && ca == building.InteractionCell) continue;
+                if (ca.Fogged(map)) continue;
+                Building edA = ca.GetEdifice(map);
+                if (edA != null && edA.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+                bool chairA = edA != null && edA.def.building.isSittable;
+                if (requireChair && !chairA) continue;
+                if (ca.IsForbidden(a) || ca.VacuumConcernTo(a)) continue;
+                if (!a.CanReserveSittableOrSpot(ca)) continue;
+                if (!a.CanReach(ca, PathEndMode.OnCell, Danger.Deadly)) continue;
+
+                for (int j = 0; j < tmpCells.Count; j++)
                 {
-                    IntVec3 cell = tmpCells[i];
-                    if (cell == cellA) continue;
-                    if (cell.IsForbidden(a) && cell.IsForbidden(b)) continue;
-                    if (cell.Fogged(building.Map)) continue;
-
-                    Building edifice = cell.GetEdifice(building.Map);
-                    if (pass == 0 && (edifice == null || !edifice.def.building.isSittable)) continue;
-                    if (edifice != null && edifice.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
-
-                    if (!cellA.IsValid)
-                    {
-                        if (cell.IsForbidden(a) || cell.VacuumConcernTo(a)) continue;
-                        if (!a.CanReserveSittableOrSpot(cell)) continue;
-                        if (!a.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
-                        cellA = cell; edificeA = edifice;
-                        continue;
-                    }
-
+                    if (j == i) continue;
+                    IntVec3 cb = tmpCells[j];
+                    if (building.def.hasInteractionCell && cb == building.InteractionCell) continue;
+                    if (cb.Fogged(map)) continue;
+                    Building edB = cb.GetEdifice(map);
+                    if (edB != null && edB.TryGetComp<CompAssignableToPawn_Throne>() != null) continue;
+                    bool chairB = edB != null && edB.def.building.isSittable;
+                    if (requireChair && !chairB) continue;
+                    int chairs = (chairA ? 1 : 0) + (chairB ? 1 : 0);
+                    if (chairs <= bestChairs) continue; // can't beat the pair we already have
                     // A non-multiSittable edifice resolves to one reservation regardless of cell.
-                    if (edifice != null && edifice == edificeA && !edifice.def.building.multiSittable) continue;
-                    if (cell.IsForbidden(b) || cell.VacuumConcernTo(b)) continue;
-                    if (!b.CanReserveSittableOrSpot(cell)) continue;
-                    if (!b.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) continue;
-
-                    cellB = cell;
-                    return true;
+                    if (edB != null && edB == edA && !edB.def.building.multiSittable) continue;
+                    if (cb.IsForbidden(b) || cb.VacuumConcernTo(b)) continue;
+                    if (!b.CanReserveSittableOrSpot(cb)) continue;
+                    if (!b.CanReach(cb, PathEndMode.OnCell, Danger.Deadly)) continue;
+                    cellA = ca; cellB = cb; bestChairs = chairs;
+                    if (chairs == 2) return true;
                 }
-                if (requireChair) break;
             }
-            cellA = cellB = IntVec3.Invalid;
-            return false;
+            return bestChairs >= 0;
         }
     }
 }
