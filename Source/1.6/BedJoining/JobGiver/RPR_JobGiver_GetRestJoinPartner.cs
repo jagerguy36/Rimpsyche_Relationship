@@ -21,6 +21,12 @@ namespace Maux36.RimPsyche.Relationship
             var psyche = pawn.compPsyche();
             if (psyche?.Enabled != true) return restJob;
             if (psyche.LoversCache.Count == 0) return restJob;
+            bool hasCommittedPartner = false;
+            foreach (var def in psyche.LoversCache.Values)
+            {
+                if (RelationshipDatabase.CommittedRelationsHash.Contains(def)) { hasCommittedPartner = true; break; }
+            }
+            if (!hasCommittedPartner) return restJob;
             if (pawn.CurJob?.def == DefOfRPR.RPR_JoinInBed) return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, pawn.CurJob.targetA); //Keep the stay
             if (pawn.InBed()) return restJob;
             //Vanilla gives a ground spot instead of a bed in these cases
