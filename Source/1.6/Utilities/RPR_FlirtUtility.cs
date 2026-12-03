@@ -90,13 +90,13 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         private const int SuppressTicks = 15000;   // 0.25 day
-        private const float SuppressedFloor = 0.05f;
         private const int RecoveryTicks = 45000;   // 0.75 day
         public static float GetRecencyFactor(int tickSinceLastFlirt)
         {
+            if (tickSinceLastFlirt < SuppressTicks) return 0f;
             int tickSinceRecovering = tickSinceLastFlirt - SuppressTicks;
             float recoveryProgress = Mathf.Clamp01(tickSinceRecovering / (float)RecoveryTicks);
-            float recency = 0.05f + 0.95f * recoveryProgress * recoveryProgress;
+            float recency = recoveryProgress * recoveryProgress;
             return recency * recency;
         }
 
@@ -338,8 +338,8 @@ namespace Maux36.RimPsyche.Relationship
             if (RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
-            if (RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))
-                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
+            //if (RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))
+            //    return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             initPsyche.Relationship.GiveRainCheck(reci);
             return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangoutLater;

@@ -41,6 +41,10 @@ namespace Maux36.RimPsyche.Relationship
                 Log.Message($"Cannot do it now");
             }
 
+            //FlirtPacing
+            float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Relationship.TicksSinceLastFlirt);
+            if (recencyFactor == 0f) return 0f;
+
             //Crush strength
             float crushStrength = 0f;
             int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(initiator, initPsyche);
@@ -54,8 +58,6 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.Sexuality.NursingRebuffedMemory(recipient, crushOnRecipient ? CrushRebuffTolerance * crushStrength : 0f)) return 0f;
 
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
-            //FlirtPacing
-            float recencyFactor = RPR_FlirtUtility.GetRecencyFactor(initPsyche.Relationship.TicksSinceLastFlirt);
             //Relationship based chance factor
             float relationMult = 1f;
             if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef) && !RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))

@@ -184,7 +184,7 @@
     <defName>RPR_HadDate</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>
-    <durationDays>15</durationDays>
+    <durationDays>10</durationDays>
     <stackLimit>300</stackLimit>
     <stackLimitForSameOtherPawn>4</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
