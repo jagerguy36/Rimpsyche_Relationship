@@ -22,7 +22,7 @@ namespace Maux36.RimPsyche.Relationship
 
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
             float w = BaseSelectionWeight;
-            w *= Mathf.InverseLerp(0f, DaysInYearFloat, days); //Lovefriends typically takes about a year to move in
+            w *= Mathf.InverseLerp(5f, DaysInYearFloat, days); //Lovefriends typically takes about a year to move in
             w *= Mathf.InverseLerp(0f, 60f, initiator.relations.OpinionOf(recipient));
             if (recipient.relations.OpinionOf(initiator) < 0) w *= 0.3f;
             HediffWithTarget hediffWithTarget = (HediffWithTarget)initiator.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicLove);
@@ -45,7 +45,11 @@ namespace Maux36.RimPsyche.Relationship
 
         public static float AcceptanceChance(Pawn initiator, Pawn recipient)
         {
+            DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
+            if (rel == null) return 0f;
+            float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
             float chance = BaseAcceptanceChance * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
+            chance *= Mathf.InverseLerp(5f, 30f, days);
             if (RPR_Utility.HasMemoryOf(recipient, initiator, ThoughtDefOf.CheatedOnMe)) chance *= 0.2f;
             return chance;
         }
