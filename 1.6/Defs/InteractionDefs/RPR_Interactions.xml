@@ -149,7 +149,7 @@
     <defName>RPR_RomanticInteraction_Raincheck</defName>
     <label>date</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Date</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on the date they had promised each other.</li>

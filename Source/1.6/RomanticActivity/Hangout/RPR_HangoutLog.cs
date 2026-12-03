@@ -181,6 +181,7 @@ namespace Maux36.RimPsyche.Relationship
                     request.Rules.AddRange(GrammarUtility.RulesForPawn("INITIATOR", Initiator, request.Constants));
                     request.Rules.AddRange(GrammarUtility.RulesForPawn("RECIPIENT", Recipient, request.Constants));
                     request.Rules.AddRange(GrammarUtility.RulesForPawn("SELF", pov == Recipient ? Recipient : Initiator, request.Constants));
+                    request.Rules.AddRange(GrammarUtility.RulesForPawn("OTHER", pov == Recipient ? Initiator : Recipient, request.Constants));
                     text = text + " " + GrammarResolver.Resolve(extraSentencePacks[i].FirstRuleKeyword, request, "extraSentencePack", forceLog, extraSentencePacks[i].FirstUntranslatedRuleKeyword);
                 }
             }

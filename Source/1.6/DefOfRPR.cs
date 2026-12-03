@@ -44,6 +44,8 @@ namespace Maux36.RimPsyche.Relationship
         public static RulePackDef Sentence_RimpsycheRelationship_MoveInDeclined;
         public static RulePackDef Sentence_RimpsycheRelationship_RomanticReaction;
         public static RulePackDef Sentence_RimpsycheRelationship_RomanticReactionTogether;
+        public static RulePackDef Sentence_RimpsycheRelationship_CoupleReaction;
+        public static RulePackDef Sentence_RimpsycheRelationship_CoupleReactionTogether;
         public static RulePackDef Sentence_RimpsycheRelationship_CalledOffInitiator;
         public static RulePackDef Sentence_RimpsycheRelationship_CalledOffRecipient;
         public static RulePackDef Sentence_RimpsycheRelationship_StayFriendsInitiator;

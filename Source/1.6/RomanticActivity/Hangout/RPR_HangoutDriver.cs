@@ -121,7 +121,13 @@ namespace Maux36.RimPsyche.Relationship
             if (HangoutDef != null)
             {
                 RulePackDef reactionPack;
-                if (isRomantic) reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_RomanticReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_RomanticReaction;
+                if (isRomantic)
+                {
+                    if (pawn.compPsyche().TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
+                        reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_CoupleReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_CoupleReaction;
+                    else
+                        reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_RomanticReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_RomanticReaction;
+                }
                 else reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReaction;
                 List<RulePackDef> sentencePacks = new List<RulePackDef> { reactionPack };
                 if (closingPack != null) sentencePacks.Add(closingPack);
