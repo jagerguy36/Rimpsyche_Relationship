@@ -156,27 +156,30 @@ namespace Maux36.RimPsyche.Relationship
             Thing best = null;
             float bestScore = float.MaxValue;
 
-            //List<Thing> candidates = map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial); //Think about tables not assigned as gather spot.
-            var candidates = map.gatherSpotLister.activeSpots;
-            for (int i = 0; i < candidates.Count; i++)
+            for (int d = 0; d < RelationshipDatabase.EatSurfaceThingDefs.Count; d++)
             {
-                Thing t = candidates[i].parent;
-                if (t.def.surfaceType != SurfaceType.Eat) continue;
+                List<Thing> tables = map.listerThings.ThingsOfDef(RelationshipDatabase.EatSurfaceThingDefs[d]);
+                for (int i = 0; i < tables.Count; i++)
+                {
+                    Thing t = tables[i];
 
-                float score = t.Position.DistanceToSquared(mid);
-                if (score >= bestScore) continue;
-                if (t.Position.DistanceToSquared(initiator.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
-                if (t.Position.DistanceToSquared(recipient.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
-                if (t.IsForbidden(initiator) || t.IsForbidden(recipient)) continue;
-                if (!initiator.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
-                if (!recipient.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
-                if (!TryFindTwoChairsBesideTable(t, initiator, recipient, out var temp_chair1, out var temp_spot1, out var temp_chair2, out var temp_spot2)) continue;
-                best = t;
-                chair1 = temp_chair1;
-                spot1 = temp_spot1;
-                chair2 = temp_chair2;
-                spot2 = temp_spot2;
-                bestScore = score;
+                    float score = t.Position.DistanceToSquared(mid);
+                    if (score >= bestScore) continue;
+                    if (t.Position.DistanceToSquared(initiator.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
+                    if (t.Position.DistanceToSquared(recipient.Position) > MaxTableSearchDist * MaxTableSearchDist) continue;
+                    // TryFindChairOrSpot eating rule
+                    if (t.Faction != Faction.OfPlayer && (initiator.Faction == Faction.OfPlayer || recipient.Faction == Faction.OfPlayer)) continue;
+                    if (t.IsForbidden(initiator) || t.IsForbidden(recipient)) continue;
+                    if (!initiator.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
+                    if (!recipient.CanReach(t, PathEndMode.OnCell, Danger.None)) continue;
+                    if (!TryFindTwoChairsBesideTable(t, initiator, recipient, out var temp_chair1, out var temp_spot1, out var temp_chair2, out var temp_spot2)) continue;
+                    best = t;
+                    chair1 = temp_chair1;
+                    spot1 = temp_spot1;
+                    chair2 = temp_chair2;
+                    spot2 = temp_spot2;
+                    bestScore = score;
+                }
             }
             return best;
         }

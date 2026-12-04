@@ -19,6 +19,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public static HashSet<JoyGiverDef> JoyDateJoyGiversHash = [];
 
+        public static List<ThingDef> EatSurfaceThingDefs = [];
+
         static RelationshipDatabase()
         {
             Initialize();
@@ -75,6 +77,11 @@ namespace Maux36.RimPsyche.Relationship
             foreach (var option in RPR_JoyDate_HangoutWorker.Options)
             {
                 JoyDateJoyGiversHash.Add(option.joyGiver);
+            }
+
+            foreach (var thingDef in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                if (thingDef.surfaceType == SurfaceType.Eat) EatSurfaceThingDefs.Add(thingDef);
             }
 
             SexualityHelper.LoverDefHash.Add(DefOfRPR.RPR_Lovebuddy);
