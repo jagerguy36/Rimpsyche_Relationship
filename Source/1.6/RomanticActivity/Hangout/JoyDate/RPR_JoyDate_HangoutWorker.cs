@@ -91,11 +91,14 @@ namespace Maux36.RimPsyche.Relationship
                     if (a.jobs.curDriver is not RPR_JoyDate_JobDriver aDriver) return false;
                     if (b.jobs.curDriver is not RPR_JoyDate_JobDriver bDriver) return false;
                     Log.Message($"got past driver check");
+                    bool isDate = isRomantic && RPR_InteractionUtility.IsDatingOrCommitted(a, b);
                     //aDriver
                     aDriver.isRomantic = isRomantic;
+                    aDriver.isDate = isDate;
                     aDriver.isInitiator = true;
                     //bDriver
                     bDriver.isRomantic = isRomantic;
+                    bDriver.isDate = isDate;
                     return true;
                 }
                 joyGiverChances[result.joyGiver] = 0f;

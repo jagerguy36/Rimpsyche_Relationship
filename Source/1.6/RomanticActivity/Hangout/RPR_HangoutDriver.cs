@@ -11,6 +11,7 @@ namespace Maux36.RimPsyche.Relationship
     public abstract class RPR_HangoutDriver : RPR_BaseRelationJobDriver
     {
         public int convoCount;
+        public bool isDate;
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
         public RPR_HangoutDriver PartnerHangoutDriver => Partner?.jobs?.curDriver is RPR_HangoutDriver driver && driver.Partner == pawn ? driver : null;
@@ -29,7 +30,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     //Record the date/hangout for this pawn. each driver records its own side
                     var relationship = pawnPsyche?.Relationship;
-                    if (isRomantic) relationship?.Notify_DateWith(Partner);
+                    if (isDate) relationship?.Notify_DateWith(Partner);
                     else relationship?.Notify_Hangout();
                     HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), isRomantic);
                 }
@@ -145,20 +146,12 @@ namespace Maux36.RimPsyche.Relationship
             float pawnScore = score;
             float partnerScore = partnerDriver.score;
             int totalCount = TotalConvoCount;
-            int initStage;
-            int reciStage;
-            ThoughtDef thoughtDefToGive;
-            if (isRomantic)
+            int initStage = StageFor(pawnScore, totalCount);
+            int reciStage = StageFor(partnerScore, totalCount);
+            if (!isRomantic)
             {
-                initStage = StageFor(pawnScore, totalCount);
-                reciStage = StageFor(partnerScore, totalCount);
-                thoughtDefToGive = DefOfRPR.RPR_HadDate;
-            }
-            else
-            {
-                initStage = FriendlyStageFor(pawnScore, totalCount);
-                reciStage = FriendlyStageFor(partnerScore, totalCount);
-                thoughtDefToGive = DefOfRPR.RPR_HadFriendlyHangout;
+                initStage = Mathf.Min(initStage, 2);
+                reciStage = Mathf.Min(reciStage, 2);
             }
             RulePackDef closingPack = null;
             DirectPawnRelation calledOffRel = null;
@@ -210,18 +203,19 @@ namespace Maux36.RimPsyche.Relationship
             }
             //Give memories and record (record before aftermath because of log order)
             RecordInteraction(initStage, reciStage, closingPack);
-            Thought_Memory initThought = ThoughtMaker.MakeThought(thoughtDefToGive, initStage);
-            Thought_Memory reciTthought = ThoughtMaker.MakeThought(thoughtDefToGive, reciStage);
-            pawn.needs.mood.thoughts.memories.TryGainMemory(initThought, Partner);
-            Partner.needs.mood.thoughts.memories.TryGainMemory(reciTthought, pawn);
+            ThoughtDef opinionDef = isDate ? DefOfRPR.RPR_HadDate : DefOfRPR.RPR_HadHangout;
+            ThoughtDef moodDef = isDate ? DefOfRPR.RPR_HadDateMood : DefOfRPR.RPR_HadHangoutMood;
+            pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, initStage), Partner);
+            Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, reciStage), pawn);
+            pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, initStage), Partner);
+            Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, reciStage), pawn);
             if (isRomantic)
             {
-                //Date mood is its own thought.
-                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(DefOfRPR.RPR_HadDateMood, initStage), Partner);
-                Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(DefOfRPR.RPR_HadDateMood, reciStage), pawn);
                 //ROR dates: 0.02. 0 (bad) ~ 0.02 (perfect).
-                pawn.compPsyche().Sexuality.IncrementRelationshipWith(Partner, 0.005f * initStage);
-                Partner.compPsyche().Sexuality.IncrementRelationshipWith(pawn, 0.005f * reciStage);
+                float increment = 0.0025f;
+                if (isDate) increment = 0.005f;
+                pawn.compPsyche().Sexuality.IncrementRelationshipWith(Partner, increment * initStage);
+                Partner.compPsyche().Sexuality.IncrementRelationshipWith(pawn, increment * reciStage);
             }
             //Relation aftermath
             if (calledOffRel != null)
@@ -285,15 +279,6 @@ namespace Maux36.RimPsyche.Relationship
             if (meanScore < 8f) return 3;
             return 4;
         }
-        public static int FriendlyStageFor(float score, int conversationCount)
-        {
-            if (conversationCount <= 0) return 0;
-            if (conversationCount < MinConversationsToJudge) return 1;
-            float meanScore = score / conversationCount;
-            if (meanScore < 0f) return 0;
-            if (meanScore < 4f) return 1;
-            return 2;
-        }
         public bool GoToHookup(out bool partnerSuggests)
         {
             partnerSuggests = false;
@@ -341,6 +326,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             base.ExposeData();
             Scribe_Values.Look(ref convoCount, "convoCount");
+            Scribe_Values.Look(ref isDate, "isDate");
         }
     }
 }

@@ -39,11 +39,14 @@ namespace Maux36.RimPsyche.Relationship
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_MingleTogether_JobDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_MingleTogether_JobDriver bDriver) return false;
+            bool isDate = isRomantic && RPR_InteractionUtility.IsDatingOrCommitted(a, b);
             //aDriver
             aDriver.isRomantic = isRomantic;
+            aDriver.isDate = isDate;
             aDriver.isInitiator = true;
             //bDriver
             bDriver.isRomantic = isRomantic;
+            bDriver.isDate = isDate;
             return true;
         }
         private static readonly List<IntVec3> tmpSpots = [];

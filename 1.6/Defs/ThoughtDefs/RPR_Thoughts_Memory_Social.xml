@@ -251,10 +251,41 @@
   </ThoughtDef>
 
   <ThoughtDef>
-    <defName>RPR_HadFriendlyHangout</defName>
+    <defName>RPR_HadHangout</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
-    <durationDays>2</durationDays>
+    <durationDays>8</durationDays>
     <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>4</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stagesStack>true</stagesStack>
+    <stages>
+      <li>
+        <label>awkward hangout with {0}</label>
+        <baseOpinionOffset>-1</baseOpinionOffset>
+      </li>
+      <li>
+        <label>pleasant hangout with {0}</label>
+        <baseOpinionOffset>1</baseOpinionOffset>
+      </li>
+      <li>
+        <label>great hangout with {0}</label>
+        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+      <li>
+        <label>amazing hangout with {0}</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+      <li>
+        <label>unforgettable hangout with {0}</label>
+        <baseOpinionOffset>4</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_HadHangoutMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>10</stackLimit>
     <stackLimitForSameOtherPawn>2</stackLimitForSameOtherPawn>
     <stackedEffectMultiplier>0.7</stackedEffectMultiplier>
     <stagesStack>true</stagesStack>
@@ -263,19 +294,26 @@
         <label>awkward hangout with {0}</label>
         <description>We hung out, but it felt forced. Maybe we just don't have much in common.</description>
         <baseMoodEffect>-2</baseMoodEffect>
-        <baseOpinionOffset>-1</baseOpinionOffset>
       </li>
       <li>
         <label>pleasant hangout with {0}</label>
         <description>We hung out for a while. It was nice to have the company.</description>
         <baseMoodEffect>1</baseMoodEffect>
-        <baseOpinionOffset>1</baseOpinionOffset>
       </li>
       <li>
         <label>great hangout with {0}</label>
         <description>We hung out and had a really good time. I'm glad we did it.</description>
         <baseMoodEffect>3</baseMoodEffect>
-        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+      <li>
+        <label>amazing hangout with {0}</label>
+        <description>We hung out and the time just flew by. I keep smiling when I think about it.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+      <li>
+        <label>unforgettable hangout with {0}</label>
+        <description>We hung out and it was one of the best times I've had in ages. I can't wait to see them again.</description>
+        <baseMoodEffect>5</baseMoodEffect>
       </li>
     </stages>
   </ThoughtDef>

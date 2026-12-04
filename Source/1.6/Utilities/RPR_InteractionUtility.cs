@@ -250,6 +250,11 @@ namespace Maux36.RimPsyche.Relationship
             }
             return weight;
         }
+        public static bool IsDatingOrCommitted(Pawn a, Pawn b)
+        {
+            if (a.compPsyche()?.TryGetRomanticRelationDef(b, out var relationDef) != true) return false;
+            return relationDef == DefOfRPR.RPR_Date || RelationshipDatabase.CommittedRelationsHash.Contains(relationDef);
+        }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
             var initRelationship = initiator.compPsyche()?.Relationship;
