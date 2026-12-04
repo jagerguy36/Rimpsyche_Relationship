@@ -119,6 +119,28 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_SweetheartEndedInitiator</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[INITIATOR_nameDef] decided the spark wasn't there.</li>
+        <li>sent->[INITIATOR_nameDef] stopped thinking of [RECIPIENT_objective] that way.</li>
+        <li>sent->[INITIATOR_nameDef] decided they weren't right for each other.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_SweetheartEndedRecipient</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] decided the spark wasn't there.</li>
+        <li>sent->[RECIPIENT_nameDef] stopped thinking of [INITIATOR_objective] that way.</li>
+        <li>sent->[RECIPIENT_nameDef] decided they weren't right for each other.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_BecameSweethearts</defName>
     <rulePack>
       <rulesStrings>

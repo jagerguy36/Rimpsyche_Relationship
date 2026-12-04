@@ -50,6 +50,8 @@ namespace Maux36.RimPsyche.Relationship
         public static RulePackDef Sentence_RimpsycheRelationship_CalledOffRecipient;
         public static RulePackDef Sentence_RimpsycheRelationship_StayFriendsInitiator;
         public static RulePackDef Sentence_RimpsycheRelationship_StayFriendsRecipient;
+        public static RulePackDef Sentence_RimpsycheRelationship_SweetheartEndedInitiator;
+        public static RulePackDef Sentence_RimpsycheRelationship_SweetheartEndedRecipient;
         public static RulePackDef Sentence_RimpsycheRelationship_BecameSweethearts;
         public static RulePackDef Sentence_RimpsycheRelationship_StartedDating;
         public static RulePackDef Sentence_RimpsycheRelationship_FriendlyReaction;

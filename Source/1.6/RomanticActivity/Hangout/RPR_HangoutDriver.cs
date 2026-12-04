@@ -167,13 +167,16 @@ namespace Maux36.RimPsyche.Relationship
                     //"better off as friends"
                     if (initStage <= 2 && Rand.Chance(CallOffChance(pawn, Partner, initStage)))
                     {
-                        closingPack = pawn.relations.OpinionOf(Partner) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
+                        //Sweethearts never tried dating: their own line, no "better off as friends".
+                        if (relationDef == DefOfRPR.RPR_Sweetheart) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_SweetheartEndedInitiator;
+                        else closingPack = pawn.relations.OpinionOf(Partner) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
                             ? DefOfRPR.Sentence_RimpsycheRelationship_StayFriendsInitiator
                             : DefOfRPR.Sentence_RimpsycheRelationship_CalledOffInitiator;
                     }
                     else if (reciStage <= 2 && Rand.Chance(CallOffChance(Partner, pawn, reciStage)))
                     {
-                        closingPack = Partner.relations.OpinionOf(pawn) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
+                        if (relationDef == DefOfRPR.RPR_Sweetheart) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_SweetheartEndedRecipient;
+                        else closingPack = Partner.relations.OpinionOf(pawn) - relationDef.opinionOffset > Pawn_RelationsTracker.FriendOpinionThreshold
                             ? DefOfRPR.Sentence_RimpsycheRelationship_StayFriendsRecipient
                             : DefOfRPR.Sentence_RimpsycheRelationship_CalledOffRecipient;
                     }
@@ -235,29 +238,56 @@ namespace Maux36.RimPsyche.Relationship
         private const float PleasantStrikeWeight = 0.2f;
         private const int MinCallOffRun = 2;
         private const float MinCallOffStrikes = 0.8f; //Two uneventful dates.
+        private const int MinSweetheartAwkwardRun = 2;
         private static readonly List<Thought_Memory> tmpBadDates = new();
         public static float CallOffChance(Pawn caller, Pawn other, int thisStage)
         {
-            int lastGoodAge = int.MaxValue;
             var memories = caller.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < memories.Count; i++)
+            float strikes;
+            var sweetheartRel = caller.relations.GetDirectRelation(DefOfRPR.RPR_Sweetheart, other);
+            if (sweetheartRel != null) //Sweetheart branch
             {
-                var mem = memories[i];
-                if (mem.def != DefOfRPR.RPR_HadDate || mem.otherPawn != other) continue;
-                if (mem.CurStageIndex >= 3) { if (mem.age < lastGoodAge) lastGoodAge = mem.age; }
-                else tmpBadDates.Add(mem);
+                if (thisStage != 0) return 0f;
+                int lastGoodAge = Find.TickManager.TicksGame - sweetheartRel.startTicks; //Only hangouts since they became Sweethearts.
+                for (int i = 0; i < memories.Count; i++)
+                {
+                    var mem = memories[i];
+                    if (mem.def != DefOfRPR.RPR_HadHangout || mem.otherPawn != other) continue;
+                    if (mem.CurStageIndex >= 2) { if (mem.age < lastGoodAge) lastGoodAge = mem.age; }
+                    else if (mem.CurStageIndex == 0) tmpBadDates.Add(mem);
+                }
+                int runCount = 1; //This hangout. Its memory is given after the roll.
+                foreach (var mem in tmpBadDates)
+                {
+                    if (mem.age >= lastGoodAge) continue; //Before the last great hangout, or before they became Sweethearts.
+                    runCount++;
+                }
+                tmpBadDates.Clear();
+                if (runCount < MinSweetheartAwkwardRun) return 0f;
+                strikes = runCount * AwkwardStrikeWeight;
             }
-            int runCount = 1;
-            float strikes = thisStage == 0 ? AwkwardStrikeWeight : thisStage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight; //This date. Its memory is given after the roll.
-            foreach (var mem in tmpBadDates)
+            else
             {
-                if (mem.age >= lastGoodAge) continue; //Before the last good date.
-                int stage = mem.CurStageIndex;
-                strikes += stage == 0 ? AwkwardStrikeWeight : stage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight;
-                runCount++;
+                int lastGoodAge = int.MaxValue;
+                for (int i = 0; i < memories.Count; i++)
+                {
+                    var mem = memories[i];
+                    if (mem.def != DefOfRPR.RPR_HadDate || mem.otherPawn != other) continue;
+                    if (mem.CurStageIndex >= 3) { if (mem.age < lastGoodAge) lastGoodAge = mem.age; }
+                    else tmpBadDates.Add(mem);
+                }
+                int runCount = 1;
+                strikes = thisStage == 0 ? AwkwardStrikeWeight : thisStage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight; //This date. Its memory is given after the roll.
+                foreach (var mem in tmpBadDates)
+                {
+                    if (mem.age >= lastGoodAge) continue; //Before the last good date.
+                    int stage = mem.CurStageIndex;
+                    strikes += stage == 0 ? AwkwardStrikeWeight : stage == 1 ? UneventfulStrikeWeight : PleasantStrikeWeight;
+                    runCount++;
+                }
+                tmpBadDates.Clear();
+                if (runCount < MinCallOffRun || strikes < MinCallOffStrikes) return 0f;
             }
-            tmpBadDates.Clear();
-            if (runCount < MinCallOffRun || strikes < MinCallOffStrikes) return 0f;
             var callerPsyche = caller.compPsyche(); //TODO: think about null or enabled check
             float crushStrength = 0f;
             if (RPR_FlirtUtility.GetCrushPawnIdNumber(caller, callerPsyche) == other.thingIDNumber)
