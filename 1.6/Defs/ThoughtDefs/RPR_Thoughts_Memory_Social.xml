@@ -334,7 +334,7 @@
     <developmentalStageFilter>Adult</developmentalStageFilter>
     <stages>
       <li>
-        <label>not ready to move in</label>
+        <label>wasn't ready to move in</label>
         <baseOpinionOffset>-3</baseOpinionOffset>
       </li>
     </stages>

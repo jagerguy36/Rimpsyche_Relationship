@@ -296,7 +296,7 @@
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to move in together.</li>
-        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] if [RECIPIENT_pronoun] wanted to share a home.</li>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to move in with [INITIATOR_objective].</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>
