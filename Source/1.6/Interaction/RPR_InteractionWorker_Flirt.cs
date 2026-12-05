@@ -133,14 +133,12 @@ namespace Maux36.RimPsyche.Relationship
 
             float chance = RPR_FlirtUtility.GetFlirtSuccessChance(initiator, recipient, reciPsyche, isSweet, out PawnRelationDef relationDef);
             float failLine = chance;
-            float extremeLine = 0.5f * chance;
             bool established = false;
             int failureMode = 0; //0: Normal, 1: Gentle 2: Fizzle
-            // An existing relationship softens failure and widens the extreme-success window.
+            // An existing relationship or a crush softens failure.
             if (relationDef == DefOfRPR.RPR_Date)
             {
                 failLine = 0.5f + 0.5f * chance;
-                extremeLine = chance;
                 failureMode = 2;
                 established = true;
             }
@@ -149,13 +147,9 @@ namespace Maux36.RimPsyche.Relationship
                 if (isSweet)
                 {
                     failLine = 0.5f + 0.5f * chance;
-                    extremeLine = chance;
                     failureMode = 2;
                 }
-                else
-                {
-                    failureMode = 1;
-                }
+                else failureMode = 1;
                 established = true;
             }
             else if (relationDef == DefOfRPR.RPR_Lovebuddy)
@@ -163,19 +157,34 @@ namespace Maux36.RimPsyche.Relationship
                 if (!isSweet)
                 {
                     failLine = 0.5f + 0.5f * chance;
-                    extremeLine = chance;
                     failureMode = 1;
                 }
                 established = true;
             }
-            int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(recipient);
-            if (crushId == initiator.thingIDNumber)
+            bool reciSmitten = RPR_FlirtUtility.GetCrushPawnIdNumber(recipient) == initiator.thingIDNumber;
+            if (reciSmitten)
             {
                 failLine = 0.5f + 0.5f * chance;
-                if (isSweet)
-                    extremeLine = chance;
                 failureMode = 2;
             }
+            // Extreme success chance: half by default, full when the relation is about this approach.
+            float extremeShare = 0.5f;
+            if (isSweet)
+            {
+                if (relationDef == DefOfRPR.RPR_Date || relationDef == DefOfRPR.RPR_Sweetheart || reciSmitten) extremeShare = 1f;
+            }
+            else
+            {
+                if (relationDef == DefOfRPR.RPR_Date || relationDef == DefOfRPR.RPR_Lovebuddy) extremeShare = 1f;
+                else
+                {
+                    if (reciSmitten) extremeShare += 0.25f;
+                    if (RPR_LovinUtility.WasEverPhysical(initiator, initPsyche, recipient)) extremeShare += 0.25f;
+                    if (RimpsycheRelationshipSettings.RPR_HookupGenderDiff && recipient.gender == Gender.Male) extremeShare += 0.25f;
+                    if (extremeShare > 1f) extremeShare = 1f;
+                }
+            }
+            float extremeLine = extremeShare * chance;
 
             float rand = Rand.Value;
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / chance: {chance} | failLine: {failLine} | extremeLine: {extremeLine} failureMode: {failureMode}");
@@ -221,20 +230,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 if (!RPR_Utility.CanCreateRomanticRelation(init, reci)) //Pawns who can't create a relationship never start one.
                     return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
-                bool everHadLovin = initPsyche.Relationship.HadLovinWith(reci);
-                if (!everHadLovin)
-                {
-                    List<DirectPawnRelation> relations = init.relations.DirectRelations;
-                    for (int i = 0; i < relations.Count; i++)
-                    {
-                        if (relations[i].otherPawn == reci && (relations[i].def == PawnRelationDefOf.ExLover || relations[i].def == PawnRelationDefOf.ExSpouse))
-                        {
-                            everHadLovin = true;
-                            break;
-                        }
-                    }
-                }
-                if (everHadLovin) //A pair who had lovin goes straight to Date instead of Sweethearts.
+                if (RPR_LovinUtility.WasEverPhysical(init, initPsyche, reci)) //A pair who had lovin goes straight to Date instead of Sweethearts.
                 {
                     RPR_Utility.MakeDates(init, reci);
                     return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedStartedDating;

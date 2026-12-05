@@ -17,6 +17,8 @@
   <RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>Enabled: The Relationship module takes control of partner selection for pawns with a psyche. Pawns find new hookups through flirting, and only seduce their existing partners on their own. Ordered seductions are limited to existing partners too; use Try romance to start something new.\n\nDisabled: Intimacy takes control of partner selection. Pawns seduce anyone their ideoligion allows. This can cause some inconsistencies.</RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>
   <RimpsycheRelationshipRomanceJoinSooner>Romance speeds up refugee joining</RimpsycheRelationshipRomanceJoinSooner>
   <RimpsycheRelationshipRomanceJoinSoonerTooltip>If enabled, a refugee with a colonist Sweetheart or Lovebuddy asks to join about twice as soon (they still need to be in a decent mood).\n\nRequires a restart to take effect.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
+  <RimpsycheRelationshipHookupGenderDiff>Men take hookups more readily</RimpsycheRelationshipHookupGenderDiff>
+  <RimpsycheRelationshipHookupGenderDiffTooltip>If enabled, men who welcome a steamy flirt are more likely to go straight to a hookup.</RimpsycheRelationshipHookupGenderDiffTooltip>
   <RimpsycheRelationshipCasualNotification>Casual relationship notifications</RimpsycheRelationshipCasualNotification>
   <RimpsycheRelationshipCasualNotificationTooltip>How the game tells you about crushes and casual relationships (sweethearts, lovebuddies, dating) starting and ending.\n\nLovers, moving in and breakups always send a letter.</RimpsycheRelationshipCasualNotificationTooltip>
   <RimpsycheRelationshipCasualNotification_Off>Off</RimpsycheRelationshipCasualNotification_Off>

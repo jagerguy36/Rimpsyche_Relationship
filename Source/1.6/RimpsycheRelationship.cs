@@ -37,6 +37,8 @@ namespace Maux36.RimPsyche.Relationship
             listing_Standard.Gap(6f);
             listing_Standard.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
             listing_Standard.Gap(6f);
+            listing_Standard.CheckboxLabeled("RimpsycheRelationshipHookupGenderDiff".Translate(), ref RimpsycheRelationshipSettings.RPR_HookupGenderDiff, "RimpsycheRelationshipHookupGenderDiffTooltip".Translate());
+            listing_Standard.Gap(6f);
             listing_Standard.Label("RimpsycheRelationshipCasualNotification".Translate(), tooltip: "RimpsycheRelationshipCasualNotificationTooltip".Translate());
             if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Off".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Off, 12f))
                 RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Off;
@@ -80,6 +82,7 @@ namespace Maux36.RimPsyche.Relationship
                 RimpsycheRelationshipSettings.RPR_AllowRelationPrisonerPrisoner = false;
                 RimpsycheRelationshipSettings.RPR_RomanceJoinSooner = true;
                 RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed = false;
+                RimpsycheRelationshipSettings.RPR_HookupGenderDiff = true;
                 RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Message;
             }
 

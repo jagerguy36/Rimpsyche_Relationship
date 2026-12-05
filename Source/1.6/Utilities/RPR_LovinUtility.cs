@@ -148,5 +148,16 @@ namespace Maux36.RimPsyche.Relationship
 
             return (int)(num * 2500f);
         }
+        //Lovin record, or an ex relation.
+        public static bool WasEverPhysical(Pawn pawn, CompPsyche pawnPsyche, Pawn other)
+        {
+            if (pawnPsyche.Relationship.HadLovinWith(other)) return true;
+            List<DirectPawnRelation> relations = pawn.relations.DirectRelations;
+            for (int i = 0; i < relations.Count; i++)
+            {
+                if (relations[i].otherPawn == other && (relations[i].def == PawnRelationDefOf.ExLover || relations[i].def == PawnRelationDefOf.ExSpouse)) return true;
+            }
+            return false;
+        }
     }
 }
