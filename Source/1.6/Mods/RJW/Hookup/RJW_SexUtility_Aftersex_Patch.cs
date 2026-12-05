@@ -14,10 +14,11 @@ namespace Maux36.RimPsyche.Relationship
             //Aftersex runs once per act (initiator's driver), so both sides are handled here.
             RPR_Utility.ApplyCheating(props.pawn, props.partner);
             RPR_Utility.ApplyCheating(props.partner, props.pawn);
-            props.pawn.compPsyche()?.Relationship.Notify_LovinWith(props.partner);
-            props.partner.compPsyche()?.Relationship.Notify_LovinWith(props.pawn);
             //Checks both psyches itself.
             RPR_Utility.PromoteAfterHookup(props.pawn, props.partner);
+            //Promotion reads the previous lovin, so record this one after.
+            props.pawn.compPsyche()?.Relationship.Notify_LovinWith(props.partner);
+            props.partner.compPsyche()?.Relationship.Notify_LovinWith(props.pawn);
         }
         private static bool IsSocialHookup(SexProps props) //Check if cheating and relationship promotion should happen
         {

@@ -15,12 +15,13 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             var pawnPsyche = pawn.compPsyche();
             if (pawnPsyche == null) return;
             pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
-            pawnPsyche.Relationship.Notify_LovinWith(partner);
-            if (!pawnPsyche.Enabled) return;
-            pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
-            //The lead promotes. Intimacy tries the psychic bond after this; a bond promotes them itself.
+            if (pawnPsyche.Enabled) pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
+            //The lead promotes (checks both psyches itself). Intimacy tries the psychic bond after this; a bond promotes them itself.
             if (pawn.jobs.curDriver is JobDriver_SexLead && !InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner))
                 RPR_Utility.PromoteAfterHookup(pawn, partner);
+            //Promotion reads the previous lovin, so record this one after.
+            pawnPsyche.Relationship.Notify_LovinWith(partner);
+
         }
     }
 }

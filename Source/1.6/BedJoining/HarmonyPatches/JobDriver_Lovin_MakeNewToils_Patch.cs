@@ -26,6 +26,7 @@ namespace Maux36.RimPsyche.Relationship
                             var pawnPsyche = pawn.compPsyche();
                             if (pawnPsyche == null) return;
                             pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
+                            pawnPsyche.Relationship.Notify_LovinWith(partner); //Each pawn's driver records its own side.
                             if (pawnPsyche.Enabled) pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
                         });
                     }

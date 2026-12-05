@@ -59,7 +59,7 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(entry);
             }
         }
-        protected override void ApplyOutcome()
+        protected override void ApplyOutcome() //Runs before the lovin toil's cleanup.
         {
             Log.Message($"MakeoutDriver Applying outcome.");
             var partnerDriver = PartnerDriver;

@@ -72,7 +72,7 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     if (outcomeHandled)
                         return JobCondition.Succeeded;
-                    ApplyOutcome();
+                    ApplyOutcome(); //Runs before cleanups (toil finish action and driver finish action)
                     outcomeHandled = true;
                     var partnerDriver = PartnerDriver;
                     if (PartnerDriver != null)

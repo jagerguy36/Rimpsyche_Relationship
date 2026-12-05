@@ -216,6 +216,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 0.9f * (1f - (2f / (Mathf.Max(score, 3f) - 1f)));
         }
+        private const int LovebuddyRepeatWindowTicks = 5 * 60000; //About the need cycle.
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
             Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
@@ -230,25 +231,14 @@ namespace Maux36.RimPsyche.Relationship
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
             float initOpinionFactor = Mathf.InverseLerp(0, 40, initiator.relations.OpinionOf(recipient));
             float reciOpinionFactor = Mathf.InverseLerp(0, 40, recipient.relations.OpinionOf(initiator));
-            float momentum = 0.1f + 0.1f * (RecentLovinWeight(initiator, recipient) + RecentLovinWeight(recipient, initiator));
+            float momentum = 0.1f;
+            int sinceLastLovin = initPsyche.Relationship.TicksSinceLastLovinWith(recipient);
+            if (sinceLastLovin < LovebuddyRepeatWindowTicks) momentum += 0.3f * (1f - (float)sinceLastLovin / LovebuddyRepeatWindowTicks);
             //Both pawns' relationship pressure. Lovebuddies count full here.
             float initPressure = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(initiator, recipient, 3f);
             float reciPressure = RPR_FlirtUtility.DevelopingRelationshipPressureFactor(recipient, initiator, 3f);
 
             return Mathf.Clamp01(initOpinionFactor * reciOpinionFactor * momentum * initRelationship * reciRelationship * initPressure * reciPressure);
-        }
-        private static float RecentLovinWeight(Pawn pawn, Pawn partner)
-        {
-            var memories = pawn.needs?.mood?.thoughts?.memories?.Memories;
-            if (memories == null) return 0f;
-            float weight = 0f;
-            for (int i = 0; i < memories.Count; i++)
-            {
-                var mem = memories[i];
-                if (mem.def == ThoughtDefOf.GotSomeLovin && mem.otherPawn == partner)
-                    weight += 1f - mem.age / (float)mem.DurationTicks;
-            }
-            return weight;
         }
         public static HangoutKind RomanticHangoutKind(Pawn a, Pawn b) //Date for dating or committed pairs, Sweet for the rest.
         {
