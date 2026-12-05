@@ -124,15 +124,13 @@ namespace Maux36.RimPsyche.Relationship
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_SeatedDate_JobDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_SeatedDate_JobDriver bDriver) return false;
-            bool isDate = isRomantic && RPR_InteractionUtility.IsDatingOrCommitted(a, b);
+            HangoutKind hangoutKind = !isRomantic ? HangoutKind.Friendly : RPR_InteractionUtility.IsDatingOrCommitted(a, b) ? HangoutKind.Date : HangoutKind.Sweet;
             //aDriver
-            aDriver.isRomantic = isRomantic;
-            aDriver.isDate = isDate;
+            aDriver.hangoutKind = hangoutKind;
             aDriver.activityName = activityName;
             aDriver.isInitiator = true;
             //bDriver
-            bDriver.isRomantic = isRomantic;
-            bDriver.isDate = isDate;
+            bDriver.hangoutKind = hangoutKind;
             bDriver.activityName = activityName;
             return true;
         }
@@ -263,7 +261,7 @@ namespace Maux36.RimPsyche.Relationship
             nurseableDrugs.Clear();
             DrugPolicy policy = ingester.drugs.CurrentPolicy;
             for (int i = 0; i < policy.Count; i++)
-                if (policy[i].allowedForJoy && policy[i].drug.ingestible.nurseable)
+                if (policy[i].allowedForJoy && policy[i].drug.ingestible.nurseable && (policy[i].drug.ingestible.foodType & FoodTypeFlags.Fluid) != 0)
                     nurseableDrugs.Add(policy[i].drug);
             nurseableDrugs.Shuffle();
 

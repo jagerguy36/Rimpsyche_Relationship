@@ -272,7 +272,7 @@
         <baseOpinionOffset>2</baseOpinionOffset>
       </li>
       <li>
-        <label>amazing hangout with {0}</label>
+        <label>special hangout with {0}</label>
         <baseOpinionOffset>3</baseOpinionOffset>
       </li>
       <li>
@@ -306,13 +306,13 @@
         <baseMoodEffect>3</baseMoodEffect>
       </li>
       <li>
-        <label>amazing hangout with {0}</label>
+        <label>special hangout with {0}</label>
         <description>We hung out and the time just flew by. I keep smiling when I think about it.</description>
         <baseMoodEffect>4</baseMoodEffect>
       </li>
       <li>
         <label>unforgettable hangout with {0}</label>
-        <description>We hung out and it was one of the best times I've had in ages. I can't wait to see them again.</description>
+        <description>We hung out and it felt like we'd known each other forever. I can't wait to do it again.</description>
         <baseMoodEffect>5</baseMoodEffect>
       </li>
     </stages>

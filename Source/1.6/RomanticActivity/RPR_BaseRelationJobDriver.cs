@@ -16,7 +16,6 @@ namespace Maux36.RimPsyche.Relationship
         private const int GatherTimeoutTicks = 7500;
 
         //job settings. Set after StartJob, so must be read in toil delegates and not while building toils
-        public bool isRomantic;
         public bool isInitiator;
         public bool skipLog;
         public string activityName;
@@ -215,7 +214,6 @@ namespace Maux36.RimPsyche.Relationship
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref isRomantic, "isRomantic");
             Scribe_Values.Look(ref isInitiator, "isInitiator");
             Scribe_Values.Look(ref skipLog, "skipLog");
             Scribe_Values.Look(ref activityName, "activityName", "default");

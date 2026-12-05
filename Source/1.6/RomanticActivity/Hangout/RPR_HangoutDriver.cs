@@ -7,16 +7,18 @@ using Verse.AI;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    public enum HangoutKind { Friendly, Sweet, Date } //Friendly: friends | Sweet: romantic pair not dating yet | Date: dating or committed pair.
+
     //Assume Psyche.Enabled check is already done.
     public abstract class RPR_HangoutDriver : RPR_BaseRelationJobDriver
     {
         public int convoCount;
-        public bool isDate;
+        public HangoutKind hangoutKind;
         protected virtual RPR_HangoutDef HangoutDef => null;
         public TaleDef TaleDef => HangoutDef?.taleDef;
         public RPR_HangoutDriver PartnerHangoutDriver => Partner?.jobs?.curDriver is RPR_HangoutDriver driver && driver.Partner == pawn ? driver : null;
         public int TotalConvoCount => convoCount + PartnerHangoutDriver.convoCount;
-        protected const int BaseNonRomanticChatIntervalTicks = 1000;
+        protected const int BaseFriendlyChatIntervalTicks = 1000;
         protected const int BaseRomanticChatIntervalTicks = 600;
         protected float chatIntervalTicks = 1000f;
         protected override IEnumerable<Toil> MakeNewToils()
@@ -30,9 +32,9 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     //Record the date/hangout for this pawn. each driver records its own side
                     var relationship = pawnPsyche?.Relationship;
-                    if (isDate) relationship?.Notify_DateWith(Partner);
+                    if (hangoutKind == HangoutKind.Date) relationship?.Notify_DateWith(Partner);
                     else relationship?.Notify_Hangout();
-                    HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), isRomantic);
+                    HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), hangoutKind);
                 }
             });
             this.FailOnDespawnedOrNull(PartnerInd);
@@ -50,7 +52,7 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         partnerDriver.outcomeHandled = outcomeHandled;
                     }
-                    if (!isRomantic || !GoToHookup(out bool partnerSuggests))
+                    if (hangoutKind == HangoutKind.Friendly || !GoToHookup(out bool partnerSuggests))
                     {
                         partnerDriver?.EndJobWith(JobCondition.Succeeded);
                         return JobCondition.Succeeded;
@@ -71,7 +73,7 @@ namespace Maux36.RimPsyche.Relationship
         //Compat patch point. Each pawn's driver calls it when a hangout ends after it started.
         //share: elapsed part of the hangout (1 = full).
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void HangoutTimeSpent(Pawn pawn, Pawn partner, float share, bool isRomantic) { }
+        public static void HangoutTimeSpent(Pawn pawn, Pawn partner, float share, HangoutKind hangoutKind) { }
         public bool StartMakeoutJobs(Pawn initiator, Pawn recipient)
         {
             return RPR_Hookup_LovinWorker.TryStartHookup(initiator, recipient, true);
@@ -87,8 +89,8 @@ namespace Maux36.RimPsyche.Relationship
         protected void InitChatInterval()
         {
             var compPsyche = pawn.compPsyche();
-            float baseIntervalTicks = BaseNonRomanticChatIntervalTicks;
-            if (isRomantic) baseIntervalTicks = BaseRomanticChatIntervalTicks;
+            float baseIntervalTicks = BaseFriendlyChatIntervalTicks;
+            if (hangoutKind != HangoutKind.Friendly) baseIntervalTicks = BaseRomanticChatIntervalTicks;
             chatIntervalTicks = baseIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
             Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
         }
@@ -122,17 +124,18 @@ namespace Maux36.RimPsyche.Relationship
             if (HangoutDef != null)
             {
                 RulePackDef reactionPack;
-                if (isRomantic)
+                if (hangoutKind == HangoutKind.Date)
                 {
                     if (pawn.compPsyche().TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.CommittedRelationsHash.Contains(relationDef))
                         reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_CoupleReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_CoupleReaction;
                     else
-                        reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_RomanticReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_RomanticReaction;
+                        reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_DateReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_DateReaction;
                 }
+                else if (hangoutKind == HangoutKind.Sweet) reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_SweetReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_SweetReaction;
                 else reactionPack = initStage == reciStage ? DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReactionTogether : DefOfRPR.Sentence_RimpsycheRelationship_FriendlyReaction;
                 List<RulePackDef> sentencePacks = new List<RulePackDef> { reactionPack };
                 if (closingPack != null) sentencePacks.Add(closingPack);
-                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, isRomantic, initStage, reciStage, sentencePacks);
+                LogEntry_RPR_HangoutLog entry = new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, hangoutKind, initStage, reciStage, sentencePacks);
                 Find.PlayLog.Add(entry);
             }
         }
@@ -148,7 +151,7 @@ namespace Maux36.RimPsyche.Relationship
             int totalCount = TotalConvoCount;
             int initStage = StageFor(pawnScore, totalCount);
             int reciStage = StageFor(partnerScore, totalCount);
-            if (!isRomantic)
+            if (hangoutKind == HangoutKind.Friendly)
             {
                 initStage = Mathf.Min(initStage, 2);
                 reciStage = Mathf.Min(reciStage, 2);
@@ -158,7 +161,7 @@ namespace Maux36.RimPsyche.Relationship
             bool progress = false;
             bool isBonding = false;
             PawnRelationDef progressFrom = null;
-            if (isRomantic) //Non-romantic hangouts can't call off or progress the relationship.
+            if (hangoutKind != HangoutKind.Friendly) //Friendly hangouts can't call off or progress the relationship.
             {
                 pawn.compPsyche().TryGetRomanticRelationDef(Partner, out var relationDef);
                 //Call off progression.
@@ -206,17 +209,17 @@ namespace Maux36.RimPsyche.Relationship
             }
             //Give memories and record (record before aftermath because of log order)
             RecordInteraction(initStage, reciStage, closingPack);
-            ThoughtDef opinionDef = isDate ? DefOfRPR.RPR_HadDate : DefOfRPR.RPR_HadHangout;
-            ThoughtDef moodDef = isDate ? DefOfRPR.RPR_HadDateMood : DefOfRPR.RPR_HadHangoutMood;
+            ThoughtDef opinionDef = hangoutKind == HangoutKind.Date ? DefOfRPR.RPR_HadDate : DefOfRPR.RPR_HadHangout;
+            ThoughtDef moodDef = hangoutKind == HangoutKind.Date ? DefOfRPR.RPR_HadDateMood : DefOfRPR.RPR_HadHangoutMood;
             pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, initStage), Partner);
             Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, reciStage), pawn);
             pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, initStage), Partner);
             Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, reciStage), pawn);
-            if (isRomantic)
+            if (hangoutKind != HangoutKind.Friendly)
             {
                 //ROR dates: 0.02. 0 (bad) ~ 0.02 (perfect).
                 float increment = 0.0025f;
-                if (isDate) increment = 0.005f;
+                if (hangoutKind == HangoutKind.Date) increment = 0.005f;
                 pawn.compPsyche().Sexuality.IncrementRelationshipWith(Partner, increment * initStage);
                 Partner.compPsyche().Sexuality.IncrementRelationshipWith(pawn, increment * reciStage);
             }
@@ -356,7 +359,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             base.ExposeData();
             Scribe_Values.Look(ref convoCount, "convoCount");
-            Scribe_Values.Look(ref isDate, "isDate");
+            Scribe_Values.Look(ref hangoutKind, "hangoutKind", HangoutKind.Friendly);
         }
     }
 }

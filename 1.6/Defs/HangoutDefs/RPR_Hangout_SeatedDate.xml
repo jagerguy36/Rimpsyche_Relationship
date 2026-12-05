@@ -8,21 +8,22 @@
     <romSymbol>Things/Mote/SpeechSymbols/RPR_Date</romSymbol>
     <logRulesInitiator>
       <rulesStrings>
-        <li>r_interaction(ROMANTIC==true)->[romantic_log]</li>
-        <li>r_interaction(ROMANTIC==false)->[friendly_log]</li>
+        <li>r_interaction(KIND==Date)->[date_log]</li>
+        <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+        <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
 
-        <!-- Romantic -->
-        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent a quiet date together.</li>
-        <li>romantic_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together on a date.</li>
-        <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
-        <li>romantic_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together on a date.</li>
-        <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink on a date.</li>
-        <li>romantic_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had drinks on a date.</li>
-        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
-        <li>romantic_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+        <!-- Date -->
+        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] took it easy on a date.</li>
+        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together on a date.</li>
+        <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
+        <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together on a date.</li>
+        <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink on a date.</li>
+        <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had drinks on a date.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
 
-        <!-- Friendly -->
-        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together.</li>
+        <!-- Friendly and Sweet -->
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] sat together for a while.</li>
         <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some downtime together.</li>
         <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal.</li>
         <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together.</li>

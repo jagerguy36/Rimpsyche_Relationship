@@ -16,7 +16,7 @@ namespace Maux36.RimPsyche.Relationship
 
         private string activityName;
 
-        private bool isRomantic = false;
+        private HangoutKind hangoutKind;
 
         private int initStage = -1;
         private int reciStage = -1;
@@ -55,14 +55,14 @@ namespace Maux36.RimPsyche.Relationship
             Initiator = initiator;
             Recipient = recipient;
         }
-        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, bool isRomantic, int initStage, int reciStage, List<RulePackDef> extraSentencePacks = null)
+        public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, HangoutKind hangoutKind, int initStage, int reciStage, List<RulePackDef> extraSentencePacks = null)
         {
-            Log.Message($"log entry created with : logNameOverride={logNameOverride}, isRomantic={isRomantic}");
+            Log.Message($"log entry created with : logNameOverride={logNameOverride}, hangoutKind={hangoutKind}");
             hangoutDef = def;
             Initiator = initiator;
             Recipient = recipient;
             activityName = logNameOverride;
-            this.isRomantic = isRomantic;
+            this.hangoutKind = hangoutKind;
             this.initStage = initStage;
             this.reciStage = reciStage;
             this.extraSentencePacks = extraSentencePacks;
@@ -118,7 +118,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override Texture2D IconFromPOV(Thing pov)
         {
-            if (isRomantic)
+            if (hangoutKind == HangoutKind.Date)
                 return hangoutDef.RomSymbol;
             else
                 return hangoutDef.Symbol;
@@ -126,7 +126,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public override string GetTipString()
         {
-            TaggedString label = isRomantic ? "RPR_DateLabel".Translate().CapitalizeFirst() : hangoutDef.LabelCap;
+            TaggedString label = hangoutKind == HangoutKind.Date ? "RPR_DateLabel".Translate().CapitalizeFirst() : hangoutDef.LabelCap;
             return label + "\n" + base.GetTipString();
         }
 
@@ -142,7 +142,7 @@ namespace Maux36.RimPsyche.Relationship
             Rand.Seed = logID;
             GrammarRequest request = base.GenerateGrammarRequest();
             request.Constants.Add("ACTIVITY", activityName ?? "default");
-            request.Constants.Add("ROMANTIC", isRomantic ? "true" : "false");
+            request.Constants.Add("KIND", hangoutKind.ToString());
             int povStage = pov == Recipient ? reciStage : initStage;
             string text;
             if (pov == Initiator)
@@ -195,7 +195,7 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Defs.Look(ref hangoutDef, "hangoutDef");
             Scribe_References.Look(ref Initiator, "initiator", saveDestroyedThings: true);
             Scribe_References.Look(ref Recipient, "recipient", saveDestroyedThings: true);
-            Scribe_Values.Look(ref isRomantic, "isRomantic", false);
+            Scribe_Values.Look(ref hangoutKind, "hangoutKind", HangoutKind.Friendly);
             Scribe_Values.Look(ref activityName, "activityName", null);
             Scribe_Values.Look(ref initStage, "initStage", -1);
             Scribe_Values.Look(ref reciStage, "reciStage", -1);

@@ -54,7 +54,7 @@ namespace Maux36.RimPsyche.Relationship
             //}
             if (HookupDef != null)
             {
-                RPR_HookupLog entry = new RPR_HookupLog(HookupDef, pawn, Partner, activityName, isRomantic, extraSentencePacks);
+                RPR_HookupLog entry = new RPR_HookupLog(HookupDef, pawn, Partner, activityName, extraSentencePacks);
                 Find.PlayLog.Add(entry);
             }
         }

@@ -16,7 +16,6 @@ namespace Maux36.RimPsyche.Relationship
 
         private string activityName;
 
-        private bool isRomantic = false;
 
         protected List<RulePackDef> extraSentencePacks;
         protected string InitiatorName
@@ -52,14 +51,13 @@ namespace Maux36.RimPsyche.Relationship
             Initiator = initiator;
             Recipient = recipient;
         }
-        public RPR_HookupLog(RPR_HookupDef def, Pawn initiator, Pawn recipient, string logNameOverride, bool isRomantic, List<RulePackDef> extraSentencePacks = null)
+        public RPR_HookupLog(RPR_HookupDef def, Pawn initiator, Pawn recipient, string logNameOverride, List<RulePackDef> extraSentencePacks = null)
         {
-            Log.Message($"log entry created with : logNameOverride={logNameOverride}, isRomantic={isRomantic}");
+            Log.Message($"log entry created with : logNameOverride={logNameOverride}");
             hookupDef = def;
             Initiator = initiator;
             Recipient = recipient;
             activityName = logNameOverride;
-            this.isRomantic = isRomantic;
             this.extraSentencePacks = extraSentencePacks;
         }
 
@@ -133,7 +131,6 @@ namespace Maux36.RimPsyche.Relationship
             Rand.Seed = logID;
             GrammarRequest request = base.GenerateGrammarRequest();
             request.Constants.Add("ACTIVITY", activityName ?? "default");
-            request.Constants.Add("ROMANTIC", isRomantic ? "true" : "false");
             string text;
             if (pov == Initiator)
             {
@@ -182,7 +179,6 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Defs.Look(ref hookupDef, "hookupDef");
             Scribe_References.Look(ref Initiator, "initiator", saveDestroyedThings: true);
             Scribe_References.Look(ref Recipient, "recipient", saveDestroyedThings: true);
-            Scribe_Values.Look(ref isRomantic, "isRomantic", false);
             Scribe_Values.Look(ref activityName, "activityName", null);
             Scribe_Collections.Look(ref extraSentencePacks, "extras", LookMode.Undefined);
         }

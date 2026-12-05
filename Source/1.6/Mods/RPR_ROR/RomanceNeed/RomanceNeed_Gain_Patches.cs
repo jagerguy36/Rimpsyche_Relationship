@@ -14,9 +14,9 @@ namespace Maux36.RimPsyche.Relationship.ROR
     [HarmonyPatch(typeof(RPR_HangoutDriver), nameof(RPR_HangoutDriver.HangoutTimeSpent))]
     public static class RPR_HangoutDriver_HangoutTimeSpent_Patch
     {
-        public static void Postfix(Pawn pawn, Pawn partner, float share, bool isRomantic)
+        public static void Postfix(Pawn pawn, Pawn partner, float share, HangoutKind hangoutKind)
         {
-            if (!isRomantic || !RPR_Utility.LovePartnerRelationExists(pawn, partner)) return;
+            if (hangoutKind != HangoutKind.Date || !RPR_Utility.LovePartnerRelationExists(pawn, partner)) return;
             pawn.TryAffectRomanceNeedLevel(0.35f * share);
         }
     }
