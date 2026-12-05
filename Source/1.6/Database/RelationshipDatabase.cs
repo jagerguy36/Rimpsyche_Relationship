@@ -66,7 +66,7 @@ namespace Maux36.RimPsyche.Relationship
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Sweetheart);
             NonCommittedRelationsHash.Add(DefOfRPR.RPR_Date);
 
-            // Allowed to go to hookup after hangout. Also used by sex mod partner scanning
+            // Allowed to go to hookup after dates. Also used by sex mod partner scanning
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovebuddy);
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Date);
             ConsummatedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);

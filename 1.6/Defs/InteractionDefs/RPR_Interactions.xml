@@ -197,6 +197,16 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_FlirtedStartedDating</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->It clicked, and they decided to start dating.</li>
+        <li>sent->[RECIPIENT_nameDef] was charmed, and they agreed to see where it goes.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_FlirtedDate</defName>
     <rulePack>
       <rulesStrings>
@@ -296,6 +306,19 @@
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef]'s hookups turned into a regular thing.</li>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] became regular hookup partners.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_RomanticInteraction_StartedDatingAfterHookup</defName>
+    <label>started dating</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->After getting intimate, [INITIATOR_nameDef] and [RECIPIENT_nameDef] decided to start dating.</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef]'s courtship turned physical, and they started dating.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>

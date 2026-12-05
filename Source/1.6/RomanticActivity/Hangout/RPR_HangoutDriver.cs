@@ -139,7 +139,8 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(entry);
             }
         }
-        private const float ProgressMeanScore = 3f;
+        private const float MakeOfficialProgressMeanScore = 3f;
+        private const float StartDateProgressMeanScore = 2f;
         protected override void ApplyOutcome()
         {
             Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Entered ApplyOutcome");
@@ -189,8 +190,8 @@ namespace Maux36.RimPsyche.Relationship
                 //Progress
                 if (calledOffRel == null
                     && totalCount >= MinConversationsToJudge
-                    && 0.5f * (pawnScore + partnerScore) / totalCount >= ProgressMeanScore
-                    && RPR_Utility.CanCreateRomanticRelation(pawn, Partner))
+                    && 0.5f * (pawnScore + partnerScore) / totalCount >= (relationDef == DefOfRPR.RPR_Sweetheart || relationDef == DefOfRPR.RPR_Lovebuddy ? StartDateProgressMeanScore : MakeOfficialProgressMeanScore)
+                    && (relationDef != null || RPR_Utility.CanCreateRomanticRelation(pawn, Partner)))
                 {
                     var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(pawn, Partner);
                     progress = Rand.Chance(hangoutSuccessChance);
@@ -202,7 +203,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (!isBonding) //Psychic bond and Lovefriend log their own entry.
                         {
                             if (progressFrom == null) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_BecameSweethearts;
-                            else if (progressFrom == DefOfRPR.RPR_Sweetheart || progressFrom == DefOfRPR.RPR_Lovebuddy) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_StartedDating;
+                            else if (progressFrom == DefOfRPR.RPR_Sweetheart || progressFrom == DefOfRPR.RPR_Lovebuddy) closingPack = DefOfRPR.Sentence_RimpsycheRelationship_StartedDating; //Lovebuddies should not be able to reach here, but if they do promote them to dates.
                         }
                     }
                 }
@@ -232,7 +233,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!progress) return;
             if (isBonding) RPR_Utility.BondAsLovers(pawn, Partner);
             else if (progressFrom == null) RPR_Utility.MakeSweetHearts(pawn, Partner);
-            else if (progressFrom == DefOfRPR.RPR_Sweetheart || progressFrom == DefOfRPR.RPR_Lovebuddy) RPR_Utility.MakeDates(pawn, Partner);
+            else if (progressFrom == DefOfRPR.RPR_Sweetheart || progressFrom == DefOfRPR.RPR_Lovebuddy) RPR_Utility.MakeDates(pawn, Partner); //Lovebuddies should not be able to reach here. But if they do somehow reached here, promote them.
             else if (progressFrom == DefOfRPR.RPR_Date) RPR_Utility.MakeLoveFriendsFromDate(pawn, Partner);
         }
         private const float CallOffStrikeChance = 0.25f;
@@ -351,7 +352,7 @@ namespace Maux36.RimPsyche.Relationship
 
         private static float DateHookupFactor(float meanScore) //0 ~ 1. Becomes 1 at 8
         {
-            float x = meanScore - ProgressMeanScore;
+            float x = meanScore - MakeOfficialProgressMeanScore;
             if (x <= 0f) return 0f;
             return Mathf.Min(1f, 1.25f * x / (x + 1.25f));
         }

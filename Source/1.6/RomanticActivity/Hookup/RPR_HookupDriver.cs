@@ -65,8 +65,7 @@ namespace Maux36.RimPsyche.Relationship
             var partnerDriver = PartnerDriver;
             if (partnerDriver == null) return; //Interrupt job;
             RecordInteraction();
-            if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, Partner)))
-                RPR_Utility.MakeLoveBuddies(pawn, Partner);
+            RPR_Utility.PromoteAfterHookup(pawn, Partner);
         }
         public override void ExposeData()
         {

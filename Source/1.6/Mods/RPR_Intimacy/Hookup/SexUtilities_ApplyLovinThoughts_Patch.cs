@@ -1,5 +1,6 @@
 using HarmonyLib;
 using LoveyDoveySexWithEuterpe;
+using RimWorld;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
@@ -17,9 +18,9 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             pawnPsyche.Relationship.Notify_LovinWith(partner);
             if (!pawnPsyche.Enabled) return;
             pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
-            //The Lovebuddy chance is rolled by the lead.
-            if (pawn.jobs.curDriver is JobDriver_SexLead && Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(pawn, partner)))
-                RPR_Utility.MakeLoveBuddies(pawn, partner);
+            //The lead promotes. Intimacy tries the psychic bond after this; a bond promotes them itself.
+            if (pawn.jobs.curDriver is JobDriver_SexLead && !InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner))
+                RPR_Utility.PromoteAfterHookup(pawn, partner);
         }
     }
 }

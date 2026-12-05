@@ -25,6 +25,7 @@ namespace Maux36.RimPsyche.Relationship
         public static InteractionDef RPR_RomanticInteraction_MakeOfficial;
         public static InteractionDef RPR_RomanticInteraction_AskToMoveIn;
         public static InteractionDef RPR_RomanticInteraction_BecameLovebuddies;
+        public static InteractionDef RPR_RomanticInteraction_StartedDatingAfterHookup;
         public static InteractionDef RPR_RomanticInteraction_ShowAffection;
         public static InteractionDef RPR_RomanticInteraction_Affection;
         public static InteractionDef RPR_RomanticInteraction_AffectionStrained;
@@ -36,6 +37,7 @@ namespace Maux36.RimPsyche.Relationship
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedBad;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedSweetheart;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedStartedDating;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedDate;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedDateLater;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedHangout;

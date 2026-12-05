@@ -207,7 +207,7 @@ namespace Maux36.RimPsyche.Relationship
                 return;
             }
 
-            //Extreme Success. Do Activities or Become sweethearts if sweet+notEstablished
+            //Extreme Success. Hookup if steamy, start a relation or progress it if sweet, otherwise go out.
             RulePackDef sentence = (extremeLine >= 1f || rand < extremeLine)
                 ? ExtremeSuccess(isSweet, established, relationDef, initiator, initPsyche, recipient, reciPsyche)
                 : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
@@ -216,15 +216,37 @@ namespace Maux36.RimPsyche.Relationship
         }
         private static RulePackDef ExtremeSuccess(bool isSweet, bool established, PawnRelationDef relationDef, Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {
-            // Sweethearts go on a date instead when extreme steamy. If they become Dates then they can go to bed.
-            if (!isSweet && relationDef != DefOfRPR.RPR_Sweetheart)
-                return RPR_FlirtUtility.TryHookupOrGood(init, initPsyche, reci, reciPsyche);
-            if (!RPR_Utility.CanCreateRomanticRelation(init, reci)) //Pawns who can't create a relationship never dates.
-                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
-            if (!established)
+            if (!isSweet) return RPR_FlirtUtility.TryHookupOrGood(init, initPsyche, reci, reciPsyche);
+            if (!established) //Pawns without transient romance relations
             {
+                if (!RPR_Utility.CanCreateRomanticRelation(init, reci)) //Pawns who can't create a relationship never start one.
+                    return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
+                bool everHadLovin = initPsyche.Relationship.HadLovinWith(reci);
+                if (!everHadLovin)
+                {
+                    List<DirectPawnRelation> relations = init.relations.DirectRelations;
+                    for (int i = 0; i < relations.Count; i++)
+                    {
+                        if (relations[i].otherPawn == reci && (relations[i].def == PawnRelationDefOf.ExLover || relations[i].def == PawnRelationDefOf.ExSpouse))
+                        {
+                            everHadLovin = true;
+                            break;
+                        }
+                    }
+                }
+                if (everHadLovin) //A pair who had lovin goes straight to Date instead of Sweethearts.
+                {
+                    RPR_Utility.MakeDates(init, reci);
+                    return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedStartedDating;
+                }
                 RPR_Utility.MakeSweetHearts(init, reci);
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedSweetheart;
+            }
+            //Lovebuddies becomes dates after sweet extreme success
+            if (relationDef == DefOfRPR.RPR_Lovebuddy)
+            {
+                RPR_Utility.MakeDates(init, reci);
+                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedStartedDating;
             }
             return RPR_FlirtUtility.TryHangoutOrRaincheck(init, initPsyche, reci, reciPsyche);
         }

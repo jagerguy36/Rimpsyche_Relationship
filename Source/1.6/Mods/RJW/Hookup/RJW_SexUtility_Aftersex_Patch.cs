@@ -17,8 +17,7 @@ namespace Maux36.RimPsyche.Relationship
             props.pawn.compPsyche()?.Relationship.Notify_LovinWith(props.partner);
             props.partner.compPsyche()?.Relationship.Notify_LovinWith(props.pawn);
             //Checks both psyches itself.
-            if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(props.pawn, props.partner)))
-                RPR_Utility.MakeLoveBuddies(props.pawn, props.partner);
+            RPR_Utility.PromoteAfterHookup(props.pawn, props.partner);
         }
         private static bool IsSocialHookup(SexProps props) //Check if cheating and relationship promotion should happen
         {

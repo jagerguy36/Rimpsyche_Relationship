@@ -160,6 +160,20 @@ namespace Maux36.RimPsyche.Relationship
             PlayLogEntry_Interaction playLogEntry_Interaction = new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_BecameLovebuddies, initiator, recipient, null);
             Find.PlayLog.Add(playLogEntry_Interaction);
         }
+        //Lovebuddy formation or Sweethearts to dates promotion.
+        public static void PromoteAfterHookup(Pawn a, Pawn b)
+        {
+            var aPsyche = a.compPsyche();
+            var bPsyche = b.compPsyche();
+            if (aPsyche?.Enabled != true || bPsyche?.Enabled != true) return; //Sex mods' path may not check this.
+            if (aPsyche.TryGetRomanticRelationDef(b, out var relationDef) && relationDef == DefOfRPR.RPR_Sweetheart)
+            {
+                MakeDates(a, b);
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_StartedDatingAfterHookup, a, b, null));
+                return;
+            }
+            if (Rand.Chance(RPR_InteractionUtility.GetBecomeLoveBuddyAfterHookupChance(a, b))) MakeLoveBuddies(a, b);
+        }
         public static void MakeDates(Pawn initiator, Pawn recipient)
         {
             NotifyCasual(initiator, recipient, "RPR_MessageDating", "RPR_LetterLabelDating", true);
