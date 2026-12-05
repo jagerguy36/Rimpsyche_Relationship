@@ -13,18 +13,18 @@ namespace Maux36.RimPsyche.Relationship
             return 1f;
         }
 
-        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic = false)
+        public override bool TryExecute(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
         {
-            return TryStartDate(initiator, recipient, isRomantic);
+            return TryStartDate(initiator, recipient, hangoutKind);
         }
         private static readonly List<(RPR_SeatedDateKind kind, float weight)> candidates = new(3);
-        private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
+        private static bool TryStartDate(Pawn a, Pawn b, HangoutKind hangoutKind)
         {
             Thing table = FindDiningTableChairs(a, b, out Thing chair1, out IntVec3 seatSpot1, out Thing chair2, out IntVec3 seatSpot2);
             if (table == null) return false;
             // Incacpable of carrying stuff means only relax date is possible
             if (!a.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) || !b.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))
-                return TryStartDateOfKind(a, b, isRomantic, RPR_SeatedDateKind.Relax, table, chair1, seatSpot1, chair2, seatSpot2);
+                return TryStartDateOfKind(a, b, hangoutKind, RPR_SeatedDateKind.Relax, table, chair1, seatSpot1, chair2, seatSpot2);
 
             // Weight calculation
             candidates.Clear();
@@ -38,7 +38,7 @@ namespace Maux36.RimPsyche.Relationship
             while (candidates.Count > 0)
             {
                 var chosen = candidates.RandomElementByWeight(x => x.weight);
-                if (TryStartDateOfKind(a, b, isRomantic, chosen.kind, table, chair1, seatSpot1, chair2, seatSpot2)) return true;
+                if (TryStartDateOfKind(a, b, hangoutKind, chosen.kind, table, chair1, seatSpot1, chair2, seatSpot2)) return true;
                 candidates.Remove(chosen);
             }
             return false;
@@ -88,7 +88,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             return 1f;
         }
-        private static bool TryStartDateOfKind(Pawn a, Pawn b, bool isRomantic, RPR_SeatedDateKind kind, Thing table, Thing chair1, IntVec3 spot1, Thing chair2, IntVec3 spot2)
+        private static bool TryStartDateOfKind(Pawn a, Pawn b, HangoutKind hangoutKind, RPR_SeatedDateKind kind, Thing table, Thing chair1, IntVec3 spot1, Thing chair2, IntVec3 spot2)
         {
             Thing itemA = null;
             Thing itemB = null;
@@ -124,7 +124,6 @@ namespace Maux36.RimPsyche.Relationship
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_SeatedDate_JobDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_SeatedDate_JobDriver bDriver) return false;
-            HangoutKind hangoutKind = !isRomantic ? HangoutKind.Friendly : RPR_InteractionUtility.IsDatingOrCommitted(a, b) ? HangoutKind.Date : HangoutKind.Sweet;
             //aDriver
             aDriver.hangoutKind = hangoutKind;
             aDriver.activityName = activityName;

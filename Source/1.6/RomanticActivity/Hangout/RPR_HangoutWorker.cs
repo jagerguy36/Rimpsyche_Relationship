@@ -8,6 +8,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public abstract float SelectionWeight(Pawn initiator, Pawn recipient);
         //EntryPoint
-        public abstract bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic=false);
+        public abstract bool TryExecute(Pawn initiator, Pawn recipient, HangoutKind hangoutKind);
     }
 }

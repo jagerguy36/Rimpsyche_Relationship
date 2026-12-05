@@ -17,11 +17,11 @@ namespace Maux36.RimPsyche.Relationship
             return 0f;
         }
 
-        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic = false)
+        public override bool TryExecute(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
         {
-            return TryStartMingle(initiator, recipient, isRomantic);
+            return TryStartMingle(initiator, recipient, hangoutKind);
         }
-        public static bool TryStartMingle(Pawn a, Pawn b, bool isRomantic)
+        public static bool TryStartMingle(Pawn a, Pawn b, HangoutKind hangoutKind)
         {
             Log.Message("TryStartMingle called");
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
@@ -39,7 +39,6 @@ namespace Maux36.RimPsyche.Relationship
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_MingleTogether_JobDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_MingleTogether_JobDriver bDriver) return false;
-            HangoutKind hangoutKind = !isRomantic ? HangoutKind.Friendly : RPR_InteractionUtility.IsDatingOrCommitted(a, b) ? HangoutKind.Date : HangoutKind.Sweet;
             //aDriver
             aDriver.hangoutKind = hangoutKind;
             aDriver.isInitiator = true;

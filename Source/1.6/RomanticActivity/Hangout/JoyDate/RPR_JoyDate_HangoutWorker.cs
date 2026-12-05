@@ -44,12 +44,12 @@ namespace Maux36.RimPsyche.Relationship
         private const float MaxSearchDist = 40f;
         private static readonly List<IntVec3> tmpCells = new List<IntVec3>();
 
-        public override bool TryExecute(Pawn initiator, Pawn recipient, bool isRomantic = false)
+        public override bool TryExecute(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
         {
             Log.Message("execute called");
-            return TryStartDate(initiator, recipient, isRomantic);
+            return TryStartDate(initiator, recipient, hangoutKind);
         }
-        private static bool TryStartDate(Pawn a, Pawn b, bool isRomantic)
+        private static bool TryStartDate(Pawn a, Pawn b, HangoutKind hangoutKind)
         {
             var joyGiverChances = new DefMap<JoyGiverDef, float>();
             JoyToleranceSet aTolerances = a.needs?.joy?.tolerances;
@@ -91,7 +91,6 @@ namespace Maux36.RimPsyche.Relationship
                     if (a.jobs.curDriver is not RPR_JoyDate_JobDriver aDriver) return false;
                     if (b.jobs.curDriver is not RPR_JoyDate_JobDriver bDriver) return false;
                     Log.Message($"got past driver check");
-                    HangoutKind hangoutKind = !isRomantic ? HangoutKind.Friendly : RPR_InteractionUtility.IsDatingOrCommitted(a, b) ? HangoutKind.Date : HangoutKind.Sweet;
                     //aDriver
                     aDriver.hangoutKind = hangoutKind;
                     aDriver.isInitiator = true;

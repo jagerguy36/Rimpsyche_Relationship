@@ -59,7 +59,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutReject);
             }
-            else if (RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, false) || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, false))
+            else if (RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, HangoutKind.Friendly) || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, HangoutKind.Friendly))
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutAccept);
             }

@@ -34,10 +34,11 @@ namespace Maux36.RimPsyche.Relationship
             int now = Find.TickManager.TicksGame;
             var rel = psyche.Relationship;
             var sb = new StringBuilder($"[RPR] {pawn.LabelShort} — romance timers (tick {now})\n");
-            sb.Append($"  since last flirt: {Days(rel.TicksSinceLastFlirt)} | since last date/hangout (shared break): {Days(rel.TicksSinceLastDateHangout)}");
+            sb.Append($"  since last flirt: {Days(rel.TicksSinceLastFlirt)} (recency x{RPR_FlirtUtility.GetRecencyFactor(rel.TicksSinceLastFlirt):F2}) | since last date/hangout (shared break): {Days(rel.TicksSinceLastDateHangout)}");
             sb.Append($" | lovin cooldown left: {Days(Mathf.Max(0, pawn.mindState.canLovinTick - now))} | sex need: {RPR_LovinUtility.GetSexNeed(pawn):F2}");
             int crushId = RPR_FlirtUtility.GetCrushPawnIdNumber(pawn);
-            sb.Append($" | crush: {(crushId == -1 ? "none" : crushId.ToString())}\n");
+            float crushStrength = crushId == -1 ? 0f : Mathf.InverseLerp(0f, (1f - DefOfRPR.RPR_Smitten.lerpOpinionToZeroAfterDurationPct) * DefOfRPR.RPR_Smitten.DurationTicks, rel.crushEndTick - now);
+            sb.Append($" | crush: {(crushId == -1 ? "none" : $"{crushId} (strength {crushStrength:F2})")}\n");
             foreach (var r in pawn.relations.DirectRelations)
             {
                 if (!psyche.TryGetRomanticRelationDef(r.otherPawn, out var def) || def != r.def) continue;
@@ -48,7 +49,74 @@ namespace Maux36.RimPsyche.Relationship
                 if (RimpsycheDatabase.RelationMaxAgeTick.TryGetValue(def, out int maxAge)) sb.Append($" (base lifespan {Days(maxAge)})");
                 int sinceDate = RPR_InteractionUtility.TicksSinceLastDateWith(pawn, r.otherPawn);
                 sb.Append($" | last date with: {(sinceDate == int.MaxValue ? "never" : Days(sinceDate))}");
+                sb.Append($" | flirt bonus {(RPR_InteractionUtility.ActivitiesOnCoolDown(psyche, r.otherPawn.compPsyche()) ? "off (activity cooldown)" : "on")}");
+                if (def == DefOfRPR.RPR_Date)
+                    sb.Append($" | call-off if next date pleasant {RPR_HangoutDriver.CallOffChance(pawn, r.otherPawn, 2):P0} / so-so {RPR_HangoutDriver.CallOffChance(pawn, r.otherPawn, 1):P0} / awful {RPR_HangoutDriver.CallOffChance(pawn, r.otherPawn, 0):P0}");
+                else if (def == DefOfRPR.RPR_Sweetheart)
+                    sb.Append($" | call-off if next hangout awkward {RPR_HangoutDriver.CallOffChance(pawn, r.otherPawn, 0):P0}");
                 sb.Append($" | relationship {psyche.Sexuality.GetRelationshipWith(r.otherPawn):F3}\n");
+            }
+            float tolerance = psyche.Evaluate(RimpsycheDatabase.RebuffTolerance);
+            sb.Append($"  rebuff tolerance {tolerance:F2} (flirts blocked while a rejection stings more than this)\n");
+            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            foreach (var other in pawn.Map.mapPawns.SpawnedPawnsInFaction(pawn.Faction))
+            {
+                if (other == pawn) continue;
+                Thought_Memory wentNowhere = null;
+                for (int i = 0; i < memories.Count; i++)
+                {
+                    if (memories[i].otherPawn == other && memories[i].def == RimpsycheDatabase.WentNowhereThoughtDef) wentNowhere = memories[i];
+                }
+                int rainCheckTick = rel.TryGetRainCheck(other);
+                bool hasRainCheck = rainCheckTick > now;
+                float sting = psyche.Sexuality.GetRebuffSting(other); //Same value the flirt check reads
+                if (sting <= 0f && wentNowhere == null && !hasRainCheck) continue;
+                sb.Append($"  {other.LabelShort}:");
+                if (sting > 0f)
+                {
+                    float otherTolerance = tolerance;
+                    if (other.thingIDNumber == crushId) otherTolerance += RPR_InteractionWorker_Flirt.CrushRebuffTolerance * crushStrength;
+                    sb.Append($" rejection sting {sting:F2} vs tolerance {otherTolerance:F2}{(other.thingIDNumber == crushId ? " (crush)" : "")}");
+                    sb.Append(sting > otherTolerance ? " -> flirts blocked" : " -> not blocking");
+                }
+                if (wentNowhere != null) sb.Append($" | went nowhere lock {Days(wentNowhere.DurationTicks - wentNowhere.age)} left");
+                if (hasRainCheck) sb.Append($" | promised date {Days(rainCheckTick - now)} left");
+                sb.Append('\n');
+            }
+            var moodGroups = new List<Thought>();
+            pawn.needs.mood.thoughts.GetDistinctMoodThoughtGroups(moodGroups);
+            float moduleMood = 0f;
+            float lovinMood = 0f;
+            sb.Append("  mood:");
+            foreach (var group in moodGroups)
+            {
+                bool isLovin = group.def == ThoughtDefOf.GotSomeLovin;
+                if (!isLovin && group.def.modContentPack != DefOfRPR.RPR_HadDate.modContentPack) continue;
+                float offset = pawn.needs.mood.thoughts.MoodOffsetOfGroup(group);
+                if (isLovin) lovinMood += offset;
+                else moduleMood += offset;
+                sb.Append($" {group.LabelCap} {offset:+0.0;-0.0} |");
+            }
+            sb.Append($" module total {moduleMood:+0.0;-0.0}, vanilla lovin {lovinMood:+0.0;-0.0}, mood now {pawn.needs.mood.CurLevelPercentage:P0}\n");
+
+            var dateDef = DefOfRPR.RPR_HadDate;
+            sb.Append($"  date/hangout memories (date def: stagesStack {dateDef.stagesStack}, cap per partner {dateDef.stackLimitForSameOtherPawn}, {dateDef.durationDays} d, stage opinions {string.Join("/", dateDef.stages.Select(s => s.baseOpinionOffset))}):");
+            var dateMems = new List<Thought_MemorySocial>();
+            for (int i = 0; i < memories.Count; i++)
+            {
+                if ((memories[i].def == dateDef || memories[i].def == DefOfRPR.RPR_HadHangout) && memories[i] is Thought_MemorySocial dateMem) dateMems.Add(dateMem);
+            }
+            if (dateMems.Count == 0) sb.Append(" none\n");
+            else
+            {
+                sb.Append('\n');
+                foreach (var partnerMems in dateMems.GroupBy(m => m.otherPawn))
+                {
+                    sb.Append($"    {partnerMems.Key?.LabelShort ?? "null"} x{partnerMems.Count()}:");
+                    foreach (var m in partnerMems.OrderByDescending(m => m.age))
+                        sb.Append($" [{(m.def == dateDef ? "date" : "hangout")} stage {m.CurStageIndex}, stored {m.opinionOffset:0.##}, now {m.OpinionOffset():0.00}, age {Days(m.age)}, left {Days(m.DurationTicks - m.age)}]");
+                    sb.Append('\n');
+                }
             }
             Log.Message(sb.ToString());
             static string Days(int ticks) => (ticks / 60000f).ToString("F1") + " d";
@@ -213,7 +281,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Dine Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_SeatedDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic ? RPR_InteractionUtility.RomanticHangoutKind(initiator, recipient) : HangoutKind.Friendly))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }
@@ -234,7 +302,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Joy Date test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic ? RPR_InteractionUtility.RomanticHangoutKind(initiator, recipient) : HangoutKind.Friendly))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }
@@ -255,7 +323,7 @@ namespace Maux36.RimPsyche.Relationship
                         if (thing is Pawn recipient && recipient != initiator)
                         {
                             Log.Message($"Debug Mingle test: {initiator.LabelShort} -> {recipient.LabelShort}");
-                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_MingleHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic))
+                            if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient) || !DefOfRPR.RPR_MingleHangout.Worker.TryExecute(initiator, recipient, TestActionsIsRomantic ? RPR_InteractionUtility.RomanticHangoutKind(initiator, recipient) : HangoutKind.Friendly))
                                 Log.Message($"Can't do activities now.");
                             return;
                         }

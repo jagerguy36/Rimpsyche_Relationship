@@ -71,7 +71,7 @@ namespace Maux36.RimPsyche.Relationship
                 return;
             }
             Log.Message($"date pull: {DatePullWeight(initiator, recipient)}");
-            if (!RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche) && Rand.Chance(DatePullWeight(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, true))
+            if (!RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche) && Rand.Chance(DatePullWeight(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, HangoutKind.Date))
             {
                 Log.Message($"Case 3");
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;

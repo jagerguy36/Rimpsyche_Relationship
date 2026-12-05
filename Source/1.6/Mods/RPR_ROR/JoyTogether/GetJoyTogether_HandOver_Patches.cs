@@ -27,7 +27,7 @@ namespace Maux36.RimPsyche.Relationship.ROR
         {
             if (!RelationshipDatabase.JoyDateJoyGiversHash.Contains(___lastJoyGiver)) return true;
             if (initiator.compPsyche()?.Enabled != true || recipient.compPsyche()?.Enabled != true) return true;
-            __result = DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, true);
+            __result = DefOfRPR.RPR_JoyDateHangout.Worker.TryExecute(initiator, recipient, HangoutKind.Date);
             if (__result)
                 RomanticInteractionUtility.MakeInteractionBubble(initiator, recipient, RomanticInteractionDefOf.RomanceOnTheRim_Interaction_GetJoyTogether.Symbol);
             return false;

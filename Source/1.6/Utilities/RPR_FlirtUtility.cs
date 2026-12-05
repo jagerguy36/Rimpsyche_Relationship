@@ -329,10 +329,11 @@ namespace Maux36.RimPsyche.Relationship
             if (!RPR_InteractionUtility.CanEverDoActivities(init, reci))
                 return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
+            HangoutKind hangoutKind = RPR_InteractionUtility.RomanticHangoutKind(init, reci);
             if (RPR_InteractionUtility.CanHangoutNow(init, reci) &&
-                RPR_InteractionUtility.TryExecuteHangout(init, reci, true))
+                RPR_InteractionUtility.TryExecuteHangout(init, reci, hangoutKind))
             {
-                return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangout;
+                return hangoutKind == HangoutKind.Date ? DefOfRPR.Sentence_RimpsycheRelationship_FlirtedDate : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangout;
             }
 
             if (RPR_InteractionUtility.HasValidRaincheck(init, initPsyche, reci, reciPsyche))
@@ -342,7 +343,7 @@ namespace Maux36.RimPsyche.Relationship
             //    return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedGood;
 
             initPsyche.Relationship.GiveRainCheck(reci);
-            return DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangoutLater;
+            return hangoutKind == HangoutKind.Date ? DefOfRPR.Sentence_RimpsycheRelationship_FlirtedDateLater : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedHangoutLater;
         }
         public static RulePackDef TryHookupOrGood(Pawn init, CompPsyche initPsyche, Pawn reci, CompPsyche reciPsyche)
         {

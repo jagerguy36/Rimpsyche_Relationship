@@ -224,27 +224,27 @@
     <stages>
       <li>
         <label>awkward date with {0}</label>
-        <description>We spent time together and it just didn't click. I couldn't wait for it to be over.</description>
+        <description>We went on a date, but we just didn't quite connect.</description>
         <baseMoodEffect>-3</baseMoodEffect>
       </li>
       <li>
         <label>uneventful date with {0}</label>
-        <description>We spent some time together. It was fine, but there wasn't much of a spark.</description>
+        <description>We went on a date. It was fine, but there wasn't much of a spark.</description>
         <baseMoodEffect>1</baseMoodEffect>
       </li>
       <li>
         <label>pleasant date with {0}</label>
-        <description>We spent some time together and I really enjoyed the company.</description>
+        <description>We went on a date and I really enjoyed the company.</description>
         <baseMoodEffect>3</baseMoodEffect>
       </li>
       <li>
         <label>lovely date with {0}</label>
-        <description>We spent time together and everything felt easy. I'd love to do it again.</description>
+        <description>We went on a date and everything felt easy. I'd love to do it again.</description>
         <baseMoodEffect>5</baseMoodEffect>
       </li>
       <li>
         <label>wonderful date with {0}</label>
-        <description>We spent time together and I completely lost track of the hours. I can't stop thinking about it.</description>
+        <description>We went on a date and everything just felt right. I can't stop thinking about it.</description>
         <baseMoodEffect>6</baseMoodEffect>
       </li>
     </stages>

@@ -135,7 +135,7 @@ namespace Maux36.RimPsyche.Relationship
             return true;
         }
         private static readonly List<(RPR_HangoutDef def, float weight)> hangoutCandidates = new();
-        public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, bool isRomantic = false)
+        public static bool TryExecuteHangout(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
         {
             hangoutCandidates.Clear();
             foreach (var hangout in DefDatabase<RPR_HangoutDef>.AllDefsListForReading)
@@ -146,7 +146,7 @@ namespace Maux36.RimPsyche.Relationship
             while (hangoutCandidates.Count > 0)
             {
                 var chosen = hangoutCandidates.RandomElementByWeight(x => x.weight);
-                if (chosen.def.Worker.TryExecute(initiator, recipient, isRomantic))
+                if (chosen.def.Worker.TryExecute(initiator, recipient, hangoutKind))
                 {
                     hangoutCandidates.Clear();
                     return true;
@@ -250,10 +250,10 @@ namespace Maux36.RimPsyche.Relationship
             }
             return weight;
         }
-        public static bool IsDatingOrCommitted(Pawn a, Pawn b)
+        public static HangoutKind RomanticHangoutKind(Pawn a, Pawn b) //Date for dating or committed pairs, Sweet for the rest.
         {
-            if (a.compPsyche()?.TryGetRomanticRelationDef(b, out var relationDef) != true) return false;
-            return relationDef == DefOfRPR.RPR_Date || RelationshipDatabase.CommittedRelationsHash.Contains(relationDef);
+            if (a.compPsyche()?.TryGetRomanticRelationDef(b, out var relationDef) != true) return HangoutKind.Sweet;
+            return relationDef == DefOfRPR.RPR_Date || RelationshipDatabase.CommittedRelationsHash.Contains(relationDef) ? HangoutKind.Date : HangoutKind.Sweet;
         }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
@@ -287,8 +287,9 @@ namespace Maux36.RimPsyche.Relationship
             if (!HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return false;
             if (!CanHangoutNow(initiator, recipient)) return false;
 
-            bool started = TryExecuteHangout(initiator, recipient, true)
-                        || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, true);
+            HangoutKind hangoutKind = RomanticHangoutKind(initiator, recipient);
+            bool started = TryExecuteHangout(initiator, recipient, hangoutKind)
+                        || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, hangoutKind);
 
             // The promise resolves here either way: kept, or proven impossible.
             initPsyche.Relationship.ConsumeRainCheck(recipient);
@@ -296,7 +297,8 @@ namespace Maux36.RimPsyche.Relationship
 
             if (started)
             {
-                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Raincheck, initiator, recipient, packs));
+                InteractionDef logDef = hangoutKind == HangoutKind.Date ? DefOfRPR.RPR_RomanticInteraction_Raincheck : DefOfRPR.RPR_RomanticInteraction_HangoutRaincheck;
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, packs));
             }
             else if (PawnUtility.ShouldSendNotificationAbout(initiator) || PawnUtility.ShouldSendNotificationAbout(recipient))
             {
