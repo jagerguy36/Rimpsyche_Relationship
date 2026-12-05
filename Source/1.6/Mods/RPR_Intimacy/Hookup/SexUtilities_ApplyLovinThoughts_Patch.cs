@@ -14,6 +14,7 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             var pawnPsyche = pawn.compPsyche();
             if (pawnPsyche == null) return;
             pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
+            pawnPsyche.Relationship.Notify_LovinWith(partner);
             if (!pawnPsyche.Enabled) return;
             pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
             //The Lovebuddy chance is rolled by the lead.
