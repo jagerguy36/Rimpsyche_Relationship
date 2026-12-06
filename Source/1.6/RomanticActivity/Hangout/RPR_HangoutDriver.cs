@@ -230,6 +230,8 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.compPsyche().Relationship.DissolveCasualRelation(calledOffRel, true); //Both get "went nowhere". The notification comes from the DissolveCasualRelation postfix.
                 return;
             }
+            if (initStage >= 3) FleckMaker.ThrowMetaIcon(pawn.Position, pawn.Map, FleckDefOf.Heart);
+            if (reciStage >= 3) FleckMaker.ThrowMetaIcon(Partner.Position, Partner.Map, FleckDefOf.Heart);
             if (!progress) return;
             if (isBonding) RPR_Utility.BondAsLovers(pawn, Partner);
             else if (progressFrom == null) RPR_Utility.MakeSweetHearts(pawn, Partner);
@@ -327,7 +329,6 @@ namespace Maux36.RimPsyche.Relationship
             if (totalCount < MinConversationsToJudge) return false; //The date didn't get far enough to talk about after
             float pawnMean = score / totalCount;
             float partnerMean = partnerDriver.score / totalCount;
-            //TODO: Sexdrive maybe too influential? DesireFactor could easily go up to 1.5 consider alternative.
             float pawnFwd = pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) ; //0.85~1.15
             float partnerFwd = Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
             float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;

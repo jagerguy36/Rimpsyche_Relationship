@@ -132,6 +132,8 @@ namespace Maux36.RimPsyche.Relationship
             {
                 new TableDataGetter<Pawn>("target", (Pawn p) => p.LabelCap),
                 new TableDataGetter<Pawn>("kind label", (Pawn p) => p.KindLabel),
+                new TableDataGetter<Pawn>("lodger", (Pawn p) => p.IsQuestLodger()),
+                new TableDataGetter<Pawn>("can form relation", (Pawn p) => RPR_Utility.CanCreateRomanticRelation(pawn, p)),
                 new TableDataGetter<Pawn>("gender", (Pawn p) => p.gender.GetLabel()),
                 new TableDataGetter<Pawn>("convo score", (Pawn p) => RPR_FlirtUtility.GetConvoScore(pawn, p, out int _)),
                 new TableDataGetter<Pawn>("Sweet Factor", (Pawn p) => SweetFactor(pawn)),

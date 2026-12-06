@@ -187,7 +187,7 @@ namespace Maux36.RimPsyche.Relationship
             float extremeLine = extremeShare * chance;
 
             float rand = Rand.Value;
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / chance: {chance} | failLine: {failLine} | extremeLine: {extremeLine} failureMode: {failureMode}");
+            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / extremeLine: {extremeLine} | chance: {chance} | failLine: {failLine} | failureMode: {failureMode}");
 
             //Failure Case
             if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))

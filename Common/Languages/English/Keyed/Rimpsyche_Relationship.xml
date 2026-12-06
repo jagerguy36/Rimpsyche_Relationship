@@ -52,7 +52,7 @@
 
   <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>
 
-  <RPR_NeedDoubleBed>{PAWN1_labelShort} and {PAWN2_labelShort} will sometimes share a bed. Consider assigning them double beds.</RPR_NeedDoubleBed>
+  <RPR_NeedDoubleBed>{PAWN1_nameDef} and {PAWN2_nameDef} aren't ready to share a bed yet, but they will join each other in bed from time to time. Consider assigning each of them a double bed.</RPR_NeedDoubleBed>
 
   <RPR_LetterEndedCasual>{PAWN1_nameDef} has ended things with {PAWN2_nameDef}.</RPR_LetterEndedCasual>
 

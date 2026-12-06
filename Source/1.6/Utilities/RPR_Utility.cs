@@ -49,6 +49,9 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
+        //TODO: Mods that adds interaction between colonist-noncolonists should patch this to limit the rjw scanning for those pawns following settings
+        //Currently left open because how rjw scanning should work with this and their own hookup settings are kind of unclear.
+        //Wehn I decide it later this will need to be patched.
         public static bool CanSocialInteract(Pawn pawn, Faction faction)
         {
             if (pawn.Faction == null || pawn.Faction != faction) return false;
@@ -180,6 +183,8 @@ namespace Maux36.RimPsyche.Relationship
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
             initiator.relations.AddDirectRelation(DefOfRPR.RPR_Date, recipient);
+            initiator.compPsyche()?.Sexuality.IncrementRelationshipWith(recipient, 0f);
+            recipient.compPsyche()?.Sexuality.IncrementRelationshipWith(initiator, 0f);
             initiator.compPsyche()?.Relationship.Notify_CasualRelationFormed(recipient);
             recipient.compPsyche()?.Relationship.Notify_CasualRelationFormed(initiator);
             TryOfferJoinForRomance(initiator, recipient, "RPR_LetterJoinOfferDate");
@@ -212,6 +217,7 @@ namespace Maux36.RimPsyche.Relationship
             RomanceWorker.GetNewLoversLetter(initiator, recipient, oldLoversAndFiances, oldLoversAndFiances2, false, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets);
             if (letterDef == LetterDefOf.PositiveEvent) letterLabel = "RPR_LetterLabelLovefriends".Translate();
             var sb = new StringBuilder(playLogEntry_Interaction.ToGameStringFromPOV(initiator));
+            sb.Append("\n\n").Append("RPR_NeedDoubleBed".Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")).Resolve());
             if (!letterText.NullOrEmpty()) sb.Append("\n\n").Append(letterText);
             for (int i = 0; i < culledA.Count; i++)
             {

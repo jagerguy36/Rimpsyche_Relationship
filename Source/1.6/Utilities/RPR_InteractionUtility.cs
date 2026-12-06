@@ -27,21 +27,23 @@ namespace Maux36.RimPsyche.Relationship
             if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) return false;
             return true;
         }
-        public static bool IsOrderedToRomance(Pawn initiator, Pawn recipient)
-        {
-            return initiator.CurJob is Job curJob && curJob.def == JobDefOf.TryRomance && curJob.targetA.Pawn == recipient;
-        }
         //public static bool CanDoActivitiesNow(Pawn initiator, Pawn recipient)
         //{
         //    if (initiator.Drafted || recipient.Drafted) { Log.Message($"ActivityFail: Drafted"); return false; }
         //    if (initiator.InMentalState || recipient.InMentalState) { Log.Message($"ActivityFail: InMentalState"); return false; }
+        //    //Player-ordered romance ignores scheudle and interruption check for the ordered pawn
         //    bool ordered = IsOrderedToRomance(initiator, recipient);
         //    if ((!ordered && !PawnScheduleAlright(initiator)) || !PawnScheduleAlright(recipient)) { Log.Message($"ActivityFail: PawnScheduleAlright"); return false; }
         //    if (!PawnDutyAlright(initiator) || !PawnDutyAlright(recipient)) { Log.Message($"ActivityFail: PawnDutyAlright"); return false; }
-        //    if ((!ordered && !PawnCanBeInterrupted(initiator)) || !PawnCanBeInterrupted(recipient)) { Log.Message($"ActivityFail: PawnCanBeInterrupted"); return false; }
+        //    if (!ordered && !PawnCanBeInterrupted(initiator)) { Log.Message($"ActivityFail: PawnCanBeInterrupted {initiator.LabelShort} ({initiator.CurJobDef?.defName})"); return false; }
+        //    if (!PawnCanBeInterrupted(recipient)) { Log.Message($"ActivityFail: PawnCanBeInterrupted {recipient.LabelShort} ({recipient.CurJobDef?.defName})"); return false; }
         //    if (!PawnHealthyEnough(initiator) || !PawnHealthyEnough(recipient)) { Log.Message($"ActivityFail: PawnHealthyEnough"); return false; }
         //    return true;
         //}
+        public static bool IsOrderedToRomance(Pawn initiator, Pawn recipient)
+        {
+            return initiator.CurJob is Job curJob && curJob.def == JobDefOf.TryRomance && curJob.targetA.Pawn == recipient;
+        }
         public static bool ActivitiesOnCoolDown(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();

@@ -76,11 +76,11 @@
     <defName>Sentence_RimpsycheRelationship_CoupleReaction</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent(STAGE==0)->[SELF_nameDef] felt they kept talking past each other.</li>
-        <li>sent(STAGE==0)->[SELF_nameDef] felt they weren't on the same page.</li>
-        <li>sent(STAGE==0)->[SELF_nameDef] struggled to find things to say.</li>
+        <li>sent(STAGE==0)->[SELF_nameDef] got into a spat with [OTHER_nameDef].</li>
+        <li>sent(STAGE==0)->[SELF_nameDef] felt they'd gotten on each other's nerves.</li>
+        <li>sent(STAGE==0)->[SELF_nameDef] came away annoyed with [OTHER_nameDef].</li>
         <li>sent(STAGE==1)->[SELF_nameDef] thought it was alright.</li>
-        <li>sent(STAGE==1)->[SELF_nameDef] thought it was nothing special.</li>
+        <li>sent(STAGE==1)->[SELF_nameDef] thought it was decent.</li>
         <li>sent(STAGE==2)->[SELF_nameDef] enjoyed it.</li>
         <li>sent(STAGE==2)->[SELF_nameDef] had a nice time.</li>
         <li>sent(STAGE==3)->[SELF_nameDef] felt closer to [OTHER_nameDef].</li>
@@ -95,10 +95,11 @@
     <defName>Sentence_RimpsycheRelationship_CoupleReactionTogether</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent(STAGE==0)->They kept talking past each other.</li>
-        <li>sent(STAGE==0)->They weren't quite on the same page.</li>
+        <li>sent(STAGE==0)->They got into a spat.</li>
+        <li>sent(STAGE==0)->They got on each other's nerves.</li>
+        <li>sent(STAGE==0)->They came away annoyed with each other.</li>
         <li>sent(STAGE==1)->They both thought it was alright.</li>
-        <li>sent(STAGE==1)->Neither thought it was anything special.</li>
+        <li>sent(STAGE==1)->They both thought it was decent.</li>
         <li>sent(STAGE==2)->They both enjoyed it.</li>
         <li>sent(STAGE==2)->They both had a nice time.</li>
         <li>sent(STAGE==3)->They felt closer to each other.</li>

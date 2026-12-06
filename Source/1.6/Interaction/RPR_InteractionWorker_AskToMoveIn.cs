@@ -8,7 +8,7 @@ namespace Maux36.RimPsyche.Relationship
 {
     public class RPR_InteractionWorker_AskToMoveIn : InteractionWorker
     {
-        private const float BaseSelectionWeight = 0.3f;
+        private const float BaseSelectionWeight = 0.4f; //Same as a marriage proposal
         private const float BaseAcceptanceChance = 0.9f;
         private const int DaysInYear = 60;
         private const float DaysInYearFloat = (float)DaysInYear;
@@ -17,7 +17,8 @@ namespace Maux36.RimPsyche.Relationship
         {
             DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             if (rel == null) return 0f;
-            if (initiator.compPsyche()?.Enabled != true || recipient.compPsyche()?.Enabled != true) return 0f;
+            var initPsyche = initiator.compPsyche();
+            if (initPsyche?.Enabled != true || recipient.compPsyche()?.Enabled != true) return 0f;
             if (RPR_Utility.HasMemoryOf(initiator, recipient, DefOfRPR.RPR_MoveInDeclined)) return 0f;
 
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
@@ -25,6 +26,7 @@ namespace Maux36.RimPsyche.Relationship
             w *= Mathf.InverseLerp(5f, DaysInYearFloat, days); //Lovefriends typically takes about a year to move in
             w *= Mathf.InverseLerp(0f, 60f, initiator.relations.OpinionOf(recipient));
             if (recipient.relations.OpinionOf(initiator) < 0) w *= 0.3f;
+            w *= initPsyche.Evaluate(RimpsycheDatabase.CommitmentAskFactor); //0.61~1.51
             HediffWithTarget hediffWithTarget = (HediffWithTarget)initiator.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicLove);
             if (hediffWithTarget != null && hediffWithTarget.target == recipient)
             {
@@ -48,10 +50,10 @@ namespace Maux36.RimPsyche.Relationship
             DirectPawnRelation rel = initiator.relations.GetDirectRelation(DefOfRPR.RPR_Lovefriend, recipient);
             if (rel == null) return 0f;
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
-            float chance = BaseAcceptanceChance * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
+            float chance = BaseAcceptanceChance * recipient.compPsyche().Evaluate(RimpsycheDatabase.CommitmentAcceptFactor) * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
             chance *= Mathf.InverseLerp(5f, 30f, days);
             if (RPR_Utility.HasMemoryOf(recipient, initiator, ThoughtDefOf.CheatedOnMe)) chance *= 0.2f;
-            return chance;
+            return Mathf.Clamp01(chance);
         }
 
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)

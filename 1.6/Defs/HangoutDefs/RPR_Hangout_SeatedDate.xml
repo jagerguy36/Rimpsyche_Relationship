@@ -13,7 +13,7 @@
         <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
 
         <!-- Date -->
-        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] took it easy on a date.</li>
+        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] sat together on a date.</li>
         <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together on a date.</li>
         <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
         <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together on a date.</li>
