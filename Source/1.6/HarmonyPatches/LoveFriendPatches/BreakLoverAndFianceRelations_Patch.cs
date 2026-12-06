@@ -7,6 +7,7 @@ using Verse;
 namespace Maux36.RimPsyche.Relationship
 {
     [HarmonyPatch(typeof(InteractionWorker_RomanceAttempt), "BreakLoverAndFianceRelations")]
+    [HarmonyBefore("rimworld.divineDerivative.romance")] //WBR prefix skips the original.
     public static class BreakLoverAndFianceRelations_Patch
     {
         public static void Prefix(Pawn pawn, out List<Pawn> __state)
