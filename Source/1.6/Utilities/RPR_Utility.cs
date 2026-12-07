@@ -197,11 +197,11 @@ namespace Maux36.RimPsyche.Relationship
             RemoveBrokeUpAndFailedRomanceThoughts(recipient, initiator);
             for (int i = 0; i < oldLoversAndFiances.Count; i++)
             {
-                TryAddCheaterThought(oldLoversAndFiances[i], initiator);
+                RomanceWorker.TryAddCheaterThought(oldLoversAndFiances[i], initiator);
             }
             for (int j = 0; j < oldLoversAndFiances2.Count; j++)
             {
-                TryAddCheaterThought(oldLoversAndFiances2[j], recipient);
+                RomanceWorker.TryAddCheaterThought(oldLoversAndFiances2[j], recipient);
             }
             initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
             initiator.relations.TryRemoveDirectRelation(PawnRelationDefOf.ExLover, recipient);
@@ -321,8 +321,8 @@ namespace Maux36.RimPsyche.Relationship
                 RomanceWorker.BreakLoverAndFianceRelations(recipient, out exesB);
                 RemoveBrokeUpAndFailedRomanceThoughts(initiator, recipient);
                 RemoveBrokeUpAndFailedRomanceThoughts(recipient, initiator);
-                for (int i = 0; i < exesA.Count; i++) TryAddCheaterThought(exesA[i], initiator);
-                for (int j = 0; j < exesB.Count; j++) TryAddCheaterThought(exesB[j], recipient);
+                for (int i = 0; i < exesA.Count; i++) RomanceWorker.TryAddCheaterThought(exesA[i], initiator);
+                for (int j = 0; j < exesB.Count; j++) RomanceWorker.TryAddCheaterThought(exesB[j], recipient);
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Lovebuddy, recipient);
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Sweetheart, recipient);
                 initiator.relations.TryRemoveDirectRelation(DefOfRPR.RPR_Date, recipient);
@@ -443,7 +443,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         private const float InfidelityOpinionOffset = -45f;
         private const int InfidelityDurationTicks = 60 * 60000;
-        private static readonly List<Pawn> tmpCheatedOn = [];
+        //private static readonly List<Pawn> tmpCheatedOn = [];
         /// <summary>
         /// Sex outside the relationship applies CheatedOnMe thought if the cheater has no free partner slot left and the new partner isn't one of their love partners.
         /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-25) to -70.
@@ -452,7 +452,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (LovePartnerRelationExists(cheater, newPartner)) return;
             if (HasAvailablePartnerSlot(cheater)) return;
-            tmpCheatedOn.Clear();
+            //tmpCheatedOn.Clear();
             List<DirectPawnRelation> directRelations = cheater.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
@@ -469,24 +469,17 @@ namespace Maux36.RimPsyche.Relationship
                 thought.opinionOffset = InfidelityOpinionOffset;
                 thought.durationTicksOverride = InfidelityDurationTicks;
                 memories.TryGainMemory(thought, cheater);
-                tmpCheatedOn.Add(other);
+                //tmpCheatedOn.Add(other);
             }
-            if (tmpCheatedOn.Count == 0) return;
-            if (PawnUtility.ShouldSendNotificationAbout(cheater) || PawnUtility.ShouldSendNotificationAbout(newPartner))
-            {
-                List<string> partnerNames = new List<string>();
-                for (int i = 0; i < tmpCheatedOn.Count; i++) partnerNames.Add(tmpCheatedOn[i].LabelShort);
-                Messages.Message("RPR_MessageCheated".Translate(cheater.Named("CHEATER"), newPartner.Named("NEWPARTNER"), partnerNames.ToCommaList(useAnd: true).Named("PARTNERS")),
-                    new LookTargets(cheater, newPartner), MessageTypeDefOf.NegativeEvent);
-            }
-            tmpCheatedOn.Clear();
-        }
-        public static void TryAddCheaterThought(Pawn pawn, Pawn cheater)
-        {
-            if (!pawn.Dead && pawn.needs?.mood != null)
-            {
-                pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
-            }
+            //if (tmpCheatedOn.Count == 0) return;
+            //if (PawnUtility.ShouldSendNotificationAbout(cheater) || PawnUtility.ShouldSendNotificationAbout(newPartner))
+            //{
+            //    List<string> partnerNames = new List<string>();
+            //    for (int i = 0; i < tmpCheatedOn.Count; i++) partnerNames.Add(tmpCheatedOn[i].LabelShort);
+            //    Messages.Message("RPR_MessageCheated".Translate(cheater.Named("CHEATER"), newPartner.Named("NEWPARTNER"), partnerNames.ToCommaList(useAnd: true).Named("PARTNERS")),
+            //        new LookTargets(cheater, newPartner), MessageTypeDefOf.NegativeEvent);
+            //}
+            //tmpCheatedOn.Clear();
         }
         public static void TryAddDisappointedThought(Pawn pawn, Pawn cheater)
         {

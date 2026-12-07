@@ -68,7 +68,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Cheating\RomanceUtilities_PartnerFactor_Patch.cs" />
+    <Compile Include="Cheating\RPR_Utility_ApplyCheating_Patch.cs" />
+    <Compile Include="Cheating\RomanceWeight_CheatChance_Patch.cs" />
     <Compile Include="HarmonyInit.cs" />
+    <Compile Include="Lovin\RPR_LovinUtility_GenerateRandomMinTicksToNextLovin_Patch.cs" />
     <Compile Include="OrderedHookup\HookupUtility_CanDrawTryHookup_Patch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RPR_LovinUtility_Patches\RPR_LovinUtility_Patch.cs" />

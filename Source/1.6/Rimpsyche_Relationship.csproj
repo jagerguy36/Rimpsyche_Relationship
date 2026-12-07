@@ -165,6 +165,7 @@
     <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
     <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
     <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.GetNewLoversLetter" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.TryAddCheaterThought" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
     <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />
     <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />

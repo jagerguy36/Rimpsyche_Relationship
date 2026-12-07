@@ -24,6 +24,15 @@ namespace Maux36.RimPsyche.Relationship.RPR_WBR
             __result = !pawn.IsAsexual();
         }
     }
+    [HarmonyPatch(typeof(RPR_InteractionWorker_ShowAffection), nameof(RPR_InteractionWorker_ShowAffection.HookupUrgency))]
+    public static class RPR_InteractionWorker_ShowAffection_HookupUrgency_Patch
+    {
+        public static void Postfix(ref float __result, Pawn pawn)
+        {
+            if (__result <= 0f) return;
+            if (pawn.IsAsexual()) __result = 0f;
+        }
+    }
     [HarmonyPatch(typeof(RPR_LovinUtility), nameof(RPR_LovinUtility.InitiatorWillingForSteamy))]
     public static class RPR_LovinUtility_InitiatorWillingForSteamy_Patch
     {

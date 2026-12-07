@@ -6,6 +6,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RimpsycheRelationship : Mod
     {
         public static RimpsycheRelationshipSettings settings;
+        public static bool WBRLoaded = false;
         public RimpsycheRelationship(ModContentPack content) : base(content)
         {
             settings = GetSettings<RimpsycheRelationshipSettings>();
@@ -17,6 +18,10 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Log.Message("[Rimpsyche - Relationship] QuickLove Addon loaded");
                 RimpsycheRelationshipSettings.EnableHookupNudity = true;
+            }
+            if (Rimpsyche_Utility.IsModActive("divineDerivative.Romance"))
+            {
+                WBRLoaded = true;
             }
         }
         public override string SettingsCategory()

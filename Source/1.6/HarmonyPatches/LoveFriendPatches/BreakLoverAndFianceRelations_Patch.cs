@@ -32,7 +32,8 @@ namespace Maux36.RimPsyche.Relationship
         public static void Postfix(Pawn pawn, ref List<Pawn> oldLoversAndFiances, List<Pawn> __state)
         {
             // Only spouses are left and the new partner goes over the limit: vanilla's affair (-70) takes over, so the sex outside the relationship memory folds into it.
-            if (!RPR_Utility.HasAvailablePartnerSlot(pawn))
+            // Not with WBR. WBR cheated on thought is meant to stack with the affair.
+            if (!RimpsycheRelationship.WBRLoaded && !RPR_Utility.HasAvailablePartnerSlot(pawn))
             {
                 List<DirectPawnRelation> rels = pawn.relations.DirectRelations;
                 for (int i = 0; i < rels.Count; i++)
