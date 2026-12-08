@@ -6,6 +6,7 @@ using Verse;
 
 namespace Maux36.RimPsyche.Relationship
 {
+    [HarmonyAfter("rimworld.divineDerivative.romance")]
     [HarmonyPatch(typeof(SpouseRelationUtility), nameof(SpouseRelationUtility.GetHistoryEventForSpouseAndFianceCountPlusOne))]
     public static class SpouseRelationUtility_GetHistoryEventForSpouseAndFianceCountPlusOne_Patch
     {
