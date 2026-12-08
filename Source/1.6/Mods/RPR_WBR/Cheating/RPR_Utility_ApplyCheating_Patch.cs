@@ -10,11 +10,9 @@ namespace Maux36.RimPsyche.Relationship.RPR_WBR
     [HarmonyPatch(typeof(RPR_Utility), nameof(RPR_Utility.ApplyCheating))]
     public static class RPR_Utility_ApplyCheating_Patch
     {
-        //private static readonly List<Pawn> tmpCheatedOn = [];
         public static bool Prefix(Pawn cheater, Pawn newPartner)
         {
             if (RPR_Utility.LovePartnerRelationExists(cheater, newPartner)) return false;
-            //tmpCheatedOn.Clear();
             HistoryEventDef onePartnerMore = cheater.GetHistoryEventForLoveRelationCountPlusOne();
             List<DirectPawnRelation> directRelations = cheater.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
@@ -27,17 +25,7 @@ namespace Maux36.RimPsyche.Relationship.RPR_WBR
                 var memories = other.needs?.mood?.thoughts.memories;
                 if (memories == null) continue;
                 memories.TryGainMemory(ThoughtDefOf.CheatedOnMe, cheater);
-                //tmpCheatedOn.Add(other);
             }
-            //if (tmpCheatedOn.Count == 0) return false;
-            //if (PawnUtility.ShouldSendNotificationAbout(cheater) || PawnUtility.ShouldSendNotificationAbout(newPartner))
-            //{
-            //    List<string> partnerNames = new List<string>();
-            //    for (int i = 0; i < tmpCheatedOn.Count; i++) partnerNames.Add(tmpCheatedOn[i].LabelShort);
-            //    Messages.Message("RPR_MessageCheated".Translate(cheater.Named("CHEATER"), newPartner.Named("NEWPARTNER"), partnerNames.ToCommaList(useAnd: true).Named("PARTNERS")),
-            //        new LookTargets(cheater, newPartner), MessageTypeDefOf.NegativeEvent);
-            //}
-            //tmpCheatedOn.Clear();
             return false;
         }
     }

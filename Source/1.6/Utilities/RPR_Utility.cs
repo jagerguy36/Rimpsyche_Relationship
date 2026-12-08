@@ -443,7 +443,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         private const float InfidelityOpinionOffset = -45f;
         private const int InfidelityDurationTicks = 60 * 60000;
-        //private static readonly List<Pawn> tmpCheatedOn = [];
         /// <summary>
         /// Sex outside the relationship applies CheatedOnMe thought if the cheater has no free partner slot left and the new partner isn't one of their love partners.
         /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-25) to -70.
@@ -452,7 +451,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (LovePartnerRelationExists(cheater, newPartner)) return;
             if (HasAvailablePartnerSlot(cheater)) return;
-            //tmpCheatedOn.Clear();
             List<DirectPawnRelation> directRelations = cheater.relations.DirectRelations;
             for (int i = 0; i < directRelations.Count; i++)
             {
@@ -463,23 +461,11 @@ namespace Maux36.RimPsyche.Relationship
                 if (!PartnerMindsAct(other, cheater, newPartner)) continue;
                 var memories = other.needs?.mood?.thoughts.memories;
                 if (memories == null) continue;
-                // One mood thought per cheater: each act renews it instead of stacking a second one.
-                memories.RemoveMemoriesOfDefWhereOtherPawnIs(ThoughtDefOf.CheatedOnMe.thoughtToMake, cheater);
                 var thought = (Thought_MemorySocial)ThoughtMaker.MakeThought(ThoughtDefOf.CheatedOnMe);
                 thought.opinionOffset = InfidelityOpinionOffset;
                 thought.durationTicksOverride = InfidelityDurationTicks;
                 memories.TryGainMemory(thought, cheater);
-                //tmpCheatedOn.Add(other);
             }
-            //if (tmpCheatedOn.Count == 0) return;
-            //if (PawnUtility.ShouldSendNotificationAbout(cheater) || PawnUtility.ShouldSendNotificationAbout(newPartner))
-            //{
-            //    List<string> partnerNames = new List<string>();
-            //    for (int i = 0; i < tmpCheatedOn.Count; i++) partnerNames.Add(tmpCheatedOn[i].LabelShort);
-            //    Messages.Message("RPR_MessageCheated".Translate(cheater.Named("CHEATER"), newPartner.Named("NEWPARTNER"), partnerNames.ToCommaList(useAnd: true).Named("PARTNERS")),
-            //        new LookTargets(cheater, newPartner), MessageTypeDefOf.NegativeEvent);
-            //}
-            //tmpCheatedOn.Clear();
         }
         public static void TryAddDisappointedThought(Pawn pawn, Pawn cheater)
         {
