@@ -114,6 +114,7 @@ namespace Maux36.RimPsyche.Relationship
         public static JobDef RPR_BedLovin; //In Bed
 
         //Vanila Defs
+        public static ThoughtDef Affair;
         public static TraitDef Gourmand;
         public static JoyGiverDef Play_Hoopstone;
         public static JoyGiverDef Play_Horseshoes;

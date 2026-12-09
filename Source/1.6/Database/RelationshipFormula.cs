@@ -114,5 +114,27 @@ namespace Maux36.RimPsyche.Relationship
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
+        public static RimpsycheFormula RPR_CheatedBreakupFactor = new(
+            "RPR_CheatedBreakupFactor",
+            (tracker) =>
+            {
+                float trust = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Trust);
+                float passion =tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion);
+                float emotionality = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Emotionality);
+                float betrayal = 1f + 0.25f * trust + 0.15f * passion + 0.10f * emotionality; //0.5~1.5
+
+                float expectation = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Expectation);
+                float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence);
+                float outrage = 1f + 0.25f * expectation + 0.15f * confidence; //0.6~1.4
+
+                float loyalty = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty);
+                float compassion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Compassion);
+                float optimism = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Optimism);
+                float forgiveness = 1f - 0.15f * loyalty - 0.10f * compassion - 0.05f * optimism; //0.7~1.3
+
+                return betrayal * outrage * forgiveness; //0.21~[1]~2.73
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
     }
 }
