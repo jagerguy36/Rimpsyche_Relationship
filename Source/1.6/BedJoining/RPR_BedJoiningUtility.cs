@@ -131,10 +131,22 @@ namespace Maux36.RimPsyche.Relationship
             if (building_Bed.CompAssignableToPawn.IdeoligionForbids(sleeper)) return false;
             if (!RimpsycheRelationshipSettings.RPR_AllowSlaveJoinInBed && building_Bed.ForSlaves != (sleeper.GuestStatus == GuestStatus.Slave)) return false;
             if (sleeper.Downed && !building_Bed.IsOwner(sleeper)) return false; //A downed joiner gives the bed back
+            if (!PartnerOwnsBed(building_Bed, sleeper)) return false; //A join holds while the bed belongs to the sleeper's love partner.
             if (!building_Bed.AnyUnownedSleepingSlot) return false;
             if (!building_Bed.AnyUnoccupiedSleepingSlot && sleeper.CurrentBed() != building_Bed) return false;
             if (building_Bed.IsForbidden(sleeper)) return false;
             return true;
+        }
+        public static bool PartnerOwnsBed(Building_Bed bed, Pawn sleeper)
+        {
+            var sleeperPsyche = sleeper.compPsyche();
+            List<Pawn> owners = bed.OwnersForReading;
+            for (int i = 0; i < owners.Count; i++)
+            {
+                if (sleeperPsyche != null ? RPR_Utility.LovePartnerRelationExists(sleeperPsyche, owners[i]) : LovePartnerRelationUtility.LovePartnerRelationExists(sleeper, owners[i]))
+                    return true;
+            }
+            return false;
         }
         public static Toil GotoBedAndJoin(TargetIndex bedIndex)
         {
@@ -167,7 +179,8 @@ namespace Maux36.RimPsyche.Relationship
             gotoBed.FailOnJoinedBedNoLongerUsable(bedIndex);
             return gotoBed;
         }
-        public static Toil LayDownJoined(TargetIndex bedOrRestSpotIndex, bool lookForOtherJobs, bool canSleep = true, bool gainRestAndHealth = true)
+        //Laydown job where non-owner is not kicked out.
+        public static Toil LayDownAsJoiner(TargetIndex bedOrRestSpotIndex, bool lookForOtherJobs, bool canSleep = true, bool gainRestAndHealth = true)
         {
             Toil layDown = ToilMaker.MakeToil("LayDown");
             layDown.initAction = delegate
@@ -230,14 +243,16 @@ namespace Maux36.RimPsyche.Relationship
             toil.AddFinishAction(delegate
             {
                 Pawn pawn = toil.actor;
-                Building_Bed building_Bed = (Building_Bed)toil.actor.CurJob.GetTarget(bedIndex).Thing;
-                if (pawn.GetPosture().InBed() && !CanUseRomanceParterBedNow(building_Bed, pawn))
-                {
-                    RestUtility.KickOutOfBed(pawn, building_Bed);
-                }
+                if (!pawn.GetPosture().InBed()) return;
+                Building_Bed building_Bed = (Building_Bed)pawn.CurJob.GetTarget(bedIndex).Thing;
+                //A joiner given this bed's ownership mid join gets checked as an owner
+                bool kickOut = building_Bed.IsOwner(pawn)
+                    ? Toils_Bed.BedNoLongerUsable(pawn, building_Bed, pawn.CurJobDef.makeTargetPrisoner)
+                    : !CanUseRomanceParterBedNow(building_Bed, pawn);
+                if (kickOut) RestUtility.KickOutOfBed(pawn, building_Bed);
             });
         }
-        public static void KeepLyingDownJoin(this JobDriver driver, TargetIndex bedIndex)
+        public static void KeepLyingDownAsJoiner(this JobDriver driver, TargetIndex bedIndex)
         {
             driver.AddFinishAction(delegate (JobCondition condition)
             {

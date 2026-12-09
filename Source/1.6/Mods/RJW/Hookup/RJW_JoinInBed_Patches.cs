@@ -102,7 +102,7 @@ namespace Maux36.RimPsyche.Relationship
             return false;
         }
     }
-    //Use LayDownJoined for the joining pawn while receiving.
+    //Use LayDownAsJoiner for the joining pawn while receiving.
     [HarmonyPatch(typeof(JobDriver_SexBaseRecieverLoved), "MakeSexToil")]
     public static class RJW_JobDriver_SexBaseRecieverLoved_MakeSexToil_Patch
     {
@@ -125,10 +125,11 @@ namespace Maux36.RimPsyche.Relationship
             if (!patched)
                 Log.Error("[Rimpsyche - Relationship] RJW JobDriver_SexBaseRecieverLoved.MakeSexToil: no Toils_LayDown.LayDown call found. Patch had no effect.");
         }
-        public static Toil LayDownForReceiver(TargetIndex bedIndex, bool hasBed, bool lookForOtherJobs, bool canSleep, bool gainRestAndHealth, PawnPosture noBedLayingPosture, bool deathrest, JobDriver driver)
+        public static Toil LayDownForReceiver(TargetIndex bedIndex, bool hasBed, bool lookForOtherJobs, bool canSleep, bool gainRestAndHealth, PawnPosture noBedLayingPosture, bool deathrest, JobDriver_Sex driver)
         {
-            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn)) //Not the owner: joining pawn.
-                return RPR_BedJoiningUtility.LayDownJoined(bedIndex, lookForOtherJobs, canSleep, gainRestAndHealth);
+            //Joining pawn: a love partner owns the bed and the receiver doesn't (the RJW partner can be anyone).
+            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn) && RPR_BedJoiningUtility.PartnerOwnsBed(bed, driver.pawn))
+                return RPR_BedJoiningUtility.LayDownAsJoiner(bedIndex, lookForOtherJobs, canSleep, gainRestAndHealth);
             return Toils_LayDown.LayDown(bedIndex, hasBed, lookForOtherJobs, canSleep, gainRestAndHealth, noBedLayingPosture, deathrest);
         }
     }
@@ -157,10 +158,10 @@ namespace Maux36.RimPsyche.Relationship
             if (!patched)
                 Log.Error("[Rimpsyche - Relationship] RJW JobDriver_SexBaseRecieverLoved.MakeNewToils: no KeepLyingDown call found. Patch had no effect.");
         }
-        public static void KeepLyingDownOrJoin(JobDriver driver, TargetIndex bedIndex)
+        public static void KeepLyingDownOrJoin(JobDriver_Sex driver, TargetIndex bedIndex)
         {
-            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn))
-                driver.KeepLyingDownJoin(bedIndex);
+            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn) && RPR_BedJoiningUtility.PartnerOwnsBed(bed, driver.pawn))
+                driver.KeepLyingDownAsJoiner(bedIndex);
             else
                 driver.KeepLyingDown(bedIndex);
         }

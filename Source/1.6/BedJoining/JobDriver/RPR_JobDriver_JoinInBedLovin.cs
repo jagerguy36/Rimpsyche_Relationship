@@ -38,14 +38,14 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
             //Bed owner can be the initiator too (MTB lovin)
-            //The owner runs keepLyingDown, the other pawn (joiner) runs KeepLyingDownJoin
+            //The owner runs keepLyingDown, the other pawn (joiner) runs KeepLyingDownAsJoiner
             if (Bed.IsOwner(pawn))
             {
                 this.KeepLyingDown(BedInd);
             }
             else
             {
-                this.KeepLyingDownJoin(BedInd);
+                this.KeepLyingDownAsJoiner(BedInd);
             }
         }
         protected override IEnumerable<Toil> MakeActivityToils()
@@ -76,7 +76,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
             };
             setupToil.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return Toils_Jump.JumpIf(setupToil, () => !isInitiator); //Partner jump straight to setup toil
+            yield return Toils_Jump.JumpIf(setupToil, () => !isInitiator); //Joined partner. The initiator starts partner's job when the partner is in bed
+            yield return Toils_Jump.JumpIf(setupToil, () => Partner.CurrentBed() == Bed && pawn.Position == RestUtility.GetBedSleepingSlotPosFor(pawn, Bed)); //Both already in the bed (vanilla MTB lovin)
             yield return Toils_Jump.JumpIf(gotoBed, () => Partner.CurrentBed() == Bed); //If Partner in bed, go to bed
             Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");
             approach.initAction = delegate
@@ -134,7 +135,9 @@ namespace Maux36.RimPsyche.Relationship
             //LaydownToil never ends on its own. Joiner's duration tick triggers BaseDriver's ActivityElapsed case.
             //partnerDriver.EndJobWith(JobCondition.Succeeded) is run and pawn job also goes JobCondition.Succeeded;
             //However it ends, Job cleaning runs and then calls ToilOutcome.
-            Toil toil2 = RPR_BedJoiningUtility.LayDownJoined(BedInd, lookForOtherJobs: false, canSleep: false, gainRestAndHealth: false);
+            Toil toil2 = Bed.IsOwner(pawn)
+                ? Toils_LayDown.LayDown(BedInd, hasBed: true, lookForOtherJobs: false, canSleep: false, gainRestAndHealth: false) //The owner lies in their own bed.
+                : RPR_BedJoiningUtility.LayDownAsJoiner(BedInd, lookForOtherJobs: false, canSleep: false, gainRestAndHealth: false); //The joiner needs the joined laydown
             //ChangeToGetJoined
             toil2.FailOn(() => Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin);
             toil2.AddPreTickIntervalAction(delegate (int delta)

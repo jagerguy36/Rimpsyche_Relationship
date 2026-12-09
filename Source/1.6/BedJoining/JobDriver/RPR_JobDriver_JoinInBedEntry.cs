@@ -30,7 +30,7 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
-            this.KeepLyingDownJoin(BedInd);
+            this.KeepLyingDownAsJoiner(BedInd);
 
             Toil handOver = ToilMaker.MakeToil("RPR_JoinInBedHandOver");
             handOver.initAction = delegate
