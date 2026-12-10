@@ -26,7 +26,13 @@ namespace Maux36.RimPsyche.Relationship
         public static bool WantsToJoinInBed(Pawn pawn, out bool sleepOnly)
         {
             sleepOnly = false;
-            return RPR_LovinUtility.NeedyForHookup(pawn);
+            if (RPR_LovinUtility.NeedyForHookup(pawn)) return true;
+            if (Rand.Chance(0.1f)) //small chance pawn just wants to sleep beside a partner
+            {
+                sleepOnly = true;
+                return true;
+            }
+            return false;
         }
         public static Dictionary<int, float> tmpLovinScore = new Dictionary<int, float>();
         public static DirectPawnRelation ChooseJoinBedPartner(Pawn p, out Building_Bed joinBed, out bool sleepOnly)
