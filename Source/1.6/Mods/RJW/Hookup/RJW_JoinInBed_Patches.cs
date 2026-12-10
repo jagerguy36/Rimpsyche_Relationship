@@ -160,10 +160,7 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static void KeepLyingDownOrJoin(JobDriver_Sex driver, TargetIndex bedIndex)
         {
-            if (driver.job.GetTarget(bedIndex).Thing is Building_Bed bed && !bed.IsOwner(driver.pawn) && RPR_BedJoiningUtility.PartnerOwnsBed(bed, driver.pawn))
-                driver.KeepLyingDownAsJoiner(bedIndex);
-            else
-                driver.KeepLyingDown(bedIndex);
+            driver.KeepLyingDownOnSharedBed(bedIndex);
         }
     }
 }

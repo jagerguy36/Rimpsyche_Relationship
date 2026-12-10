@@ -179,7 +179,7 @@ namespace Maux36.RimPsyche.Relationship
             gotoBed.FailOnJoinedBedNoLongerUsable(bedIndex);
             return gotoBed;
         }
-        //Laydown job where non-owner is not kicked out.
+        //Laydown toil where non-owner is not kicked out. Same as LayDown but with FailOnJoinedBedNoLongerUsable instead of FailOnBedNoLongerUsable
         public static Toil LayDownAsJoiner(TargetIndex bedOrRestSpotIndex, bool lookForOtherJobs, bool canSleep = true, bool gainRestAndHealth = true)
         {
             Toil layDown = ToilMaker.MakeToil("LayDown");
@@ -237,6 +237,7 @@ namespace Maux36.RimPsyche.Relationship
             });
             return layDown;
         }
+        // For joiner ownly
         public static void FailOnJoinedBedNoLongerUsable(this Toil toil, TargetIndex bedIndex)
         {
             toil.FailOn(() => !CanUseRomanceParterBedNow(toil.actor.CurJob.GetTarget(bedIndex).Thing as Building_Bed, toil.actor));
@@ -252,16 +253,23 @@ namespace Maux36.RimPsyche.Relationship
                 if (kickOut) RestUtility.KickOutOfBed(pawn, building_Bed);
             });
         }
-        public static void KeepLyingDownAsJoiner(this JobDriver driver, TargetIndex bedIndex)
+        public static void KeepLyingDownOnSharedBed(this JobDriver driver, TargetIndex bedIndex)
         {
             driver.AddFinishAction(delegate (JobCondition condition)
             {
                 Pawn pawn = driver.pawn;
-                if (condition == JobCondition.Succeeded && !pawn.Drafted)
-                {
-                    pawn.jobs.jobQueue.EnqueueFirst(JobMaker.MakeJob(DefOfRPR.RPR_JoinInBed, pawn.CurJob.GetTarget(bedIndex)));
-                }
+                driver.job.GetTarget(bedIndex).Thing is Building_Bed bed;
+                if (bed == null) return;
+                JobDef layDownJob = GetLyingDownJob(driver.pawn, bed);
+                if (layDownJob == null) return;
+                if (!pawn.Drafted) pawn.jobs.jobQueue.EnqueueFirst(JobMaker.MakeJob(layDownJob, pawn.CurJob.GetTarget(bedIndex)));
             });
+        }
+        public static JobDef GetLyingDownJob(this Pawn pawn, Building_Bed Bed)
+        {
+            if (Bed.IsOwner(pawn)) return JobDefOf.LayDown;
+            else if (PartnerOwnsBed(bed, pawn)) return DefOfRPR.RPR_JoinInBed;
+            return null;
         }
     }
 }

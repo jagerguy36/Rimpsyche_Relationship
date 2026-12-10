@@ -7,6 +7,7 @@ using Verse.AI;
 namespace Maux36.RimPsyche.Relationship
 {
     //Bed joining: for a love partners who doesn't share the bed.
+    //used by joiner as they join, and joined when MTB lovin runs
     //Follow the vanilla lovin logic.
     public class RPR_JobDriver_JoinInBedLovin : RPR_Hookup_SexBase
     {
@@ -17,7 +18,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             base.Notify_Starting();
             skipLog = true;
-            isInitiator = Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin; //The joiner is the initiator
+            isInitiator = Partner.CurJob?.def != DefOfRPR.RPR_JoinInBedLovin; //The one who started lovin
         }
         public override string GetReport()
         {
@@ -37,16 +38,7 @@ namespace Maux36.RimPsyche.Relationship
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);
             this.FailOn(() => !Partner.health.capacities.CanBeAwake);
-            //Bed owner can be the initiator too (MTB lovin)
-            //The owner runs keepLyingDown, the other pawn (joiner) runs KeepLyingDownAsJoiner
-            if (Bed.IsOwner(pawn))
-            {
-                this.KeepLyingDown(BedInd);
-            }
-            else
-            {
-                this.KeepLyingDownAsJoiner(BedInd);
-            }
+            this.KeepLyingDownOnSharedBed(BedInd);
         }
         protected override IEnumerable<Toil> MakeActivityToils()
         {
@@ -55,7 +47,6 @@ namespace Maux36.RimPsyche.Relationship
             Toil setupToil = ToilMaker.MakeToil("MakeNewToils");
             setupToil.initAction = delegate
             {
-                //Joining
                 if (isInitiator)
                 {
                     Job newJob = JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, pawn, Bed);
@@ -76,9 +67,9 @@ namespace Maux36.RimPsyche.Relationship
                 }
             };
             setupToil.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return Toils_Jump.JumpIf(setupToil, () => !isInitiator); //Joined partner. The initiator starts partner's job when the partner is in bed
-            yield return Toils_Jump.JumpIf(setupToil, () => Partner.CurrentBed() == Bed && pawn.Position == RestUtility.GetBedSleepingSlotPosFor(pawn, Bed)); //Both already in the bed (vanilla MTB lovin)
-            yield return Toils_Jump.JumpIf(gotoBed, () => Partner.CurrentBed() == Bed); //If Partner in bed, go to bed
+            yield return Toils_Jump.JumpIf(setupToil, () => pawn.CurrentBed() == Bed); //Already in Bed
+            yield return Toils_Jump.JumpIf(gotoBed, () => Partner.CurrentBed() == Bed); //If this pawn is not in bed, but partner is in bed, go to bed
+            //If both this pawn and partner is not in bed, then go wait around the bed
             Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");
             approach.initAction = delegate
             {
