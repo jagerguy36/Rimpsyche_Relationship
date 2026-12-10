@@ -67,7 +67,8 @@ namespace Maux36.RimPsyche.Relationship
                 }
             };
             setupToil.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return Toils_Jump.JumpIf(setupToil, () => pawn.CurrentBed() == Bed); //Already in Bed
+            yield return Toils_Jump.JumpIf(setupToil, () => !isInitiator); //Joined partner: the initiator starts this job once both are in bed
+            yield return Toils_Jump.JumpIf(setupToil, () => Partner.CurrentBed() == Bed && pawn.Position == RestUtility.GetBedSleepingSlotPosFor(pawn, Bed)); //Both already in bed (vanilla MTB lovin)
             yield return Toils_Jump.JumpIf(gotoBed, () => Partner.CurrentBed() == Bed); //If this pawn is not in bed, but partner is in bed, go to bed
             //If both this pawn and partner is not in bed, then go wait around the bed
             Toil approach = ToilMaker.MakeToil("RPR_ApproachPartnerBed");

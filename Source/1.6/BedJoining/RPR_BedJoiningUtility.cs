@@ -258,17 +258,17 @@ namespace Maux36.RimPsyche.Relationship
             driver.AddFinishAction(delegate (JobCondition condition)
             {
                 Pawn pawn = driver.pawn;
-                driver.job.GetTarget(bedIndex).Thing is Building_Bed bed;
-                if (bed == null) return;
+                if (driver.job.GetTarget(bedIndex).Thing is not Building_Bed bed) return;
                 JobDef layDownJob = GetLyingDownJob(driver.pawn, bed);
                 if (layDownJob == null) return;
+                if (layDownJob == DefOfRPR.RPR_JoinInBed && condition != JobCondition.Succeeded) return; //A joining restricted to a finished job (failed one may have ended before joining)
                 if (!pawn.Drafted) pawn.jobs.jobQueue.EnqueueFirst(JobMaker.MakeJob(layDownJob, pawn.CurJob.GetTarget(bedIndex)));
             });
         }
         public static JobDef GetLyingDownJob(this Pawn pawn, Building_Bed Bed)
         {
             if (Bed.IsOwner(pawn)) return JobDefOf.LayDown;
-            else if (PartnerOwnsBed(bed, pawn)) return DefOfRPR.RPR_JoinInBed;
+            else if (PartnerOwnsBed(Bed, pawn)) return DefOfRPR.RPR_JoinInBed;
             return null;
         }
     }
