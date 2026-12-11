@@ -49,15 +49,17 @@ namespace Maux36.RimPsyche.Relationship
             letterLabel = null;
             letterDef = null;
             lookTargets = null;
-            if (!RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
-            {
-                DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
-                return;
-            }
             var reciPsyche = recipient.compPsyche();
             if (!Rand.Chance(AcceptanceChance(initiator, recipient, reciPsyche)))
             {
                 extraSentencePacks.Add(DefOfRPR.Sentence_RimpsycheRelationship_HangoutReject);
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_Interaction_Hangout, initiator, recipient, extraSentencePacks));
+                return;
+            }
+            if (!RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
+            {
+                ShareFriendlyMoment(initiator, recipient, extraSentencePacks);
+                return;
             }
             else if (RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, HangoutKind.Friendly) || RPR_MingleDate_HangoutWorker.TryStartMingle(initiator, recipient, HangoutKind.Friendly))
             {
@@ -69,6 +71,12 @@ namespace Maux36.RimPsyche.Relationship
             }
             //StartHangout skips vanilla's log entry, so the hangout log is written here.
             Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_Interaction_Hangout, initiator, recipient, extraSentencePacks));
+        }
+        public static void ShareFriendlyMoment(Pawn initiator, Pawn recipient, List<RulePackDef> packs)
+        {
+            RPR_Utility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_FriendlyMoment);
+            RPR_Utility.GiveMemorySocial(recipient, initiator, DefOfRPR.RPR_FriendlyMoment);
+            Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_Interaction_FriendlyMoment, initiator, recipient, packs));
         }
         public static float AcceptanceChance(Pawn initiator, Pawn recipient, CompPsyche reciPsyche)
         {

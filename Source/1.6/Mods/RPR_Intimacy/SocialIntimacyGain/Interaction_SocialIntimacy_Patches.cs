@@ -33,4 +33,14 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             CommonChecks.TryGainSocialIntimacy(reci, 0.02f);
         }
     }
+    //Same as conversation.
+    [HarmonyPatch(typeof(RPR_InteractionWorker_GoHangout), nameof(RPR_InteractionWorker_GoHangout.ShareFriendlyMoment))]
+    public static class RPR_InteractionWorker_GoHangout_ShareFriendlyMoment_Patch
+    {
+        public static void Postfix(Pawn initiator, Pawn recipient)
+        {
+            CommonChecks.TryGainSocialIntimacy(initiator, 0.01f);
+            CommonChecks.TryGainSocialIntimacy(recipient, 0.01f);
+        }
+    }
 }

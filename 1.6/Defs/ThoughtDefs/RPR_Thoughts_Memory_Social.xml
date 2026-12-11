@@ -50,6 +50,42 @@
   </ThoughtDef>
 
   <ThoughtDef>
+    <defName>RPR_CaughtMyEye</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>3</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>caught my eye</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FriendlyMoment</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+    </nullifyingTraits>
+    <durationDays>2</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>friendly moment</label>
+        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
     <defName>RPR_FlirtedWith_Recipient</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>

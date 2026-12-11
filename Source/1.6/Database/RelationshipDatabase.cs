@@ -12,6 +12,7 @@ namespace Maux36.RimPsyche.Relationship
         public static HashSet<ushort> InterruptibleRecipeHashSet = new();
         public static HashSet<ushort> ActivityAllowedDutyHash = new();
         public static HashSet<ushort> FlirtedOpinionThoughtsHash = new();
+        public static HashSet<ushort> SoftenRejectionThoughtsHash = new();
 
         public static HashSet<PawnRelationDef> CommittedRelationsHash = [];
         public static HashSet<PawnRelationDef> NonCommittedRelationsHash = [];
@@ -54,6 +55,10 @@ namespace Maux36.RimPsyche.Relationship
             }
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
             FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
+            FlirtedOpinionThoughtsHash.Add(DefOfRPR.RPR_CaughtMyEye.shortHash);
+
+            SoftenRejectionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Initiator.shortHash);
+            SoftenRejectionThoughtsHash.Add(DefOfRPR.RPR_FlirtedWith_Recipient.shortHash);
 
             // LovePartnerRelation
             CommittedRelationsHash.Add(DefOfRPR.RPR_Lovefriend);

@@ -30,6 +30,20 @@
   </InteractionDef>
 
   <InteractionDef>
+    <defName>RPR_RomanticInteraction_Glance</defName>
+    <label>glance</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Flirt</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] stole a glance at [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] caught [INITIATOR_objective]self watching [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] kept glancing over at [RECIPIENT_nameDef].</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
     <defName>RPR_RomanticInteraction_SweetFlirt</defName>
     <label>sweet flirt</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
@@ -403,6 +417,20 @@
         <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to hang out.</li>
         <li>r_logentry->[INITIATOR_nameDef] invited [RECIPIENT_nameDef] to take a break together.</li>
         <li>r_logentry->[INITIATOR_nameDef] suggested to [RECIPIENT_nameDef] that they spend some time together.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>RPR_Interaction_FriendlyMoment</defName>
+    <label>friendly moment</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] exchanged a few friendly words.</li>
+        <li>r_logentry->[INITIATOR_nameDef] had a quick, friendly word with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a friendly moment.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>

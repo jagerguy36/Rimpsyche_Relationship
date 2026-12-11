@@ -120,10 +120,11 @@ namespace Maux36.RimPsyche.Relationship
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor}");
 
             //Decide Sweet vs Steamy
-            bool isSweet = steamyScore < sweetScore + spontaneityFactor;
-            if (!ordered && isSweet && convoCount < 4)
+            bool isSweet = steamyScore <= 0f || steamyScore < sweetScore + spontaneityFactor;
+            if (!ordered && isSweet && (convoCount < 4 || sweetScore <= 0f))
             {
-                DefOfRimpsyche.Rimpsyche_StartConversation.Worker.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef, out lookTargets);
+                RPR_Utility.GiveMemorySocial(initiator, recipient, DefOfRPR.RPR_CaughtMyEye);
+                Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Glance, initiator, recipient, extraSentencePacks));
                 return;
             }
             reciPsyche.Sexuality.LearnOrientationOf(initiator);
@@ -198,11 +199,12 @@ namespace Maux36.RimPsyche.Relationship
                     var memories = initiator.needs.mood.thoughts.memories.Memories;
                     int newestAge = int.MaxValue;
                     bool newestIsYes = false;
+                    //Find the latest Flirt or rebuff memory
                     for (int i = 0; i < memories.Count; i++)
                     {
                         var mem = memories[i];
                         if (mem.otherPawn != recipient) continue;
-                        bool yes = RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash);
+                        bool yes = RelationshipDatabase.SoftenRejectionThoughtsHash.Contains(mem.def.shortHash);
                         if (!yes && !RimpsycheDatabase.RebuffThoughtHash.Contains(mem.def.shortHash)) continue;
                         if (mem.age > newestAge) continue;
                         newestAge = mem.age;

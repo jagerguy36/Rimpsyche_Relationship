@@ -16,6 +16,8 @@ namespace Maux36.RimPsyche.Relationship
         public static PreceptDef Lovin_FreeApproved;
 
         public static InteractionDef RPR_RomanticInteraction_DevolopCrush;
+        public static InteractionDef RPR_RomanticInteraction_Glance;
+        public static InteractionDef RPR_Interaction_FriendlyMoment;
         public static InteractionDef RPR_RomanticInteraction_StartFlirt;
         public static InteractionDef RPR_RomanticInteraction_SweetFlirt;
         public static InteractionDef RPR_RomanticInteraction_SteamyFlirt;
@@ -69,6 +71,8 @@ namespace Maux36.RimPsyche.Relationship
 
         public static ThoughtDef RPR_Smitten;
         public static ThoughtDef RPR_FlirtedWith_Initiator;
+        public static ThoughtDef RPR_CaughtMyEye;
+        public static ThoughtDef RPR_FriendlyMoment;
         public static ThoughtDef RPR_FlirtedWith_Recipient;
         public static ThoughtDef RPR_FlirtedFailed_Initiator;
         public static ThoughtDef RPR_FlirtedFailed_Recipient;
