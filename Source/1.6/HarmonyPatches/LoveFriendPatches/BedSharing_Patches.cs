@@ -75,6 +75,20 @@ namespace Maux36.RimPsyche.Relationship
             }
             return directPawnRelation;
         }
+        private static readonly List<DirectPawnRelation> tmpShareBedRelations = new();
+        public static List<DirectPawnRelation> GetShareBedRelations(Pawn pawn, bool includeDead, bool orderByCommitmentLevel)
+        {
+            tmpShareBedRelations.Clear();
+            List<DirectPawnRelation> directRelations = pawn.relations.DirectRelations;
+            for (int i = 0; i < directRelations.Count; i++)
+            {
+                if (IsBedSharePartnerRelation(directRelations[i].def) && (includeDead || !directRelations[i].otherPawn.Dead))
+                {
+                    tmpShareBedRelations.Add(directRelations[i]);
+                }
+            }
+            return tmpShareBedRelations;
+        }
     }
 
     // 1. ThoughtWorker_WantToSleepWithSpouseOrLover
@@ -298,6 +312,31 @@ namespace Maux36.RimPsyche.Relationship
         public static bool RPR_WillingToShareBed(Pawn pawn1, Pawn pawn2)
         {
             return BedUtility.WillingToShareBed(pawn1, pawn2) && LoveFriendUtility.ShareBedPartnerRelationExists(pawn1, pawn2);
+        }
+    }
+
+    // 10. SpouseRelationUtility.GetLoveCluster (bedroom vs barracks, royal private bedroom)
+    [HarmonyPatch(typeof(SpouseRelationUtility), nameof(SpouseRelationUtility.GetLoveCluster))]
+    public static class Patch_GetLoveCluster
+    {
+        private static readonly MethodInfo fromM = AccessTools.Method(typeof(SpouseRelationUtility), nameof(SpouseRelationUtility.GetLoveRelations));
+        private static readonly MethodInfo toM = AccessTools.Method(typeof(LoveFriendUtility), nameof(LoveFriendUtility.GetShareBedRelations));
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = new List<CodeInstruction>(instructions);
+            int swapped = 0;
+
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(fromM))
+                {
+                    codes[i].operand = toM;
+                    swapped++;
+                }
+                yield return codes[i];
+            }
+            if (swapped == 0)
+                Log.Error("[Rimpsyche - Relationship] SpouseRelationUtility.GetLoveCluster: no call to GetLoveRelations found. Patch had no effect.");
         }
     }
 }
