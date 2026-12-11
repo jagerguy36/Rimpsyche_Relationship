@@ -23,7 +23,7 @@ namespace Maux36.RimPsyche.Relationship
             if (!RPR_InteractionUtility.PawnScheduleAlright(recipient)) return 0f;
 
             //Couples go through flirting
-            if (initPsyche.TryGetRomanticRelationDef(recipient, out _)) return 0f;
+            if (initPsyche.TryGetRomanticRelationDef(recipient, out var romRelation) && romRelation != DefOfRPR.RPR_Lovebuddy) return 0f;
             //Raincheck should be covered by Flirt interaction.
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return 0f;
             float weight = BaseWeight * scheduleFactor;

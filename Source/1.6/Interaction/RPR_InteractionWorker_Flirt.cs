@@ -59,10 +59,10 @@ namespace Maux36.RimPsyche.Relationship
 
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(flirthMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
             //Relationship based chance factor
-            float relationMult = 1f;
+            float relationMult = 0.4f;
             if (initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef) && !RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche))
             {
-                if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 1.1f;
+                if (relationDef == DefOfRPR.RPR_Lovebuddy) relationMult = 0.5f;
                 else if (relationDef == DefOfRPR.RPR_Sweetheart) relationMult = 1.3f;
                 else if (relationDef == DefOfRPR.RPR_Date) relationMult = 1.3f;
             }

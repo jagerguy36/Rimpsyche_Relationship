@@ -34,10 +34,10 @@ namespace Maux36.RimPsyche.Relationship.RJW
         {
             if (pawn.needs.TryGetNeed<Need_Sex>(out var needSex))
             {
-                // xxx.need_sex | not needy: 0, frustrated: 1
-                float hornyBound = RJWSettings.sexneed_fix ? needSex.thresh_horny() : needSex.thresh_neutral(); // 0.25 | 0.5
+                // xxx.need_sex | satisfied: 0, frustrated: 1
+                float needyBound = RJWSettings.sexneed_fix ? needSex.thresh_neutral() : needSex.thresh_satisfied(); // 0.5 | 0.75
                 float frustratedBound = RJWSettings.sexneed_fix ? needSex.thresh_frustrated() : needSex.thresh_horny(); // 0.05 | 0.25
-                __result = Mathf.InverseLerp(hornyBound, frustratedBound, needSex.CurLevel);
+                __result = Mathf.InverseLerp(needyBound, frustratedBound, needSex.CurLevel);
                 return false;
             }
             return true;

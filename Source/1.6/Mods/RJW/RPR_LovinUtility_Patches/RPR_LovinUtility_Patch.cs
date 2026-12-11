@@ -11,7 +11,7 @@ namespace Maux36.RimPsyche.Relationship.RJW
     {
         public static bool Prefix(ref bool __result, Pawn pawn)
         {
-            __result = xxx.is_hornyorfrustrated(pawn); // from ThinkNode_ConditionalHornyOrFrustrated
+            __result = !xxx.is_satisfied(pawn);
             return false;
         }
     }
@@ -45,18 +45,15 @@ namespace Maux36.RimPsyche.Relationship.RJW
                 // RJW's hookup switches
                 if (!RJWHookupSettings.HookupsEnabled) return false;
                 if (!RJWHookupSettings.QuickHookupsEnabled) return false; // Our hookups are RJW quickies.
-                if (pawn.IsFreeColonist && !RJWHookupSettings.ColonistsCanHookup && !RJWSettings.WildMode) return false;
-                if (!CasualSex_Helper.CanTargetHookup(pawn, partner)) return false;
             }
             else
             {
                 //Join in bed lovin which is considered vanilla lovin
-                if (!SexUtility.ReadyForLovin(partner) && !xxx.is_hornyorfrustrated(partner)) return false; // CanTargetHookup without hookup check (join in bed is considered bed lovin, not hookup)
                 if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             }
-            if (!pawn.HasParts()) return false; // For some reason RJW only checks this for the initiator.
-            //if (!SexUtility.ReadyForHookup(pawn)) return false; // 1. checks the timetable, if it is work time follow the mod setting. 2 stops excessive scan in RJW. >> Not needed here because our scehdule check does not allow work time anyway and our approach is based on interaction.
-            if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false; // Initiator side check per rjw rule. canLovinTick check with Need Overriding
+            if (!SexUtility.ReadyForLovin(pawn) && !xxx.is_frustrated(pawn)) return false;
+            if (!SexUtility.ReadyForLovin(partner) && !xxx.is_frustrated(partner)) return false;
+            //if (!pawn.HasParts()) return false; // For some reason RJW only checks this for the initiator. This seems to be RJW redundancy.
             if (!CasualSex_Helper.CanHaveSex(pawn) || !CasualSex_Helper.CanHaveSex(partner)) return false; // check for parts. Does can_do_loving(Race and Age Check) internally
             if (pawn.needs?.food?.Starving == true || partner.needs?.food?.Starving == true) return false;
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
