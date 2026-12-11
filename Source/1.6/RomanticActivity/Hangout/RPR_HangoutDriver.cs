@@ -351,11 +351,11 @@ namespace Maux36.RimPsyche.Relationship
             return Rand.Chance(suggestChance * acceptChance);
         }
 
-        private static float DateHookupFactor(float meanScore) //0 ~ 1. Becomes 1 at 8
+        private static float DateHookupFactor(float meanScore) //0 ~ 1. Becomes 1 at 5
         {
             float x = meanScore - MakeOfficialProgressMeanScore;
             if (x <= 0f) return 0f;
-            return Mathf.Min(1f, 1.25f * x / (x + 1.25f));
+            return Mathf.Min(1f, 2f * x / (x + 2f));
         }
         public override void ExposeData()
         {
