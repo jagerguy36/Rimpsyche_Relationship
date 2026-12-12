@@ -14,7 +14,6 @@ namespace Maux36.RimPsyche.Relationship.RPR_Intimacy
             RPR_Utility.ApplyCheating(pawn, partner);
             var pawnPsyche = pawn.compPsyche();
             if (pawnPsyche == null) return;
-            pawnPsyche.Relationship.RegisterRomanceInteraction(partner);
             if (pawnPsyche.Enabled) pawnPsyche.Sexuality.IncrementRelationshipWith(partner, 0.01f);
             //The lead promotes (checks both psyches itself). Intimacy tries the psychic bond after this; a bond promotes them itself.
             if (pawn.jobs.curDriver is JobDriver_SexLead && !InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, partner))

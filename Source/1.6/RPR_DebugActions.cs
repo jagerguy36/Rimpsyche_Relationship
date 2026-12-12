@@ -45,6 +45,8 @@ namespace Maux36.RimPsyche.Relationship
                 int sinceRomance = rel.GetTickSinceLastRomanticInteractionWith(r.otherPawn);
                 sb.Append($"  {r.otherPawn.LabelShort} ({def.label}): last romance {(sinceRomance == int.MaxValue ? "never" : Days(sinceRomance) + " ago")}");
                 if (RimpsycheDatabase.RelationCullTick.TryGetValue(def, out int cull)) sb.Append($" (drifts at {Days(cull)})");
+                int sinceLovin = rel.TicksSinceLastLovinWith(r.otherPawn);
+                sb.Append($" | last lovin {(sinceLovin == int.MaxValue ? "never" : Days(sinceLovin) + " ago")}");
                 sb.Append($" | together {Days(now - r.startTicks)}");
                 if (RimpsycheDatabase.RelationMaxAgeTick.TryGetValue(def, out int maxAge)) sb.Append($" (base lifespan {Days(maxAge)})");
                 int sinceDate = RPR_InteractionUtility.TicksSinceLastDateWith(pawn, r.otherPawn);

@@ -27,7 +27,6 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Log.Message("Finish action of lovin toil");
                 GiveMemory(pawn, Partner);
-                pawn.compPsyche()?.Relationship.RegisterRomanceInteraction(Partner); //Each driver registers its own side.
                 pawn.compPsyche()?.Relationship.Notify_LovinWith(Partner); //Each driver records its own side.
                 RecordHistory(pawn, Partner);
                 ApplyTickCooldown(pawn, Partner);
