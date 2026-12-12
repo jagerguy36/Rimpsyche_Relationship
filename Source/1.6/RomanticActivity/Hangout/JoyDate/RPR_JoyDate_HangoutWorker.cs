@@ -37,7 +37,10 @@ namespace Maux36.RimPsyche.Relationship
         ];
         public override float SelectionWeight(Pawn initiator, Pawn recipient)
         {
-            if (initiator.needs.joy.CurLevel >= 0.80f || recipient.needs.joy.CurLevel >= 0.80f) return 0.1f;
+            Need_Joy initJoy = initiator.needs.joy;
+            Need_Joy reciJoy = recipient.needs.joy;
+            if (initJoy == null || reciJoy == null) return 0f;
+            if (initJoy.CurLevel >= 0.80f || reciJoy.CurLevel >= 0.80f) return 0.1f;
             return 1f;
         }
 
