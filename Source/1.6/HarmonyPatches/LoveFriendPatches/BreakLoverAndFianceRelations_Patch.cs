@@ -42,9 +42,18 @@ namespace Maux36.RimPsyche.Relationship
                         rels[i].otherPawn.needs?.mood?.thoughts.memories.RemoveMemoriesOfDefWhereOtherPawnIs(ThoughtDefOf.CheatedOnMe, pawn);
                 }
             }
-            if (__state == null) return;
-            if (oldLoversAndFiances != null) __state.AddRange(oldLoversAndFiances);
-            oldLoversAndFiances = __state;
+            if (__state != null)
+            {
+                if (oldLoversAndFiances != null) __state.AddRange(oldLoversAndFiances);
+                oldLoversAndFiances = __state;
+            }
+            if (oldLoversAndFiances == null) return;
+            for (int i = 0; i < oldLoversAndFiances.Count; i++)
+            {
+                Pawn ex = oldLoversAndFiances[i];
+                pawn.compPsyche()?.Sexuality.ClampRelationshipWith(ex, 0.05f);
+                ex.compPsyche()?.Sexuality.ClampRelationshipWith(pawn, 0.05f);
+            }
         }
     }
 }
