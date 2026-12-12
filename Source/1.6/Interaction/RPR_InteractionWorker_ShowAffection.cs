@@ -111,7 +111,8 @@ namespace Maux36.RimPsyche.Relationship
         public static float DatePullWeight(Pawn initiator, Pawn recipient) //0~1
         {
             var sinceTick = RPR_InteractionUtility.TicksSinceLastDateWith(initiator, recipient);
-            return Mathf.InverseLerp(LongingStartTicks, LongingFullTicks, sinceTick);
+            float longing = Mathf.InverseLerp(LongingStartTicks, LongingFullTicks, sinceTick);
+            return longing * longing;
         }
         public static float HookupPullWeight(Pawn initiator, Pawn recipient) //0~0.25
         {
