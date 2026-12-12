@@ -473,7 +473,7 @@
     <defName>RPR_RomanticInteraction_ShowAffection</defName>
     <label>canoodle</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_ShowAffection</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/Romance</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->(Showed affection)</li>
@@ -505,7 +505,7 @@
     <defName>RPR_RomanticInteraction_AffectionStrained</defName>
     <label>canoodle</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
-    <symbol>Things/Mote/SpeechSymbols/RPR_Flirt</symbol>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] tried to say something sweet to [RECIPIENT_nameDef], but [RECIPIENT_nameDef] wasn't in the mood.</li>
