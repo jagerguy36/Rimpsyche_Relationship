@@ -131,6 +131,7 @@ namespace Maux36.RimPsyche.Relationship
             //bDriver
             bDriver.hangoutKind = hangoutKind;
             bDriver.activityName = activityName;
+            RPR_InteractionUtility.SendHangoutMessage(a, b, hangoutKind);
             return true;
         }
         public static Job MakeSeatedJob(JobDef def, Pawn partner, IntVec3 spot, Thing table, Thing ingestible, int count)

@@ -3,62 +3,98 @@
 
   <!-- Settings -->
   <RimpsycheRelationshipSettingCategory>Rimpsyche - Relationship</RimpsycheRelationshipSettingCategory>
+
+  <RimpsycheRelationshipSectionNotifications>Notifications</RimpsycheRelationshipSectionNotifications>
+  <RimpsycheRelationshipCasualNotification>Casual relationship notifications</RimpsycheRelationshipCasualNotification>
+  <RimpsycheRelationshipCasualNotificationTooltip>Notification method for crushes and casual relationships.</RimpsycheRelationshipCasualNotificationTooltip>
+  <RimpsycheRelationshipCasualNotification_Off>Off</RimpsycheRelationshipCasualNotification_Off>
+  <RimpsycheRelationshipCasualNotification_Message>Message</RimpsycheRelationshipCasualNotification_Message>
+  <RimpsycheRelationshipCasualNotification_Letter>Letter</RimpsycheRelationshipCasualNotification_Letter>
+  <RimpsycheRelationshipNotifyHangout>Notify about hangouts</RimpsycheRelationshipNotifyHangout>
+  <RimpsycheRelationshipNotifyHangoutTooltip>Shows a message when two friends go to hang out.</RimpsycheRelationshipNotifyHangoutTooltip>
+  <RimpsycheRelationshipNotifyDate>Notify about dates</RimpsycheRelationshipNotifyDate>
+  <RimpsycheRelationshipNotifyDateTooltip>Shows a message when a couple or two sweethearts go on a date or hangout.</RimpsycheRelationshipNotifyDateTooltip>
+
+  <RimpsycheRelationshipSectionHangouts>Hangouts</RimpsycheRelationshipSectionHangouts>
+  <RimpsycheRelationshipUseFriendlyHangout>Friendly hangouts</RimpsycheRelationshipUseFriendlyHangout>
+  <RimpsycheRelationshipUseFriendlyHangoutTooltip>Enable friendly hangouts.</RimpsycheRelationshipUseFriendlyHangoutTooltip>
+  <RimpsycheRelationshipFriendlyHangoutChance>Friendly hangout chance: {0}x</RimpsycheRelationshipFriendlyHangoutChance>
+  <RimpsycheRelationshipFriendlyHangoutChanceTooltip>How likely friends are to invite each other to hang out.</RimpsycheRelationshipFriendlyHangoutChanceTooltip>
+
+  <RimpsycheRelationshipSectionRomance>Romance</RimpsycheRelationshipSectionRomance>
+  <RimpsycheRelationshipFlirtChance>Flirt chance: {0}x</RimpsycheRelationshipFlirtChance>
+  <RimpsycheRelationshipFlirtChanceTooltip>How likely pawns are to flirt with each other.</RimpsycheRelationshipFlirtChanceTooltip>
+  <RimpsycheRelationshipDistantPartnersFindOutChance>Chance that distant partners find out about cheating: {0}</RimpsycheRelationshipDistantPartnersFindOutChance>
+  <RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>How likely partners on another map are to find out about cheating.</RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>
+  <RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>Way Better Romance sets this to 25%.</RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>
+  <RimpsycheRelationshipRomanceJoinSooner>Romance speeds up refugee joining</RimpsycheRelationshipRomanceJoinSooner>
+  <RimpsycheRelationshipRomanceJoinSoonerTooltip>Refugees romantically involved with a colonist ask to join sooner.\n\nRequires a restart to take effect.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
+
+  <RimpsycheRelationshipSectionPrisonersSlaves>Prisoners and slaves</RimpsycheRelationshipSectionPrisonersSlaves>
   <RimpsycheRelationshipAllowColonistPrisoner>Allow colonist-prisoner relationships</RimpsycheRelationshipAllowColonistPrisoner>
   <RimpsycheRelationshipAllowColonistPrisonerTooltip>If enabled, colonists and prisoners can develop romantic relationships.</RimpsycheRelationshipAllowColonistPrisonerTooltip>
   <RimpsycheRelationshipAllowPrisonerPrisoner>Allow prisoner-prisoner relationships</RimpsycheRelationshipAllowPrisonerPrisoner>
   <RimpsycheRelationshipAllowPrisonerPrisonerTooltip>If enabled, prisoners can develop romantic relationships with each other.</RimpsycheRelationshipAllowPrisonerPrisonerTooltip>
   <RimpsycheRelationshipAllowSlaveJoinInBed>Slaves can share a lover's bed</RimpsycheRelationshipAllowSlaveJoinInBed>
-  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>If enabled, a slave and a free colonist in a relationship can join each other in bed. Vanilla keeps their beds separate.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
+  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>Slaves and free colonists can join each other in bed if they are lovefriends or closer.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
+
+  <RimpsycheRelationshipSectionModIntegration>Mod integration</RimpsycheRelationshipSectionModIntegration>
   <RimpsycheRelationshipRJWIntegrateSelection>Integrate RJW partner selection</RimpsycheRelationshipRJWIntegrateSelection>
-  <RimpsycheRelationshipRJWIntegrateSelectionTooltip>Enabled: The Relationship module takes control of partner selection for pawns with a psyche. Pawns find new hookups through flirting, and turn to their existing partners for release.\n\nDisabled: RJW takes control of partner selection. Pawns magically know who would be interested in a hookup when looking for release. This can cause some inconsistencies.</RimpsycheRelationshipRJWIntegrateSelectionTooltip>
+  <RimpsycheRelationshipRJWIntegrateSelectionTooltip>Enabled: Pawns find new partners through flirting, and turn to partners they already have for release.\n\nDisabled: Pawns turn to anyone RJW finds suitable. This can cause some inconsistencies.</RimpsycheRelationshipRJWIntegrateSelectionTooltip>
   <RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>Requires RJW.</RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>
   <RimpsycheRelationshipIntimacyIntegrateSelectionDisabledTooltip>Requires Intimacy - Friends n' Lovers.</RimpsycheRelationshipIntimacyIntegrateSelectionDisabledTooltip>
   <RimpsycheRelationshipIntimacyIntegrateSelection>Integrate Intimacy partner selection</RimpsycheRelationshipIntimacyIntegrateSelection>
-  <RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>Enabled: The Relationship module takes control of partner selection for pawns with a psyche. Pawns find new hookups through flirting, and only seduce their existing partners on their own. Ordered seductions are limited to existing partners too; use Try romance to start something new.\n\nDisabled: Intimacy takes control of partner selection. Pawns seduce anyone their ideoligion allows. This can cause some inconsistencies.</RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>
-  <RimpsycheRelationshipRomanceJoinSooner>Romance speeds up refugee joining</RimpsycheRelationshipRomanceJoinSooner>
-  <RimpsycheRelationshipRomanceJoinSoonerTooltip>If enabled, a refugee with a colonist Sweetheart or Lovebuddy asks to join about twice as soon (they still need to be in a decent mood).\n\nRequires a restart to take effect.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
+  <RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>Enabled: Pawns find new partners through flirting, and only seduce partners they already have.\n\nDisabled: Pawns seduce anyone their ideoligion allows. This can cause some inconsistencies.</RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>
   <RimpsycheRelationshipHookupGenderDiff>Men take hookups more readily</RimpsycheRelationshipHookupGenderDiff>
-  <RimpsycheRelationshipHookupGenderDiffTooltip>If enabled, men who welcome a steamy flirt are more likely to go straight to a hookup.</RimpsycheRelationshipHookupGenderDiffTooltip>
-  <RimpsycheRelationshipCasualNotification>Casual relationship notifications</RimpsycheRelationshipCasualNotification>
-  <RimpsycheRelationshipCasualNotificationTooltip>How the game tells you about crushes and casual relationships (sweethearts, lovebuddies, dating) starting and ending.\n\nLovers, moving in and breakups always send a letter.</RimpsycheRelationshipCasualNotificationTooltip>
-  <RimpsycheRelationshipCasualNotification_Off>Off</RimpsycheRelationshipCasualNotification_Off>
-  <RimpsycheRelationshipCasualNotification_Message>Message</RimpsycheRelationshipCasualNotification_Message>
-  <RimpsycheRelationshipCasualNotification_Letter>Letter</RimpsycheRelationshipCasualNotification_Letter>
+  <RimpsycheRelationshipHookupGenderDiffTooltip>Men are more likely to accept a hookup.</RimpsycheRelationshipHookupGenderDiffTooltip>
+
   <RimpsycheRelationshipDefaultSetting>Reset to default</RimpsycheRelationshipDefaultSetting>
   <RimpsycheRelationshipDefaultSettingTooltip>Reset all settings to their default values.</RimpsycheRelationshipDefaultSettingTooltip>
 
+  <!-- Messages -->
   <RPR_MessageCheated>{CHEATER_nameDef} cheated on {PARTNERS} with {NEWPARTNER_nameDef}.</RPR_MessageCheated>
+  <RPR_MessageHangingOut>{PAWN1_nameDef} and {PAWN2_nameDef} are going to hang out.</RPR_MessageHangingOut>
+  <RPR_MessageOnDate>{PAWN1_nameDef} and {PAWN2_nameDef} are going on a date.</RPR_MessageOnDate>
+  <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>
 
-  <RPR_JoinInBedWaiting>joining {PARTNER_nameDef} in bed.</RPR_JoinInBedWaiting>
-
-  <RPR_MessageCrush>{PAWN1_nameDef} has a crush on {PAWN2_nameDef} and will be more likely to try to woo {PAWN2_objective}.</RPR_MessageCrush>
+  <!-- Letters -->
   <RPR_LetterLabelCrush>Crush</RPR_LetterLabelCrush>
-  <RPR_MessageSweethearts>{PAWN1_nameDef} and {PAWN2_nameDef} have become sweethearts.</RPR_MessageSweethearts>
+  <RPR_MessageCrush>{PAWN1_nameDef} has a crush on {PAWN2_nameDef} and will be more likely to try to woo {PAWN2_objective}.</RPR_MessageCrush>
+
   <RPR_LetterLabelSweethearts>New sweethearts</RPR_LetterLabelSweethearts>
-  <RPR_MessageLovebuddies>{PAWN1_nameDef} and {PAWN2_nameDef} have become lovebuddies.</RPR_MessageLovebuddies>
+  <RPR_MessageSweethearts>{PAWN1_nameDef} and {PAWN2_nameDef} have become sweethearts.</RPR_MessageSweethearts>
+
   <RPR_LetterLabelLovebuddies>New lovebuddies</RPR_LetterLabelLovebuddies>
-  <RPR_MessageDating>{PAWN1_nameDef} and {PAWN2_nameDef} have started dating.</RPR_MessageDating>
+  <RPR_MessageLovebuddies>{PAWN1_nameDef} and {PAWN2_nameDef} have become lovebuddies.</RPR_MessageLovebuddies>
+
   <RPR_LetterLabelDating>Started dating</RPR_LetterLabelDating>
-  <RPR_DriftedApart>{PAWN1_nameDef} and {PAWN2_nameDef} have drifted apart.</RPR_DriftedApart>
+  <RPR_MessageDating>{PAWN1_nameDef} and {PAWN2_nameDef} have started dating.</RPR_MessageDating>
+
   <RPR_LetterLabelDriftedApart>Drifted apart</RPR_LetterLabelDriftedApart>
-  <RPR_WentNowhere>{PAWN1_nameDef} and {PAWN2_nameDef} have called things off. It never really went anywhere.</RPR_WentNowhere>
+  <RPR_DriftedApart>{PAWN1_nameDef} and {PAWN2_nameDef} have drifted apart.</RPR_DriftedApart>
+
   <RPR_LetterLabelWentNowhere>Called off</RPR_LetterLabelWentNowhere>
+  <RPR_WentNowhere>{PAWN1_nameDef} and {PAWN2_nameDef} have called things off. It never really went anywhere.</RPR_WentNowhere>
 
   <RPR_LetterLabelLovefriends>Making it official</RPR_LetterLabelLovefriends>
+
   <RPR_LetterLabelMovedIn>Moving in together</RPR_LetterLabelMovedIn>
   <RPR_LetterMovedIn>{INITIATOR_nameDef} asked {RECIPIENT_nameDef} to move in, and {RECIPIENT_pronoun} said yes.\n\nThey are now lovers and will share a bed.</RPR_LetterMovedIn>
 
-  <RPR_DateLabel>date</RPR_DateLabel>
-
-  <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>
-
+  <!-- Letter parts -->
   <RPR_NeedDoubleBed>{PAWN1_nameDef} and {PAWN2_nameDef} aren't ready to share a bed yet, but they will join each other in bed from time to time. Consider assigning each of them a double bed.</RPR_NeedDoubleBed>
-
   <RPR_LetterEndedCasual>{PAWN1_nameDef} has ended things with {PAWN2_nameDef}.</RPR_LetterEndedCasual>
 
+  <!-- Join Offer Letter -->
   <RPR_LetterJoinOfferDate>{PAWN_nameDef} has started dating {PARTNER_nameDef}. {PAWN_pronoun} wishes to stay at {MAP_definite} and join you permanently.</RPR_LetterJoinOfferDate>
   <RPR_LetterJoinOfferLovefriend>{PAWN_nameDef} and {PARTNER_nameDef} have grown close. {PAWN_pronoun} wishes to stay by {PARTNER_possessive} side and join you permanently.</RPR_LetterJoinOfferLovefriend>
   <RPR_LetterJoinOfferLover>{PAWN_nameDef} and {PARTNER_nameDef} are now lovers. {PAWN_pronoun} wishes to make a life with {PARTNER_objective} at {MAP_definite} and join you permanently.</RPR_LetterJoinOfferLover>
   <RPR_LetterJoinOfferBond>{PAWN_nameDef} and {PARTNER_nameDef} have formed a psychic bond and are now lovers. Being apart would hurt them both. {PAWN_pronoun} wishes to join you permanently.</RPR_LetterJoinOfferBond>
+
+  <!-- JobStrings -->
+  <RPR_JoinInBedWaiting>joining {PARTNER_nameDef} in bed.</RPR_JoinInBedWaiting>
+
+  <!-- LogEntry -->
+  <RPR_DateLabel>date</RPR_DateLabel>
 
 </LanguageData>

@@ -189,7 +189,7 @@ namespace Maux36.RimPsyche.Relationship
                 return InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, baseChance);
 
             (float sweetScore, float steamyScore) = GetApproachScores(initiator, initPsyche, recipient, out _);
-            bool isSweet = steamyScore < sweetScore;
+            bool isSweet = steamyScore <= 0f || steamyScore < sweetScore;
             if (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient))
                 return 0f;
 

@@ -96,6 +96,7 @@ namespace Maux36.RimPsyche.Relationship
                     aDriver.isInitiator = true;
                     //bDriver
                     bDriver.hangoutKind = hangoutKind;
+                    RPR_InteractionUtility.SendHangoutMessage(a, b, hangoutKind);
                     return true;
                 }
                 joyGiverChances[result.joyGiver] = 0f;

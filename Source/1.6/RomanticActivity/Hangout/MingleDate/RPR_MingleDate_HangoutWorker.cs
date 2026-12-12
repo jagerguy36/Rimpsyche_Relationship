@@ -44,6 +44,7 @@ namespace Maux36.RimPsyche.Relationship
             aDriver.isInitiator = true;
             //bDriver
             bDriver.hangoutKind = hangoutKind;
+            RPR_InteractionUtility.SendHangoutMessage(a, b, hangoutKind);
             return true;
         }
         private static readonly List<IntVec3> tmpSpots = [];

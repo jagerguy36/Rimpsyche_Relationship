@@ -445,7 +445,7 @@ namespace Maux36.RimPsyche.Relationship
         private const int InfidelityDurationTicks = 60 * 60000;
         /// <summary>
         /// Sex outside the relationship applies CheatedOnMe thought if the cheater has no free partner slot left and the new partner isn't one of their love partners.
-        /// Love partners on the cheater's map get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-25) to -70.
+        /// Love partners who find out (always on the cheater's map, by chance elsewhere) get a lighter, shorter cheated on memory (-45 for 60 days instead of -70 for 120 days). It adds up with the affair thought's "seeing someone else" stage (-25) to -70.
         /// </summary>
         public static void ApplyCheating(Pawn cheater, Pawn newPartner)
         {
@@ -456,9 +456,9 @@ namespace Maux36.RimPsyche.Relationship
             {
                 Pawn other = directRelations[i].otherPawn;
                 if (other == newPartner || other.Destroyed || other.Dead) continue;
-                if (other.MapHeld != cheater.MapHeld) continue; // Partners away from the cheater's map don't find out. (Maybe expose this to settings?)
                 if (!RelationshipDatabase.CommittedRelationsHash.Contains(directRelations[i].def)) continue;
                 if (!PartnerMindsAct(other, cheater, newPartner)) continue;
+                if (other.MapHeld != cheater.MapHeld && !Rand.Chance(RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance)) continue; // Partners away from the cheater's map only find out by chance.
                 var memories = other.needs?.mood?.thoughts.memories;
                 if (memories == null) continue;
                 var thought = (Thought_MemorySocial)ThoughtMaker.MakeThought(ThoughtDefOf.CheatedOnMe);

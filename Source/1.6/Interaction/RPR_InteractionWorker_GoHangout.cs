@@ -10,6 +10,7 @@ namespace Maux36.RimPsyche.Relationship
         private const float BaseWeight = 0.01f; //Kind words base chance.
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
+            if (!RimpsycheRelationshipSettings.RPR_UseFriendlyHangout) return 0f;
             var initPsyche = initiator.compPsyche();
             if (initPsyche?.Enabled != true) return 0f;
             var reciPsyche = recipient.compPsyche();
@@ -26,7 +27,7 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.TryGetRomanticRelationDef(recipient, out var romRelation) && romRelation != DefOfRPR.RPR_Lovebuddy) return 0f;
             //Raincheck should be covered by Flirt interaction.
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche)) return 0f;
-            float weight = BaseWeight * scheduleFactor;
+            float weight = BaseWeight * RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance * scheduleFactor;
 
             Need_Joy joy = initiator.needs?.joy;
             if (joy != null)

@@ -32,7 +32,7 @@ namespace Maux36.RimPsyche.Relationship
                 RecordHistory(pawn, Partner);
                 ApplyTickCooldown(pawn, Partner);
                 PregnancyCheck(pawn, Partner);
-                //Each pawn's driver handles its own side. Partners on another map don't find out.
+                //Each pawn's driver handles its own side. Partners on another map only find out by chance.
                 RPR_Utility.ApplyCheating(pawn, Partner);
             });
         }

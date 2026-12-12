@@ -247,6 +247,14 @@ namespace Maux36.RimPsyche.Relationship
             if (a.compPsyche()?.TryGetRomanticRelationDef(b, out var relationDef) != true) return HangoutKind.Sweet;
             return relationDef == DefOfRPR.RPR_Date || RelationshipDatabase.CommittedRelationsHash.Contains(relationDef) ? HangoutKind.Date : HangoutKind.Sweet;
         }
+        public static void SendHangoutMessage(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
+        {
+            bool notify = hangoutKind == HangoutKind.Friendly ? RimpsycheRelationshipSettings.RPR_NotifyHangout : RimpsycheRelationshipSettings.RPR_NotifyDate;
+            if (!notify) return;
+            if (!PawnUtility.ShouldSendNotificationAbout(initiator) && !PawnUtility.ShouldSendNotificationAbout(recipient)) return;
+            string key = hangoutKind == HangoutKind.Date ? "RPR_MessageOnDate" : "RPR_MessageHangingOut";
+            Messages.Message(key.Translate(initiator.Named("PAWN1"), recipient.Named("PAWN2")), new LookTargets(initiator, recipient), MessageTypeDefOf.NeutralEvent, historical: false);
+        }
         public static void NotifyHangout(Pawn initiator, Pawn recipient)
         {
             var initRelationship = initiator.compPsyche()?.Relationship;

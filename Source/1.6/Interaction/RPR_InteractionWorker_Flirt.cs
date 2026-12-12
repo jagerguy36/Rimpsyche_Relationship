@@ -78,7 +78,7 @@ namespace Maux36.RimPsyche.Relationship
             }
             Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
 
-            return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor;
+            return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor * RimpsycheRelationshipSettings.RPR_FlirtChance;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
