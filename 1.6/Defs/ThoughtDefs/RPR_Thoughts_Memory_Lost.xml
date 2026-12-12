@@ -5,7 +5,7 @@
     <defName>RPR_MySweetheartLostM</defName>
     <stages>
       <li>
-        <label>my date {0} lost</label>
+        <label>my sweetheart {0} lost</label>
         <description>My sweetheart has gone lost. I hope he will get back to us someday.</description>
         <baseMoodEffect>-13</baseMoodEffect>
       </li>
@@ -16,7 +16,7 @@
     <defName>RPR_MySweetheartLostF</defName>
     <stages>
       <li>
-        <label>my date {0} lost</label>
+        <label>my sweetheart {0} lost</label>
         <description>My sweetheart has gone lost. I hope she will get back to us someday.</description>
         <baseMoodEffect>-13</baseMoodEffect>
       </li>
