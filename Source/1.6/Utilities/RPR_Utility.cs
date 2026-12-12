@@ -498,5 +498,16 @@ namespace Maux36.RimPsyche.Relationship
         {
             return new HistoryEvent(pawn.GetHistoryEventForLoveRelationCountPlusOne(), pawn.Named(HistoryEventArgsNames.Doer)).DoerWillingToDo();
         }
+        public static bool IsCarryingChildOf(Pawn carrier, Pawn partner)
+        {
+            List<Hediff> hediffs = carrier.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                //With an implanted embryo the partner can be the mother
+                if (hediffs[i].def.pregnant && hediffs[i] is HediffWithParents pregnancy
+                    && (pregnancy.Father == partner || pregnancy.Mother == partner)) return true;
+            }
+            return false;
+        }
     }
 }

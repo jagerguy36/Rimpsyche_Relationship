@@ -10,6 +10,7 @@ namespace Maux36.RimPsyche.Relationship
     {
         private const float BaseSelectionWeight = 0.4f; //Same as a marriage proposal
         private const float BaseAcceptanceChance = 0.9f;
+        private const float ChildAcceptanceFloor = 0.75f;
         private const int DaysInYear = 60;
         private const float DaysInYearFloat = (float)DaysInYear;
 
@@ -32,7 +33,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 w *= 10f;
             }
-            if (initiator.health.hediffSet.HasPregnancyHediff() || recipient.health.hediffSet.HasPregnancyHediff()) w *= 3f;
+            if (RPR_Utility.IsCarryingChildOf(initiator, recipient) || RPR_Utility.IsCarryingChildOf(recipient, initiator)) w *= 3f;
             foreach (Pawn child in initiator.relations.Children)
             {
                 if (child.DevelopmentalStage.Baby() && !child.Dead && recipient.relations.Children.Contains(child))
@@ -52,6 +53,16 @@ namespace Maux36.RimPsyche.Relationship
             float days = (Find.TickManager.TicksGame - rel.startTicks) / 60000f;
             float chance = BaseAcceptanceChance * recipient.compPsyche().Evaluate(RimpsycheDatabase.CommitmentAcceptFactor) * Mathf.InverseLerp(-20f, 60f, recipient.relations.OpinionOf(initiator));
             chance *= Mathf.InverseLerp(5f, 30f, days);
+            bool haveChildTogether = RPR_Utility.IsCarryingChildOf(initiator, recipient) || RPR_Utility.IsCarryingChildOf(recipient, initiator);
+            foreach (Pawn child in initiator.relations.Children)
+            {
+                if (child.DevelopmentalStage.Baby() && !child.Dead && recipient.relations.Children.Contains(child))
+                {
+                    haveChildTogether = true;
+                    break;
+                }
+            }
+            if (haveChildTogether) chance = Mathf.Lerp(ChildAcceptanceFloor, 1f, chance);
             if (RPR_Utility.HasMemoryOf(recipient, initiator, ThoughtDefOf.CheatedOnMe)) chance *= 0.2f;
             return Mathf.Clamp01(chance);
         }
