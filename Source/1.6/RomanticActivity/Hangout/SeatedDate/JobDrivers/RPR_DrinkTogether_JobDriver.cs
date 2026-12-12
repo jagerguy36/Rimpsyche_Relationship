@@ -32,9 +32,9 @@ namespace Maux36.RimPsyche.Relationship
                 ingestStarted = true;
             });
             yield return MakeInitChatIntervalToil();
-            yield return NurseDrinkOnDate(pawn, AdditionalInd, tableSurfaceCell)
+            yield return NurseDrinkOnDate(pawn, AdditionalInd)
                 .FailOn((Toil x) => !IngestibleSource.Spawned && (pawn.carryTracker == null || pawn.carryTracker.CarriedThing != IngestibleSource))
-                .FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
+                .FailOnCannotTouch(AdditionalInd, PathEndMode.Touch);
             yield return Toils_Ingest.FinalizeIngest(pawn, AdditionalInd);
             yield return MakeSocializeToil(IntVec3.Invalid);
         }
@@ -45,7 +45,7 @@ namespace Maux36.RimPsyche.Relationship
         }
 
         private const int NurseToilTick = 2000;
-        protected Toil NurseDrinkOnDate(Pawn chewer, TargetIndex ingestibleInd, IntVec3 earSurfaceCell)
+        protected Toil NurseDrinkOnDate(Pawn chewer, TargetIndex ingestibleInd)
         {
             Toil toil = ToilMaker.MakeToil("NurseDrink");
             toil.socialMode = RandomSocialMode.Off;
@@ -75,9 +75,9 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     toil.actor.rotationTracker.FaceCell(thing.Position);
                 }
-                else if (earSurfaceCell.IsValid)
+                else if (tableSurfaceCell.IsValid)
                 {
-                    toil.actor.rotationTracker.FaceCell(earSurfaceCell);
+                    toil.actor.rotationTracker.FaceCell(tableSurfaceCell);
                 }
                 if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                 {

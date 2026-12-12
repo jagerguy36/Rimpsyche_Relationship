@@ -58,7 +58,7 @@ namespace Maux36.RimPsyche.Relationship
             return new object[2]
             {
             pawn,
-            base.TargetA.Thing.def
+            base.TargetC.Thing.def
             };
         }
     }

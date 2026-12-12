@@ -34,7 +34,7 @@ namespace Maux36.RimPsyche.Relationship
             yield return MakeInitChatIntervalToil();
             yield return ChewIngestibleOnDate(pawn, AdditionalInd)
                 .FailOn((Toil x) => !IngestibleSource.Spawned && (pawn.carryTracker == null || pawn.carryTracker.CarriedThing != IngestibleSource))
-                .FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
+                .FailOnCannotTouch(AdditionalInd, PathEndMode.Touch);
             yield return Toils_Ingest.FinalizeIngest(pawn, AdditionalInd);
             yield return MakeSocializeToil(IntVec3.Invalid);
         }
