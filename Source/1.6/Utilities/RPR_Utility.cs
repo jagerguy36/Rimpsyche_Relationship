@@ -398,6 +398,8 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.relations.TryRemoveDirectRelation(rel.def, partner);
                 pawn.compPsyche()?.Sexuality.ClampRelationshipWith(partner, 0.05f);
                 partner.compPsyche()?.Sexuality.ClampRelationshipWith(pawn, 0.05f);
+                pawn.compPsyche()?.Relationship.ConsumeRainCheck(partner);
+                partner.compPsyche()?.Relationship.ConsumeRainCheck(pawn);
                 culled.Add(partner);
             }
 
