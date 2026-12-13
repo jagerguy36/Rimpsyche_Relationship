@@ -222,15 +222,19 @@ namespace Maux36.RimPsyche.Relationship
             bed.IsOwner(partner, out int? partnerSlot);
             pawnSpot = pawnSlot ?? -1;
             partnerSpot = partnerSlot ?? -1;
-            if (bed.Map.reservationManager.ReservationsReadOnly.Any(r => r.Target == bed && r.Claimant != pawn && r.Claimant != partner)) return 0; //Someone else is on their way to this bed
+            if (bed.Map.reservationManager.ReservationsReadOnly.Any(r => r.Target == bed && r.Claimant != pawn && r.Claimant != partner))
+            {
+                return 0; } //Someone else is on their way to this bed
             for (int i = 0; i < bed.SleepingSlotsCount; i++)
             {
                 if (bed.GetCurOccupant(i) != null) return 0;
                 if (i == pawnSpot || i == partnerSpot) continue;
+                if (i < bed.OwnersForReading.Count) continue; //Owner i sleeps on side i, so this side belongs to someone else
                 if (pawnSpot == -1) pawnSpot = i;
                 else if (partnerSpot == -1) partnerSpot = i;
             }
-            return pawnSpot != -1 && partnerSpot != -1 ? 2 : 1;
+            if (pawnSpot != -1 && partnerSpot != -1) return 2;
+            return bed.SleepingSlotsCount == 1 ? 1 : 0;
         }
         public static bool CanBothReach(IntVec3 position, Pawn pawn, Pawn partner)
         {
