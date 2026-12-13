@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -119,6 +120,7 @@ namespace Maux36.RimPsyche.Relationship
             return 0.25f * Mathf.Clamp01(urgency * urgency * drive);
         }
         // 0 when not needy, 1 at frustrated. !Sex mods patch point
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static float HookupUrgency(Pawn pawn) //0~1
         {
             return Mathf.InverseLerp(0.5f, 0f, RPR_LovinUtility.GetSexNeed(pawn)); //Needy at 0.5 (36H past cooldown at prime), frustrated at 0 (72H)

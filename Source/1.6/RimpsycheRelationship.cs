@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using Verse;
 
 namespace Maux36.RimPsyche.Relationship
@@ -6,13 +7,22 @@ namespace Maux36.RimPsyche.Relationship
     public class RimpsycheRelationship : Mod
     {
         public static RimpsycheRelationshipSettings settings;
+        public const string CoreRequirement = "1.1.1";
+        public static string currentVersion;
         public static bool WBRLoaded = false;
         public RimpsycheRelationship(ModContentPack content) : base(content)
         {
+            currentVersion = content.ModMetaData.ModVersion;
             settings = GetSettings<RimpsycheRelationshipSettings>();
             if (ModLister.GetActiveModWithIdentifier("maux36.rimpsyche", ignorePostfix: true) == null)
             {
                 Log.Error("[Rimpsyche - Relationship] Rimpsyche not loaded. The dependency was not met and the game will not run correctly");
+            }
+            var RimpsycheVersion = new Version(Rimpsyche.currentVersion);
+            if (RimpsycheVersion < new Version(CoreRequirement))
+            {
+                Log.Error($"[Rimpsyche - Relationship] Rimpsyche - Relationship version {currentVersion} requires Rimpsyche Core version {CoreRequirement} or above. Your Core ({RimpsycheVersion}) needs to be updated or you will experience errors. If Steam does not automatically update your mod, you can try un-subbing and re-subbing to force the update.");
+                DelayedErrorWindowRequest.Add($"Rimpsyche - Relationship version {currentVersion} requires Rimpsyche Personality Core version {CoreRequirement} or above.\n\nYour Personality Core ({RimpsycheVersion}) needs to be updated or you will experience errors.\n\nIf Steam does not automatically update your mod, you can try un-subbing and re-subbing to force the update.", "[Rimpsyche - Relationship] Core Version Mismatch");
             }
             if (Rimpsyche_Utility.IsModActive("maux36.rimpsyche.relationship.ql"))
             {

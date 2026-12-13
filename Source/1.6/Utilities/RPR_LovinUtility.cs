@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -29,20 +30,24 @@ namespace Maux36.RimPsyche.Relationship
             return pawn.mindState.canLovinTick <= Find.TickManager.TicksGame;
         }
         //The proposer wants it enough to suggest a hookup. !Sex mods patch point
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool NeedyForHookup(Pawn pawn)
         {
             return GetSexNeed(pawn) <= 0.5f;
         }
         //The initiator would choose a steamy approach. !Sex mods patch point
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool InitiatorWillingForSteamy(Pawn initiator, Pawn recipient)
         {
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient) > 0f;
         }
         //The recipient is open to a steamy approach. !Sex mods patch point
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool RecipientWillingForSteamy(Pawn initiator, Pawn recipient)
         {
             return RPR_Utility.RomanceWorker.RandomSelectionWeight(recipient, initiator) > 0f;
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool IdeoAllowsLovin(Pawn initiator, Pawn recipient)
         {
             return BedUtility.WillingToShareBed(initiator, recipient);
@@ -69,11 +74,13 @@ namespace Maux36.RimPsyche.Relationship
             }
         }
         // For Steamy flirt. Small factor. !Sex mods patch point
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static float SteamyNeedFactor(Pawn pawn) //0.9~1
         {
             return 1f - 0.1f * GetSexNeed(pawn); //Vanilla's synthetic need rests at 0 for pawns who aren't having lovin, so penalty only.
         }
         //Same as  1/vanillaMtb (* sexdrive)
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static float GetSexdrive(Pawn pawn)
         {
             return 1f / LovePartnerRelationUtility.LovinMtbSinglePawnFactor(pawn); //바닐라: Flat hill (0 > 1 > 1 > 0.2) 페널티로만 작용. Sexuality Module adjusts this

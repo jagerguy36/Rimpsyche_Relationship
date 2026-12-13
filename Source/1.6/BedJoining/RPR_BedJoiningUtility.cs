@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -10,15 +11,18 @@ namespace Maux36.RimPsyche.Relationship
     {
         //JoinInBed mod compat entrypoint.
         //Start its own job. Start the partner's job first and the joiner's.
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool StartJoinInBedSex(Pawn joiner, Pawn partner, Building_Bed bed)
         {
             return false;
         }
         //Lovin job when there is a JoinInBed pawn
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static Job JoinedLovinJob(Job lovinJob)
         {
             return JobMaker.MakeJob(DefOfRPR.RPR_JoinInBedLovin, lovinJob.targetA, lovinJob.targetB);
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static float JoinInBedReceptiveFactor(Pawn partner)
         {
             return RPR_LovinUtility.ReceptiveFactor(partner);
