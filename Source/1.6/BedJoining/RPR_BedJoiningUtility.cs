@@ -114,7 +114,6 @@ namespace Maux36.RimPsyche.Relationship
                     pickedBed = bed;
                 }
             }
-            Log.Message($"JoinBed: {p.LabelShort} picked:{(picked == null ? "home" : picked.otherPawn.LabelShort)} totalWeight:{totalWeight}");
             joinBed = pickedBed;
             return picked;
         }

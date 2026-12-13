@@ -27,7 +27,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
-            Log.Message($"{pawn.LabelShort} called TryMakeActivityReservations");
             if (!base.TryMakeActivityReservations(errorOnFailed)) return false;
             return pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed);
         }

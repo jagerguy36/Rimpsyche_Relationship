@@ -46,7 +46,6 @@ namespace Maux36.RimPsyche.Relationship
                 letDownThought.durationTicksOverride = (int)(letDownThought.def.durationDays * 60000f * factor);
                 letDownThought.moodOffset = (int)(letDownThought.moodOffset * factor);
             }
-            Log.Message($"GiveMemorySocial called with {factor}. {letDownThought.opinionOffset} -> {letDownThought.opinionOffset * factor}");
             rejected.needs?.mood?.thoughts?.memories?.TryGainMemory(letDownThought, rejecter);
         }
         //TODO: Mods that adds interaction between colonist-noncolonists should patch this to limit the rjw scanning for those pawns following settings

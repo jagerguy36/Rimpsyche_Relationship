@@ -189,20 +189,19 @@ namespace Maux36.RimPsyche.Relationship
             activityStartTick = Find.TickManager.TicksGame;
             PartnerDriver.durationTicks = durationTicks;
             PartnerDriver.activityStartTick = activityStartTick;
-            Log.Message($"Start checked on {pawn.LabelShort} side");
             return true;
         }
 
         // Conditions
         protected virtual bool ShouldBeCalledOff()
         {
-            if (partnerJobKilled) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 1"); return true; }
-            if (pawn.Map != Partner.Map) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 2"); return true; }
+            if (partnerJobKilled) return true;
+            if (pawn.Map != Partner.Map) return true;
             // Duty no longer okay
-            if (!RPR_InteractionUtility.PawnDutyAlright(pawn)) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 3"); return true; }
+            if (!RPR_InteractionUtility.PawnDutyAlright(pawn)) return true;
             // Someone never made it to the rendezvous in time.
             int now = Find.TickManager.TicksGame;
-            if (!ActivityStarted && now - startTick > GatherTimeoutTicks) { Log.Message($"ShouldBeCalledOff triggered on {pawn.LabelShort} side. 4"); return true; }
+            if (!ActivityStarted && now - startTick > GatherTimeoutTicks) return true;
             return false;
         }
 

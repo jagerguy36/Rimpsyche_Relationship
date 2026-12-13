@@ -57,7 +57,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public LogEntry_RPR_HangoutLog(RPR_HangoutDef def, Pawn initiator, Pawn recipient, string logNameOverride, HangoutKind hangoutKind, int initStage, int reciStage, List<RulePackDef> extraSentencePacks = null)
         {
-            Log.Message($"log entry created with : logNameOverride={logNameOverride}, hangoutKind={hangoutKind}");
             hangoutDef = def;
             Initiator = initiator;
             Recipient = recipient;

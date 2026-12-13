@@ -23,7 +23,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool TryStartMingle(Pawn a, Pawn b, HangoutKind hangoutKind)
         {
-            Log.Message("TryStartMingle called");
             IntVec3 mid = new IntVec3((a.Position.x + b.Position.x) / 2, 0, (a.Position.z + b.Position.z) / 2);
 
             if (!TryFindGatherSpotCells(a, b, mid, out IntVec3 center, out IntVec3 cellA, out IntVec3 cellB)
@@ -71,11 +70,9 @@ namespace Maux36.RimPsyche.Relationship
                 if (TryFindPairCells(tmpSpots[i], a, b, out cellA, out cellB))
                 {
                     root = tmpSpots[i];
-                    a.Map.debugDrawer.FlashCell(root, 0.25f, "Gatherspot found");
                     return true;
                 }
             }
-            Log.Message("Finding gather spot failed");
             return false;
         }
         public static bool TryFindPairCells(IntVec3 wanderRoot, Pawn a, Pawn b, out IntVec3 cellA, out IntVec3 cellB)
@@ -96,7 +93,6 @@ namespace Maux36.RimPsyche.Relationship
             var fallbackRoot = BestCloseWanderRootForTwo(mid, a, b);
             if (fallbackRoot != IntVec3.Invalid && TryFindPairCells(fallbackRoot, a, b, out cellA, out cellB))
             {
-                a.Map.debugDrawer.FlashCell(fallbackRoot, 0.25f, "FallbackCenter");
                 root = fallbackRoot;
                 return true;
             }

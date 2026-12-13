@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
     {
         private static bool IsLoverOrLoveFriend(PawnRelationDef def)
         {
-            Log.Message($"IsLoverOrLoveFriend called with {def.defName}");
             return def == PawnRelationDefOf.Lover || def == DefOfRPR.RPR_Lovefriend;
         }
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

@@ -18,7 +18,6 @@ namespace Maux36.RimPsyche.Relationship
         //Hard requirements. !Sex mods patch point
         public static bool CanHookupNow(Pawn pawn, Pawn partner, bool joinInBed = false)
         {
-            Log.Message($"CanHookupNow called. {pawn.LabelShort} -> {partner.LabelShort}");
             if (!PawnCanLoveNow(pawn) || !PawnCanLoveNow(partner)) return false;
             if (!pawn.health.capacities.CanBeAwake || !partner.health.capacities.CanBeAwake) return false; // JoinInBed does not go through CanDoActivitiesNow (and its PawnHealthyEnough that checks PawnHealthState.Mobile), so we check it here.
             if (!pawn.CanReserve(partner) || !partner.CanReserve(pawn)) return false;
@@ -32,7 +31,6 @@ namespace Maux36.RimPsyche.Relationship
         //The proposer wants it enough to suggest a hookup. !Sex mods patch point
         public static bool NeedyForHookup(Pawn pawn)
         {
-            Log.Message($"NeedyForHookup called. {pawn.LabelShort}");
             return GetSexNeed(pawn) <= 0.5f;
         }
         //The initiator would choose a steamy approach. !Sex mods patch point
@@ -58,12 +56,10 @@ namespace Maux36.RimPsyche.Relationship
             float tickDiff = Find.TickManager.TicksGame - pawn.mindState.canLovinTick;
             if (tickDiff <= 0f)
             {
-                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: 1 (canlovinTick : {pawn.mindState.canLovinTick})");
                 return 1f;
             }
             else
             {
-                Log.Message($"GetSexNeed called for Pawn {pawn.LabelShort}: {Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick)} (canlovinTick : {pawn.mindState.canLovinTick})");
                 return Mathf.Max(0f, 1f - 0.5f * tickDiff / milestoneHourTick);
                 // right on canLovinTick --> 1
                 // milestoneHourTick past canLovinTick --> 0.5

@@ -42,7 +42,6 @@ namespace Maux36.RimPsyche.Relationship
                     break;
                 }
             }
-            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} | movein weight: {w}");
             return w;
         }
 
@@ -75,7 +74,6 @@ namespace Maux36.RimPsyche.Relationship
             lookTargets = null;
 
             bool accepted = Rand.Chance(AcceptanceChance(initiator, recipient));
-            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} | movein chance: {AcceptanceChance(initiator, recipient)}, accepted:{accepted}");
 
             if (accepted)
             {

@@ -13,7 +13,6 @@ namespace Maux36.RimPsyche.Relationship
         public RPR_HookupDriver PartnerHookupDriver => Partner?.jobs?.curDriver is RPR_HookupDriver driver && driver.Partner == pawn ? driver : null;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
-            Log.Message("RPR_HookupDriver called activity reservation");
             return true;
         }
         protected override void SetupDurationTicks()
@@ -25,7 +24,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             lovin.AddFinishAction(delegate
             {
-                Log.Message("Finish action of lovin toil");
                 GiveMemory(pawn, Partner);
                 pawn.compPsyche()?.Relationship.Notify_LovinWith(Partner); //Each driver records its own side.
                 RecordHistory(pawn, Partner);
@@ -40,13 +38,11 @@ namespace Maux36.RimPsyche.Relationship
         public virtual void ApplyTickCooldown(Pawn pawn, Pawn partner)
         {
             pawn.mindState.canLovinTick = Find.TickManager.TicksGame + RPR_LovinUtility.GenerateRandomMinTicksToNextLovin(base.pawn);
-            Log.Message($"{pawn.LabelShort} can lovin tick became: {pawn.mindState.canLovinTick} (+ {pawn.mindState.canLovinTick - Find.TickManager.TicksGame})");
         }
         public virtual bool PsychicBonidng(Pawn pawn, Pawn partner) { return false; }
         public virtual void PregnancyCheck(Pawn pawn, Pawn partner) { }
         protected void RecordInteraction(List<RulePackDef> extraSentencePacks = null)
         {
-            Log.Message($"RecordInteraction called.");
             if (skipLog) return;
             //if (TaleDef != null)
             //{
@@ -60,7 +56,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         protected override void ApplyOutcome() //Runs before the lovin toil's cleanup.
         {
-            Log.Message($"MakeoutDriver Applying outcome.");
             var partnerDriver = PartnerDriver;
             if (partnerDriver == null) return; //Interrupt job;
             RecordInteraction();

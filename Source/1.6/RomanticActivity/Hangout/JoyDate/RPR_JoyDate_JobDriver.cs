@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
         protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_JoyDateHangout;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
-            Log.Message($"Making Resrevation for JoyDate for {pawn.LabelShort}. JobDef : {job.def.defName} | max participants: {job.def.joyMaxParticipants} ");
             return pawn.Reserve(job.targetC, job, job.def.joyMaxParticipants, 0, null, errorOnFailed);
         }
         protected override void SetupConditions()

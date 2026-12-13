@@ -93,7 +93,6 @@ namespace Maux36.RimPsyche.Relationship
             float baseIntervalTicks = BaseFriendlyChatIntervalTicks;
             if (hangoutKind != HangoutKind.Friendly) baseIntervalTicks = BaseRomanticChatIntervalTicks;
             chatIntervalTicks = baseIntervalTicks * compPsyche.Evaluate(RelationshipFormula.RPR_HangoutChatFactor);
-            Log.Message($"{pawn.LabelShort} chatIntervalTicks: {chatIntervalTicks}");
         }
         protected Toil MakeSocializeToil(IntVec3 faceSpot)
         {
@@ -108,7 +107,6 @@ namespace Maux36.RimPsyche.Relationship
                 pawn.GainComfortFromCellIfPossible(delta);
                 if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                 {
-                    Log.Message($"{pawn.LabelShort} called MTB with chatIntervalTicks: {chatIntervalTicks}");
                     pawn.interactions.TryInteractWith(Partner, DefOfRimpsyche.Rimpsyche_StartConversation);
                 }
             };
@@ -144,10 +142,9 @@ namespace Maux36.RimPsyche.Relationship
         private const float StartDateProgressMeanScore = 2f;
         protected override void ApplyOutcome()
         {
-            Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Entered ApplyOutcome");
             var partnerDriver = PartnerDriver;
             if (partnerDriver == null) return; //Interrupt job;
-            Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Applying outcome. InitScore:{score} | ReciScore: {partnerDriver.score} | TotalConvoCount:{TotalConvoCount}");
+            //Log.Message($"RPR_HangoutDriver of {pawn.LabelShort} Applying outcome. InitScore:{score} | ReciScore: {partnerDriver.score} | TotalConvoCount:{TotalConvoCount}");
             float pawnScore = score;
             float partnerScore = partnerDriver.score;
             int totalCount = TotalConvoCount;
@@ -196,7 +193,6 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     var hangoutSuccessChance = RPR_InteractionUtility.GetHangoutSuccessChance(pawn, Partner);
                     progress = Rand.Chance(hangoutSuccessChance);
-                    Log.Message($"hangoutSuccessChance:{hangoutSuccessChance}. progress:{progress}");
                     if (progress)
                     {
                         isBonding = InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(pawn, Partner);
@@ -322,7 +318,6 @@ namespace Maux36.RimPsyche.Relationship
             partnerSuggests = false;
             var pawnPsyche = pawn.compPsyche();
             var relationAllowsGoToHookup = (pawnPsyche.TryGetRomanticRelationDef(Partner, out var relationDef) && RelationshipDatabase.ConsummatedRelationsHash.Contains(relationDef));
-            Log.Message($"GoToHookup called. isDate: {relationAllowsGoToHookup}");
             if (!relationAllowsGoToHookup) return false;
             if (!RPR_LovinUtility.WantsAndCanDoLovin(pawn, Partner)) return false;
             var partnerDriver = PartnerHangoutDriver;
@@ -349,7 +344,7 @@ namespace Maux36.RimPsyche.Relationship
                 suggestChance = Mathf.Clamp01(partnerSuggest);
                 acceptChance = Mathf.Clamp01((committed ? RPR_LovinUtility.ReceptiveFactor(pawn) : RPR_LovinUtility.DesireFactor(pawn)) * DateHookupFactor(pawnMean));
             }
-            Log.Message($"GoToHookup: pawnMean:{pawnMean} partnerMean:{partnerMean} pawnSuggest:{pawnSuggest} partnerSuggest:{partnerSuggest} acceptChance:{acceptChance}");
+            //Log.Message($"GoToHookup: pawnMean:{pawnMean} partnerMean:{partnerMean} pawnSuggest:{pawnSuggest} partnerSuggest:{partnerSuggest} acceptChance:{acceptChance}");
             return Rand.Chance(suggestChance * acceptChance);
         }
 

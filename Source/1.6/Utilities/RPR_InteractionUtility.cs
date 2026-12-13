@@ -62,13 +62,12 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static bool CanEverDoActivitiesNow(Pawn initiator, Pawn recipient)
         {
-            Log.Message($"CanEverDoActivitiesNow called. {initiator.LabelShort} -> {recipient.LabelShort}");
             if (!CanEverDoActivities(initiator, recipient)) return false;
             return CanDoActivitiesNow(initiator, recipient);
         }
         public static bool CanHangoutNow(Pawn initiator, Pawn recipient)
         {
-            if (ActivitiesOnCoolDown(initiator, recipient)) { Log.Message($"ActivityFail: ActivitiesOnCoolDown"); return false; }
+            if (ActivitiesOnCoolDown(initiator, recipient)) return false;
             if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
             if (!initiator.CanReserve(recipient) || !recipient.CanReserve(initiator)) return false;
             return true;
@@ -157,7 +156,6 @@ namespace Maux36.RimPsyche.Relationship
                 hangoutCandidates.Remove(chosen);
             }
             hangoutCandidates.Clear();
-            Log.Message("TryExecuteHangout could not assing jobs");
             return false;
         }
         private static readonly List<(RPR_HookupDef def, float weight)> hookupCandidates = new();
@@ -203,7 +201,6 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
                         float datedPeriodFactor = Mathf.Min(1f, datedTick / (float)DateDurationTick);
-                        Log.Message($"Hangout Chance case for Dates. Dated for {datedTick / 60000:F2} days.");
                         return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
                     }
                 }
@@ -222,7 +219,6 @@ namespace Maux36.RimPsyche.Relationship
         private const int LovebuddyRepeatWindowTicks = 5 * 60000; //About the need cycle.
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)
         {
-            Log.Message("GetBecomeLoveBuddyAfterHookupChance called");
             //Psychic bonding pawns should not reach here.
             if (!RPR_Utility.CanCreateRomanticRelation(initiator, recipient)) return 0f;
             var initPsyche = initiator.compPsyche();

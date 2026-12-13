@@ -29,7 +29,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void GiveMemory(Pawn pawn, Pawn partner)
         {
-            Log.Message("GiveMemory called by neckin");
             Thought_Memory thought_Memory = (Thought_Memory)ThoughtMaker.MakeThought(ThoughtDefOf.GotSomeLovin);
             if ((pawn.health != null && pawn.health.hediffSet != null && pawn.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)) || (Partner.health != null && Partner.health.hediffSet != null && Partner.health.hediffSet.hediffs.Any((Hediff h) => h.def == HediffDefOf.LoveEnhancer)))
             {

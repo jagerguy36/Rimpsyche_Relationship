@@ -49,7 +49,6 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryExecute(Pawn initiator, Pawn recipient, HangoutKind hangoutKind)
         {
-            Log.Message("execute called");
             return TryStartDate(initiator, recipient, hangoutKind);
         }
         private static bool TryStartDate(Pawn a, Pawn b, HangoutKind hangoutKind)
@@ -60,12 +59,10 @@ namespace Maux36.RimPsyche.Relationship
             for (int o = 0; o < Options.Count; o++)
             {
                 Option opt = Options[o];
-                Log.Message($"consider option: {opt.joyGiver.defName}");
                 JoyGiverDef joyGiverDef = opt.joyGiver;
                 joyGiverChances[joyGiverDef] = 0f;
                 if (aTolerances?.BoredOf(joyGiverDef.joyKind) == true || bTolerances?.BoredOf(joyGiverDef.joyKind) == true || !joyGiverDef.Worker.CanBeGivenTo(a) || !joyGiverDef.Worker.CanBeGivenTo(b))
                 {
-                    Log.Message($"bored");
                     continue;
                 }
                 float num = 0f;
@@ -84,16 +81,13 @@ namespace Maux36.RimPsyche.Relationship
                 {
                     break;
                 }
-                Log.Message($"loop TryMakeJoyJobsForTwoPawns trying: {result.joyGiver.defName}");
                 (Job jobA, Job jobB) = TryMakeJoyJobsForTwoPawns(result, a, b);
                 if (jobA != null)
                 {
-                    Log.Message($"Job starts: {jobA.def.defName}");
                     a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
                     b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
                     if (a.jobs.curDriver is not RPR_JoyDate_JobDriver aDriver) return false;
                     if (b.jobs.curDriver is not RPR_JoyDate_JobDriver bDriver) return false;
-                    Log.Message($"got past driver check");
                     //aDriver
                     aDriver.hangoutKind = hangoutKind;
                     aDriver.isInitiator = true;
@@ -132,7 +126,6 @@ namespace Maux36.RimPsyche.Relationship
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
                 if (!TryFindTwoBestWatchCells(t, a, b, opt.joyGiver.desireSit, out IntVec3 seatA, out Building chairA, out IntVec3 seatB, out Building chairB)) continue;
                 tmpCandidates.Clear();
-                Log.Message($"TryGiveTwoJobsWatchBuilding assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
                 Job jobA = JobMaker.MakeJob(opt.job, b, seatA, t);
                 Job jobB = JobMaker.MakeJob(opt.job, a, seatB, t);
                 return (jobA, jobB);
@@ -157,7 +150,6 @@ namespace Maux36.RimPsyche.Relationship
                 if (!BothCanInteractWith(t, opt, a, b)) continue;
                 if (!TryFindTwoSeats(t, a, b, opt.joyGiver.requireChair, out IntVec3 seatA, out IntVec3 seatB)) continue;
                 tmpCandidates.Clear();
-                Log.Message($"TryGiveTwoJobsBuildingSitAdjacent assigning job: {opt.job.defName}. seatA: {seatA} | seatB: {seatB}");
                 Job jobA = JobMaker.MakeJob(opt.job, b, seatA, t);
                 Job jobB = JobMaker.MakeJob(opt.job, a, seatB, t);
                 return (jobA, jobB);
@@ -225,7 +217,6 @@ namespace Maux36.RimPsyche.Relationship
             Region chosen = CellFinder.RandomRegionNear(closest, 14, traverseParms, regionValidator, a);
             if (!chosen.TryFindRandomCellInRegionUnforbidden(a, cellValidator, out IntVec3 cellA)) return (null, null);
 
-            Log.Message($"TryGiveTwoJobsSkygaze assigning job: {opt.job.defName}. cellA: {cellA} | cellB: {cellB}");
             Job jobA = JobMaker.MakeJob(opt.job, b, cellA);
             Job jobB = JobMaker.MakeJob(opt.job, a, cellB);
             return (jobA, jobB);

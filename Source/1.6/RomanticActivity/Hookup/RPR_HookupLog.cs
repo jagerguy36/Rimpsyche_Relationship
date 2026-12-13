@@ -53,7 +53,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public RPR_HookupLog(RPR_HookupDef def, Pawn initiator, Pawn recipient, string logNameOverride, List<RulePackDef> extraSentencePacks = null)
         {
-            Log.Message($"log entry created with : logNameOverride={logNameOverride}");
             hookupDef = def;
             Initiator = initiator;
             Recipient = recipient;

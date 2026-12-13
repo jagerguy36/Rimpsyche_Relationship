@@ -51,7 +51,6 @@ namespace Maux36.RimPsyche.Relationship
             toil.socialMode = RandomSocialMode.Off;
             toil.initAction = delegate
             {
-                Log.Message($"NurseDrink started for {chewer}");
                 Thing thing = toil.actor.CurJob.GetTarget(ingestibleInd).Thing;
                 Pawn actor = toil.actor;
                 if (!thing.IngestibleNow)
@@ -81,7 +80,6 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 if (Rand.MTBEventOccurs(chatIntervalTicks, 1, delta))
                 {
-                    Log.Message($"{pawn.LabelShort} called MTB with chatIntervalTicks: {chatIntervalTicks}");
                     pawn.interactions.TryInteractWith(Partner, DefOfRimpsyche.Rimpsyche_StartConversation);
                 }
                 toil.actor.GainComfortFromCellIfPossible(delta);

@@ -14,7 +14,6 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (base.TryMakeActivityReservations(errorOnFailed))
             {
-                Log.Message("got passed the base called");
                 return pawn.ReserveSittableOrSpot(LocationCell, job, errorOnFailed);
             }
             return false;

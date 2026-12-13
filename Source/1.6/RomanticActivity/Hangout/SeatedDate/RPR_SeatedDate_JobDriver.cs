@@ -13,7 +13,6 @@ namespace Maux36.RimPsyche.Relationship
         protected override RPR_HangoutDef HangoutDef => DefOfRPR.RPR_SeatedDateHangout;
         protected override bool TryMakeActivityReservations(bool errorOnFailed)
         {
-            Log.Message($"Making Resrevation for Relax date for {pawn.LabelShort}. JobDef : {job.def.defName}");
             var queue = job.GetTargetQueue(TargetIndex.B);
             if (!queue.NullOrEmpty())
                 table = queue[0].Thing;

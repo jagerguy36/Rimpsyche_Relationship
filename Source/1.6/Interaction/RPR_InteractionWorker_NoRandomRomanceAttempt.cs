@@ -14,7 +14,6 @@ namespace Maux36.RimPsyche.Relationship
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
         {
-            Log.Message($"RPR_InteractionWorker_NoRandomRomanceAttempt called. SuccessChance: {SuccessChance(initiator, recipient)}");
             if (RPR_InteractionUtility.IsOrderedToRomance(initiator, recipient))
                 initiator.relations.romanceEnableTick = Find.TickManager.TicksGame + TryRomanceCooldownTicks;
             letterText = null;

@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
     {
         public static bool Prefix(ref bool __result, Pawn a, Pawn b, bool continued)
         {
-            Log.Message("Prefixed TryStartHookup called");
             __result = false;
             //Choose Hookup Kind
             var jobDef = xxx.quick_sex;

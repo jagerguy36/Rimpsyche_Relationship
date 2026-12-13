@@ -33,14 +33,11 @@ namespace Maux36.RimPsyche.Relationship
             var scheduleFactor = RPR_InteractionUtility.PawnHangoutScheduleFactor(initiator) * RPR_InteractionUtility.PawnHangoutScheduleFactor(recipient); //0~0.8~1 * 0~0.8~1
             if (scheduleFactor <= 0f) return weight;
             float recencyCalm = Mathf.InverseLerp(AffectionCalmTicks, AffectionCalmExpireTicks, initPsyche.Relationship.GetTickSinceLastRomanticInteractionWith(recipient));
-            Log.Message($"ShowAffection baseweight: {weight} recencyCalm: {recencyCalm}");
             if (recencyCalm <= 0f) return weight;
-            Log.Message("ShowAffection calculating pull");
             if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient)) return weight;
             float datePull = RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche) ? 0f : DatePullWeight(initiator, recipient);
             float pull = Mathf.Max(datePull, HookupPullWeight(initiator, recipient));
             if (pull <= 0f) return weight;
-            Log.Message($"ShowAffection Considered pull. recencyCalm:{recencyCalm} | pull:{pull} | scheduleFactor:{scheduleFactor} | FinalWeight: {weight + (PullStrength * recencyCalm * pull * scheduleFactor)}");
             //They can do activities, and they have not interacted in a while
             return weight + (PullStrength * recencyCalm * pull * scheduleFactor);
         }
@@ -59,7 +56,6 @@ namespace Maux36.RimPsyche.Relationship
             var reciOpinion = recipient.relations.OpinionOf(initiator);
             if (reciOpinion <= 0f)
             {
-                Log.Message("Case 1");
                 var affectionReceived = Rand.Chance(Mathf.InverseLerp(-25f, 0f, reciOpinion));
                 ShowAffection(initiator, recipient, extraSentencePacks, affectionReceived);
                 return;
@@ -67,18 +63,15 @@ namespace Maux36.RimPsyche.Relationship
             // Too busy to do Anything else
             if (!RPR_InteractionUtility.CanEverDoActivitiesNow(initiator, recipient))
             {
-                Log.Message("Case 2");
                 ShowAffection(initiator, recipient, extraSentencePacks);
                 return;
             }
-            Log.Message($"date pull: {DatePullWeight(initiator, recipient)}");
             //Deconstructed CanHangoutNow cause CanEverDoActivitiesNow gets checked first
             if (!RPR_InteractionUtility.ActivitiesOnCoolDown(initPsyche, reciPsyche)
                 && Rand.Chance(DatePullWeight(initiator, recipient))
                 && initiator.CanReserve(recipient) && recipient.CanReserve(initiator)
                 && RPR_InteractionUtility.TryExecuteHangout(initiator, recipient, HangoutKind.Date))
             {
-                Log.Message($"Case 3");
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionDate;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
@@ -86,12 +79,10 @@ namespace Maux36.RimPsyche.Relationship
             // Initiator -> Recipient, so not WantsAndCanDoLovin
             if (RPR_LovinUtility.CanHookupNow(initiator, recipient) && RPR_LovinUtility.NeedyForHookup(initiator) && Rand.Chance(HookupChance(initiator, recipient)) && RPR_InteractionUtility.TryExecuteHookup(initiator, recipient))
             {
-                Log.Message($"Case 4");
                 InteractionDef logDef = DefOfRPR.RPR_RomanticInteraction_AffectionHookup;
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, initiator, recipient, extraSentencePacks));
                 return;
             }
-            Log.Message("Case 5");
             ShowAffection(initiator, recipient, extraSentencePacks);
         }
 
@@ -135,7 +126,6 @@ namespace Maux36.RimPsyche.Relationship
         private static float HookupChance(Pawn initiator, Pawn recipient) //0 ~ 0.56 at drive 1
         {
             var result = AskHookupChance(initiator) * AcceptHookupChance(recipient);
-            Log.Message($"{initiator.LabelShort} -> {recipient.LabelShort} HookupChance: {result}");
             return result;
         }
         private static float AskHookupChance(Pawn pawn) //0 ~ 0.7 at drive 1
@@ -143,13 +133,11 @@ namespace Maux36.RimPsyche.Relationship
             float drive = RPR_LovinUtility.SoftSexdriveFactor(pawn);
             float urgency = HookupUrgency(pawn);
             var result = Mathf.Clamp01(0.7f * urgency * urgency * drive);
-            Log.Message($"{pawn.LabelShort} AskHookupChance: {result}");
             return result;
         }
         private static float AcceptHookupChance(Pawn pawn) //0.6 ~ 0.8 at drive 1
         {
             var result = 0.8f * Mathf.Clamp01(RPR_LovinUtility.ReceptiveFactor(pawn));
-            Log.Message($"{pawn.LabelShort} AcceptHookupChance: {result}");
             return result;
         }
     }

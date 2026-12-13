@@ -32,13 +32,13 @@ namespace Maux36.RimPsyche.Relationship
             //RainCheck
             if (RPR_InteractionUtility.HasValidRaincheck(initiator, initPsyche, recipient, reciPsyche))
             {
-                Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} has raincheck");
+                //Log.Message($"{initiator.LabelShort}<->{recipient.LabelShort} has raincheck");
                 if (RPR_InteractionUtility.CanHangoutNow(initiator, recipient))
                 {
-                    Log.Message($"==================Has raincheck. Raincheck boost triggered");
+                    //Log.Message($"==================Has raincheck. Raincheck boost triggered");
                     return 20f;
                 }
-                Log.Message($"Cannot do it now");
+                //Log.Message($"Cannot do it now");
             }
 
             //FlirtPacing
@@ -76,7 +76,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (crushOnRecipient) crushFactor = 1f + 0.75f * crushStrength; //More likely to flirt with the crush (1.75 -> 1)
                 else crushFactor = 1f - 0.9f * crushStrength; //Less likely to flirt with someone other than the crush (0.1 -> 1)
             }
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
+            //Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | baseRomanceSelectionChance: {baseRomanceSelectionChance} | initFlirtSelectionChance: {initFlirtSelectionChance} | recency: {recencyFactor} | relationMult: {relationMult} | crushFactor: {crushFactor} | SelectionChance: {initFlirtSelectionChance * recencyFactor * relationMult * crushFactor}");
 
             return initFlirtSelectionChance * recencyFactor * relationMult * crushFactor * RimpsycheRelationshipSettings.RPR_FlirtChance;
         }
@@ -117,7 +117,7 @@ namespace Maux36.RimPsyche.Relationship
             RPR_FlirtUtility.Notify_Flirted(initPsyche, reciPsyche);
             (float sweetScore, float steamyScore) = RPR_FlirtUtility.GetApproachScores(initiator, initPsyche, recipient, out int convoCount);
             var spontaneityFactor = 0.15f * (1f + initPsyche.Personality.GetPersonality(PersonalityDefOf.Rimpsyche_Spontaneity)) * Rand.Range(-1f, 1f);
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor}");
+            //Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweetScore: {sweetScore} | steamyScore: {steamyScore} | spontaneityFactor: {spontaneityFactor}");
 
             //Decide Sweet vs Steamy
             bool isSweet = steamyScore <= 0f || steamyScore < sweetScore + spontaneityFactor;
@@ -188,7 +188,7 @@ namespace Maux36.RimPsyche.Relationship
             float extremeLine = extremeShare * chance;
 
             float rand = Rand.Value;
-            Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / extremeLine: {extremeLine} | chance: {chance} | failLine: {failLine} | failureMode: {failureMode}");
+            //Log.Message($"{initiator.LabelShort}->{recipient.LabelShort} | sweet? {isSweet} | rand: {rand} / extremeLine: {extremeLine} | chance: {chance} | failLine: {failLine} | failureMode: {failureMode}");
 
             //Failure Case
             if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))

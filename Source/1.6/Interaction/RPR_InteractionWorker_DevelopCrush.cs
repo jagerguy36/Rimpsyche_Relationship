@@ -26,7 +26,7 @@ namespace Maux36.RimPsyche.Relationship
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
             if (baseRomanceSelectionChance == 0f) return 0f; //Needs to be abe to do vanilla romance to flirt at least.
             var initFlirtSelectionChance = RPR_FlirtUtility.AdjustSelectionWeightMaxOpinion(crushMaxOpinion, baseRomanceSelectionChance, initiator.relations.OpinionOf(recipient));
-            Log.Message($"Smittend selection: {baseSelectionWeight} * {initFlirtSelectionChance} * {ExistingRelationshipPressureFactor} = {baseSelectionWeight * initFlirtSelectionChance * ExistingRelationshipPressureFactor}");
+            //Log.Message($"Smittend selection: {baseSelectionWeight} * {initFlirtSelectionChance} * {ExistingRelationshipPressureFactor} = {baseSelectionWeight * initFlirtSelectionChance * ExistingRelationshipPressureFactor}");
             return baseSelectionWeight * initFlirtSelectionChance * ExistingRelationshipPressureFactor;
         }
         public override void Interacted(Pawn initiator, Pawn recipient, List<RulePackDef> extraSentencePacks, out string letterText, out string letterLabel, out LetterDef letterDef, out LookTargets lookTargets)
