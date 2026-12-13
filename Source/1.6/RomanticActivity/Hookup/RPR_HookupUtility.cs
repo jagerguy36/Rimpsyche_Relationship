@@ -105,6 +105,8 @@ namespace Maux36.RimPsyche.Relationship
                         return false;
                     if (!allbedDefs.Contains(commonBed.def) || !commonBed.ForColonists || commonBed.Medical)
                         return false;
+                    if (commonBed.OwnersForReading.Any(o => o != pawn && o != partner))
+                        return false;
                     if (!CanBothReach(commonBed.Position, pawn, partner) || MightBeSeen(all_pawns, commonBed.Position, pawn, sightDistSquared))
                         return false;
                     commonBedSpot = AvailableSpots(commonBed, out tempPawnSpot, out tempPartnerSpot);
@@ -117,6 +119,7 @@ namespace Maux36.RimPsyche.Relationship
 
             if (tempBed != null)
             {
+                commonBedSpot = AvailableSpots(tempBed, out tempPawnSpot, out tempPartnerSpot); //The search may have tested other beds after this one.
                 if (commonBedSpot == 2)
                 {
                     bed = tempBed;
