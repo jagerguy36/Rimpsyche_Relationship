@@ -51,10 +51,11 @@ namespace Maux36.RimPsyche.Relationship
                 IntVec3 bedPosition = pawnBed.Position;
                 float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
                 if (distToBed <= runDistanceSquared
+                    && !pawnBed.IsForbidden(pawn) && !pawnBed.IsForbidden(partner)
                     && CanBothReach(bedPosition, pawn, partner)
                     && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
                 {
-                    pawnBedSpot = AvailableSpots(pawnBed, out tempPawnSpot, out tempPartnerSpot);
+                    pawnBedSpot = AvailableSpots(pawnBed, pawn, partner, out tempPawnSpot, out tempPartnerSpot);
                     if (pawnBedSpot == 2)
                     {
                         bed = pawnBed;
@@ -69,10 +70,11 @@ namespace Maux36.RimPsyche.Relationship
                 IntVec3 bedPosition = partnerBed.Position;
                 float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
                 if (distToBed <= runDistanceSquared
+                    && !partnerBed.IsForbidden(pawn) && !partnerBed.IsForbidden(partner)
                     && CanBothReach(bedPosition, pawn, partner)
                     && !MightBeSeen(all_pawns, bedPosition, pawn, sightDistSquared))
                 {
-                    partnerBedSpot = AvailableSpots(partnerBed, out tempPawnSpot, out tempPartnerSpot);
+                    partnerBedSpot = AvailableSpots(partnerBed, pawn, partner, out tempPawnSpot, out tempPartnerSpot);
                     if (partnerBedSpot == 2)
                     {
                         bed = partnerBed;
@@ -107,9 +109,10 @@ namespace Maux36.RimPsyche.Relationship
                         return false;
                     if (commonBed.OwnersForReading.Any(o => o != pawn && o != partner))
                         return false;
+                    if (commonBed.IsForbidden(pawn) || commonBed.IsForbidden(partner)) return false;
                     if (!CanBothReach(commonBed.Position, pawn, partner) || MightBeSeen(all_pawns, commonBed.Position, pawn, sightDistSquared))
                         return false;
-                    commonBedSpot = AvailableSpots(commonBed, out tempPawnSpot, out tempPartnerSpot);
+                    commonBedSpot = AvailableSpots(commonBed, pawn, partner, out tempPawnSpot, out tempPartnerSpot);
                     if (commonBedSpot > 0)
                     {
                         return true;
@@ -119,7 +122,7 @@ namespace Maux36.RimPsyche.Relationship
 
             if (tempBed != null)
             {
-                commonBedSpot = AvailableSpots(tempBed, out tempPawnSpot, out tempPartnerSpot); //The search may have tested other beds after this one.
+                commonBedSpot = AvailableSpots(tempBed, pawn, partner, out tempPawnSpot, out tempPartnerSpot); //The search may have tested other beds after this one.
                 if (commonBedSpot == 2)
                 {
                     bed = tempBed;
@@ -153,6 +156,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (!region.TryFindRandomCellInRegion(c => (c - position).LengthHorizontalSquared <= runDistanceSquared, out IntVec3 candidate))
                     continue;
                 if (!candidate.Standable(map)) continue;
+                if (candidate.IsForbidden(pawn) || candidate.IsForbidden(partner)) continue;
                 if (!map.pawnDestinationReservationManager.CanReserve(candidate, pawn)) continue;
                 var pawnDanger = candidate.GetDangerFor(pawn, map);
                 var partnerDanger = candidate.GetDangerFor(partner, map);
@@ -212,22 +216,21 @@ namespace Maux36.RimPsyche.Relationship
             }
             return bestCell;
         }
-        public static int AvailableSpots(Building_Bed bed, out int pawnSpot, out int partnerSpot) //0 or 1 or 2
+        public static int AvailableSpots(Building_Bed bed, Pawn pawn, Pawn partner, out int pawnSpot, out int partnerSpot) //0 or 1 or 2
         {
-            int AvailableSpots = 0;
-            pawnSpot = -1;
-            partnerSpot = -1;
+            bed.IsOwner(pawn, out int? pawnSlot);
+            bed.IsOwner(partner, out int? partnerSlot);
+            pawnSpot = pawnSlot ?? -1;
+            partnerSpot = partnerSlot ?? -1;
+            if (bed.Map.reservationManager.ReservationsReadOnly.Any(r => r.Target == bed && r.Claimant != pawn && r.Claimant != partner)) return 0; //Someone else is on their way to this bed
             for (int i = 0; i < bed.SleepingSlotsCount; i++)
             {
-                if (bed.GetCurOccupant(i) == null)
-                {
-                    AvailableSpots++;
-                    if (pawnSpot == -1) pawnSpot = i;
-                    else { partnerSpot = i; break; }
-                }
-                else return 0;
+                if (bed.GetCurOccupant(i) != null) return 0;
+                if (i == pawnSpot || i == partnerSpot) continue;
+                if (pawnSpot == -1) pawnSpot = i;
+                else if (partnerSpot == -1) partnerSpot = i;
             }
-            return AvailableSpots;
+            return pawnSpot != -1 && partnerSpot != -1 ? 2 : 1;
         }
         public static bool CanBothReach(IntVec3 position, Pawn pawn, Pawn partner)
         {
