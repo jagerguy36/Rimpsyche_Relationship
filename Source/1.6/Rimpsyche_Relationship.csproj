@@ -98,6 +98,7 @@
     <Compile Include="BedJoining\JobDriver\RPR_JobDriver_JoinInBedEntry.cs" />
     <Compile Include="BedJoining\JobDriver\RPR_JobDriver_JoinInBed.cs" />
     <Compile Include="BedJoining\JobGiver\RPR_JobGiver_GetRestJoinPartner.cs" />
+    <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HoopstoneTogether_JobDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_HorseshoesTogether_Jobdriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_WatchBuilding_BaseDriver.cs" />
     <Compile Include="RomanticActivity\Hangout\JoyDate\JobDrivers\RPR_PokerTogether_JobDriver.cs" />

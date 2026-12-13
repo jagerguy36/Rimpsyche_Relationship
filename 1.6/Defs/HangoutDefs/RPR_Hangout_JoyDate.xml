@@ -25,12 +25,13 @@
 
   <JobDef>
     <defName>RPR_HoopstoneTogether</defName>
-    <driverClass>Maux36.RimPsyche.Relationship.RPR_HorseshoesTogether_Jobdriver</driverClass>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_HoopstoneTogether_JobDriver</driverClass>
     <reportString>playing hoopstone together.</reportString>
     <joyKind>Gaming_Dexterity</joyKind>
     <joySkill>Shooting</joySkill>
     <joyXpPerTick>0.003</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>3</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -43,6 +44,7 @@
     <joySkill>Shooting</joySkill>
     <joyXpPerTick>0.003</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>3</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -55,6 +57,7 @@
     <joySkill>Intellectual</joySkill>
     <joyXpPerTick>0.0015</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>2</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -67,6 +70,7 @@
     <joySkill>Intellectual</joySkill>
     <joyXpPerTick>0.002</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>2</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -79,6 +83,7 @@
     <joySkill>Intellectual</joySkill>
     <joyXpPerTick>0.004</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>4</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -92,6 +97,7 @@
     <joySkill>Shooting</joySkill>
     <joyXpPerTick>0.004</joyXpPerTick>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>2</joyMaxParticipants>
     <taleOnCompletion>PlayedGame</taleOnCompletion>
   </JobDef>
@@ -102,6 +108,7 @@
     <reportString>skygazing together.</reportString>
     <joyKind>Meditative</joyKind>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
   </JobDef>
 
   <JobDef>
@@ -110,6 +117,7 @@
     <reportString>watching television together.</reportString>
     <joyKind>Television</joyKind>
     <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
     <joyMaxParticipants>8</joyMaxParticipants>
   </JobDef>
 </Defs>
