@@ -70,6 +70,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (ActivitiesOnCoolDown(initiator, recipient)) { Log.Message($"ActivityFail: ActivitiesOnCoolDown"); return false; }
             if (!CanEverDoActivitiesNow(initiator, recipient)) return false;
+            if (!initiator.CanReserve(recipient) || !recipient.CanReserve(initiator)) return false;
             return true;
         }
         public static bool PawnScheduleAlright(Pawn pawn)
