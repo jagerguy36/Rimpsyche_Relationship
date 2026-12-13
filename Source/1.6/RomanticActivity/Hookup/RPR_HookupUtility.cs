@@ -46,7 +46,7 @@ namespace Maux36.RimPsyche.Relationship
             var partnerBed = partner.ownership.OwnedBed;
             int pawnBedSpot = 0;
             int partnerBedSpot = 0;
-            if (pawnBed != null)
+            if (pawnBed?.Map == map)
             {
                 IntVec3 bedPosition = pawnBed.Position;
                 float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
@@ -64,7 +64,7 @@ namespace Maux36.RimPsyche.Relationship
                     }
                 }
             }
-            if (partnerBed != null)
+            if (partnerBed?.Map == map)
             {
                 IntVec3 bedPosition = partnerBed.Position;
                 float distToBed = (pawn.Position - bedPosition).LengthHorizontalSquared;
