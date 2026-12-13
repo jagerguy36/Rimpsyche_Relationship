@@ -46,19 +46,14 @@ namespace Maux36.RimPsyche.Relationship
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            Log.Message($"Very base TryMakePreToilReservations called by {pawn.LabelShort}. jobdef: {job.def.defName}");
-            pawn.compPsyche()?.TryClaimBusy(); //Should already be checked
-            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy()); // For jobs that ends before makeToil runs
-            Log.Message("a");
-            Log.Message($"Partner exists? {Partner != null}");
             if (!pawn.Reserve(Partner, job, 1, 0, null, errorOnFailed)) return false;
-            Log.Message("b");
             return TryMakeActivityReservations(errorOnFailed);
         }
         protected abstract bool TryMakeActivityReservations(bool errorOnFailed);
         protected virtual void SetupConditions() { }
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            pawn.compPsyche()?.TryClaimBusy();
             this.AddFinishAction((condition) => {
                 pawn.compPsyche()?.ReleaseBusy();
                 if (condition != JobCondition.Succeeded && PartnerDriver != null)

@@ -55,21 +55,13 @@ namespace Maux36.RimPsyche.Relationship
         }
     }
     //Busy while RJW's bed lovin runs.
-    [HarmonyPatch(typeof(JobDriver_JoinInBed), nameof(JobDriver_JoinInBed.TryMakePreToilReservations))]
-    public static class RJW_JobDriver_JoinInBed_TryMakePreToilReservations_Patch
-    {
-        public static void Postfix(bool __result, JobDriver_JoinInBed __instance)
-        {
-            if (!__result) return;
-            __instance.pawn.compPsyche()?.TryClaimBusy();
-            __instance.Partner.compPsyche()?.TryClaimBusy();
-        }
-    }
     [HarmonyPatch(typeof(JobDriver_JoinInBed), "MakeNewToils")]
     public static class RJW_JobDriver_JoinInBed_MakeNewToils_Patch
     {
         public static void Prefix(JobDriver_JoinInBed __instance)
         {
+            __instance.pawn.compPsyche()?.TryClaimBusy();
+            __instance.Partner.compPsyche()?.TryClaimBusy();
             __instance.AddFinishAction((condition) =>
             {
                 __instance.pawn.compPsyche()?.ReleaseBusy();

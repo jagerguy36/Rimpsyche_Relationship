@@ -20,12 +20,12 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (!pawn.Reserve(Partner, job, 1, 0, null, errorOnFailed)) return false;
             if (!pawn.Reserve(Bed, job, Bed.SleepingSlotsCount, 0, null, errorOnFailed)) return false;
-            pawn.compPsyche()?.TryClaimBusy();
-            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy());
             return true;
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            pawn.compPsyche()?.TryClaimBusy();
+            AddFinishAction(_ => pawn.compPsyche()?.ReleaseBusy());
             this.FailOnDespawnedOrNull(PartnerInd);
             this.FailOnDespawnedOrNull(BedInd);
             this.FailOnForbidden(BedInd);

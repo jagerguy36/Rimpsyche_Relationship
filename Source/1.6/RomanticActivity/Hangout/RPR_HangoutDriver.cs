@@ -23,6 +23,7 @@ namespace Maux36.RimPsyche.Relationship
         protected float chatIntervalTicks = 1000f;
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            pawn.compPsyche()?.TryClaimBusy();
             this.AddFinishAction((condition) => {
                 var pawnPsyche = pawn.compPsyche();
                 pawnPsyche?.ReleaseBusy();
