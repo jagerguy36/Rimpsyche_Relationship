@@ -35,8 +35,8 @@ namespace Maux36.RimPsyche.Relationship
             Job jobA = JobMaker.MakeJob(jobDef, b, cellA, center);
             Job jobB = JobMaker.MakeJob(jobDef, a, cellB, center);
 
-            b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
+            b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_MingleTogether_JobDriver aDriver) return false;
             if (b.jobs.curDriver is not RPR_MingleTogether_JobDriver bDriver) return false;
             //aDriver

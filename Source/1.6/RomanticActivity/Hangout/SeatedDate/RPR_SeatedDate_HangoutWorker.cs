@@ -119,7 +119,6 @@ namespace Maux36.RimPsyche.Relationship
             Job jobA = MakeSeatedJob(jobDef, b, spot1, table, itemA, countA);
             Job jobB = MakeSeatedJob(jobDef, a, spot2, table, itemB, countB);
 
-            // Recipient first — TryExecute runs inside the initiator's interaction tick.
             a.jobs.StartJob(jobA, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             b.jobs.StartJob(jobB, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_SeatedDate_JobDriver aDriver) return false;

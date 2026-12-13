@@ -53,7 +53,6 @@ namespace Maux36.RimPsyche.Relationship
                 jobB = JobMaker.MakeJob(jobDef, a, position);
             }
 
-            // Recipient first — TryExecute runs inside the initiator's interaction tick.
             a.jobs.StartJob(jobA, continued ? JobCondition.Succeeded : JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             b.jobs.StartJob(jobB, continued ? JobCondition.Succeeded : JobCondition.InterruptForced, null, resumeCurJobAfterwards: false, cancelBusyStances: true);
             if (a.jobs.curDriver is not RPR_HookupDriver aDriver) return false;
