@@ -265,7 +265,7 @@
       </li>
       <li>
         <label>uneventful date with {0}</label>
-        <description>We went on a date. It was fine, but there wasn't much of a spark.</description>
+        <description>We went on a date. It was fine, but nothing special.</description>
         <baseMoodEffect>1</baseMoodEffect>
       </li>
       <li>
@@ -436,7 +436,7 @@
     <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
     <stages>
       <li>
-        <label>killed my loved one</label>
+        <label>killed my date</label>
         <baseOpinionOffset>-40</baseOpinionOffset>
       </li>
     </stages>

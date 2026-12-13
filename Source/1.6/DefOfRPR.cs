@@ -15,7 +15,7 @@ namespace Maux36.RimPsyche.Relationship
         [MayRequireIdeology]
         public static PreceptDef Lovin_FreeApproved;
 
-        public static InteractionDef RPR_RomanticInteraction_DevolopCrush;
+        public static InteractionDef RPR_RomanticInteraction_DevelopCrush;
         public static InteractionDef RPR_RomanticInteraction_Glance;
         public static InteractionDef RPR_Interaction_FriendlyMoment;
         public static InteractionDef RPR_RomanticInteraction_StartFlirt;

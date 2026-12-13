@@ -142,7 +142,7 @@ namespace Maux36.RimPsyche.Relationship
                 new TableDataGetter<Pawn>("Steamy Factor", (Pawn p) => SteamyFactor(pawn)),
                 new TableDataGetter<Pawn>("Approach", (Pawn p) => RelationshipApproach(pawn, p)),
                 new TableDataGetter<Pawn>("Rom select", (Pawn p) => RPR_Utility.RomanceWorker.RandomSelectionWeight(pawn, p).ToString("F3")),
-                new TableDataGetter<Pawn>("Smitten select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_DevolopCrush.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
+                new TableDataGetter<Pawn>("Smitten select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_DevelopCrush.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("Flirt select", (Pawn p) => DefOfRPR.RPR_RomanticInteraction_StartFlirt.Worker.RandomSelectionWeight(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("sweet score", (Pawn p) => GetSweetScore(pawn, p).ToString("F3")),
                 new TableDataGetter<Pawn>("sweet success", (Pawn p) => GetSweetSuccessChance(pawn, p).ToString("F3")),

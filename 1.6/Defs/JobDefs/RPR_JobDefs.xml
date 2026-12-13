@@ -12,7 +12,7 @@
   <JobDef>
     <defName>RPR_JoinInBedLovin</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_JobDriver_JoinInBedLovin</driverClass>
-    <reportString>Lovin.</reportString>
+    <reportString>lovin'.</reportString>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
   </JobDef>

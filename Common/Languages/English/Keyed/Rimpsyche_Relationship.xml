@@ -36,7 +36,7 @@
   <RimpsycheRelationshipAllowPrisonerPrisoner>Allow prisoner-prisoner relationships</RimpsycheRelationshipAllowPrisonerPrisoner>
   <RimpsycheRelationshipAllowPrisonerPrisonerTooltip>If enabled, prisoners can develop romantic relationships with each other.</RimpsycheRelationshipAllowPrisonerPrisonerTooltip>
   <RimpsycheRelationshipAllowSlaveJoinInBed>Slaves can share a lover's bed</RimpsycheRelationshipAllowSlaveJoinInBed>
-  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>Slaves and free colonists can join each other in bed if they are lovefriends or closer.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
+  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>Slaves and free colonists can join each other in bed once they are a committed couple.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
 
   <RimpsycheRelationshipSectionModIntegration>Mod integration</RimpsycheRelationshipSectionModIntegration>
   <RimpsycheRelationshipRJWIntegrateSelection>Integrate RJW partner selection</RimpsycheRelationshipRJWIntegrateSelection>
@@ -52,7 +52,6 @@
   <RimpsycheRelationshipDefaultSettingTooltip>Reset all settings to their default values.</RimpsycheRelationshipDefaultSettingTooltip>
 
   <!-- Messages -->
-  <RPR_MessageCheated>{CHEATER_nameDef} cheated on {PARTNERS} with {NEWPARTNER_nameDef}.</RPR_MessageCheated>
   <RPR_MessageHangingOut>{PAWN1_nameDef} and {PAWN2_nameDef} are going to hang out.</RPR_MessageHangingOut>
   <RPR_MessageOnDate>{PAWN1_nameDef} and {PAWN2_nameDef} are going on a date.</RPR_MessageOnDate>
   <RPR_MingleFailed>{PAWN1_nameDef} and {PAWN2_nameDef} meant to spend time together as promised, but couldn't find anywhere to go.</RPR_MingleFailed>

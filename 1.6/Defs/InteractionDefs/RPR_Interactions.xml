@@ -2,7 +2,7 @@
 <Defs>
 
   <InteractionDef>
-    <defName>RPR_RomanticInteraction_DevolopCrush</defName>
+    <defName>RPR_RomanticInteraction_DevelopCrush</defName>
     <label>develop crush</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_DevelopCrush</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Smitten</symbol>
@@ -471,7 +471,7 @@
 
   <InteractionDef>
     <defName>RPR_RomanticInteraction_ShowAffection</defName>
-    <label>canoodle</label>
+    <label>show affection</label>
     <workerClass>Maux36.RimPsyche.Relationship.RPR_InteractionWorker_ShowAffection</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>
@@ -483,7 +483,7 @@
 
   <InteractionDef>
     <defName>RPR_RomanticInteraction_Affection</defName>
-    <label>canoodle</label>
+    <label>show affection</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>
@@ -503,7 +503,7 @@
 
   <InteractionDef>
     <defName>RPR_RomanticInteraction_AffectionStrained</defName>
-    <label>canoodle</label>
+    <label>show affection</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>
@@ -531,7 +531,7 @@
 
   <InteractionDef>
     <defName>RPR_RomanticInteraction_AffectionDate</defName>
-    <label>hangout</label>
+    <label>date</label>
     <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
     <symbol>Things/Mote/SpeechSymbols/RPR_Affection</symbol>
     <logRulesInitiator>

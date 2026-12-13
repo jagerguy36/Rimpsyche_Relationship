@@ -52,7 +52,7 @@
   <JobDef>
     <defName>RPR_GameOfUrTogether</defName>
     <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
-    <reportString>playing game of ur together.</reportString>
+    <reportString>playing the game of Ur together.</reportString>
     <joyKind>Gaming_Cerebral</joyKind>
     <joySkill>Intellectual</joySkill>
     <joyXpPerTick>0.0015</joyXpPerTick>
