@@ -55,7 +55,8 @@ namespace Maux36.RimPsyche.Relationship
             //Never accessed since save loaded
             if (relationship.crushEndTick == -1)
             {
-                var memories = pawn.needs.mood.thoughts.memories.Memories;
+                var memories = pawn.needs.mood?.thoughts.memories.Memories;
+                if (memories == null) return -1;
                 for (int i = 0; i < memories.Count; i++)
                 {
                     Thought_Memory thought_Memory = memories[i];
@@ -250,9 +251,10 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static float GetConvoScore(Pawn pawn, Pawn otherPawn, out int convoCount)
         {
-            var memories = pawn.needs.mood.thoughts.memories.Memories;
-            float convoOpinion = 0f;
             convoCount = 0;
+            var memories = pawn.needs.mood?.thoughts.memories.Memories;
+            if (memories == null) return 0f;
+            float convoOpinion = 0f;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];
@@ -268,7 +270,8 @@ namespace Maux36.RimPsyche.Relationship
         }
         public static float GetFlirtScore(Pawn pawn, Pawn otherPawn)
         {
-            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            var memories = pawn.needs.mood?.thoughts.memories.Memories;
+            if (memories == null) return 0f;
             float flirtedOpinion = 0f;
             for (int i = 0; i < memories.Count; i++)
             {
@@ -278,22 +281,23 @@ namespace Maux36.RimPsyche.Relationship
             }
             return flirtedOpinion * 0.05f; //0~3
         }
-        public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
-        {
-            int count = 0;
-            var memories = courter.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < memories.Count; i++)
-            {
-                Thought_Memory thought_Memory = memories[i];
-                if (thought_Memory.def == ThoughtDefOf.RebuffedMyRomanceAttempt && thought_Memory.otherPawn == shutdowner)
-                {
-                    count += 1;
-                }
-            }
-            if (count >= 3)
-                return true;
-            return false;
-        }
+        //public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
+        //{
+        //    int count = 0;
+        //    var memories = courter.needs.mood?.thoughts.memories.Memories;
+        //    if (memories == null) return false;
+        //    for (int i = 0; i < memories.Count; i++)
+        //    {
+        //        Thought_Memory thought_Memory = memories[i];
+        //        if (thought_Memory.def == ThoughtDefOf.RebuffedMyRomanceAttempt && thought_Memory.otherPawn == shutdowner)
+        //        {
+        //            count += 1;
+        //        }
+        //    }
+        //    if (count >= 3)
+        //        return true;
+        //    return false;
+        //}
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             initPsyche.Relationship.Notify_Flirted();

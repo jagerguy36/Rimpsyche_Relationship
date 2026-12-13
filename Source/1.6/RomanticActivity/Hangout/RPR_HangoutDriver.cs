@@ -212,10 +212,10 @@ namespace Maux36.RimPsyche.Relationship
             RecordInteraction(initStage, reciStage, closingPack);
             ThoughtDef opinionDef = hangoutKind == HangoutKind.Date ? DefOfRPR.RPR_HadDate : DefOfRPR.RPR_HadHangout;
             ThoughtDef moodDef = hangoutKind == HangoutKind.Date ? DefOfRPR.RPR_HadDateMood : DefOfRPR.RPR_HadHangoutMood;
-            pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, initStage), Partner);
-            Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, reciStage), pawn);
-            pawn.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, initStage), Partner);
-            Partner.needs.mood.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, reciStage), pawn);
+            pawn.needs.mood?.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, initStage), Partner);
+            Partner.needs.mood?.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(opinionDef, reciStage), pawn);
+            pawn.needs.mood?.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, initStage), Partner);
+            Partner.needs.mood?.thoughts.memories.TryGainMemory(ThoughtMaker.MakeThought(moodDef, reciStage), pawn);
             if (hangoutKind != HangoutKind.Friendly)
             {
                 //ROR dates: 0.02. 0 (bad) ~ 0.02 (perfect).
@@ -248,7 +248,8 @@ namespace Maux36.RimPsyche.Relationship
         private static readonly List<Thought_Memory> tmpBadDates = new();
         public static float CallOffChance(Pawn caller, Pawn other, int thisStage)
         {
-            var memories = caller.needs.mood.thoughts.memories.Memories;
+            var memories = caller.needs.mood?.thoughts.memories.Memories;
+            if (memories == null) return 0f;
             float strikes;
             var sweetheartRel = caller.relations.GetDirectRelation(DefOfRPR.RPR_Sweetheart, other);
             if (sweetheartRel != null) //Sweetheart branch
@@ -362,6 +363,7 @@ namespace Maux36.RimPsyche.Relationship
             base.ExposeData();
             Scribe_Values.Look(ref convoCount, "convoCount");
             Scribe_Values.Look(ref hangoutKind, "hangoutKind", HangoutKind.Friendly);
+            Scribe_Values.Look(ref chatIntervalTicks, "chatIntervalTicks", 1000f);
         }
     }
 }

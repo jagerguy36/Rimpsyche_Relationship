@@ -194,7 +194,7 @@ namespace Maux36.RimPsyche.Relationship
             if ((failLine < 1f && rand >= failLine) || (!isSweet && !RPR_LovinUtility.RecipientWillingForSteamy(initiator, recipient)))
             {
                 //A no right after a yes is gentle.
-                if (failureMode == 0)
+                if (failureMode == 0 && initiator.needs.mood != null)
                 {
                     var memories = initiator.needs.mood.thoughts.memories.Memories;
                     int newestAge = int.MaxValue;
