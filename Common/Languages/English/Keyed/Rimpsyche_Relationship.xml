@@ -10,9 +10,10 @@
   <RimpsycheRelationshipCasualNotification_Off>Off</RimpsycheRelationshipCasualNotification_Off>
   <RimpsycheRelationshipCasualNotification_Message>Message</RimpsycheRelationshipCasualNotification_Message>
   <RimpsycheRelationshipCasualNotification_Letter>Letter</RimpsycheRelationshipCasualNotification_Letter>
-  <RimpsycheRelationshipNotifyHangout>Notify about hangouts</RimpsycheRelationshipNotifyHangout>
+  <RimpsycheRelationshipActivityNotification>Activity notifications</RimpsycheRelationshipActivityNotification>
+  <RimpsycheRelationshipNotifyHangout>Hangouts</RimpsycheRelationshipNotifyHangout>
   <RimpsycheRelationshipNotifyHangoutTooltip>Shows a message when two friends go to hang out.</RimpsycheRelationshipNotifyHangoutTooltip>
-  <RimpsycheRelationshipNotifyDate>Notify about dates</RimpsycheRelationshipNotifyDate>
+  <RimpsycheRelationshipNotifyDate>Dates</RimpsycheRelationshipNotifyDate>
   <RimpsycheRelationshipNotifyDateTooltip>Shows a message when a couple or two sweethearts go on a date or hangout.</RimpsycheRelationshipNotifyDateTooltip>
 
   <RimpsycheRelationshipSectionHangouts>Hangouts</RimpsycheRelationshipSectionHangouts>
@@ -48,6 +49,8 @@
   <RimpsycheRelationshipHookupGenderDiff>Men take hookups more readily</RimpsycheRelationshipHookupGenderDiff>
   <RimpsycheRelationshipHookupGenderDiffTooltip>Men are more likely to accept a hookup.</RimpsycheRelationshipHookupGenderDiffTooltip>
 
+  <RimpsycheRelationshipDefaultMultiplier>(default: {0}x)</RimpsycheRelationshipDefaultMultiplier>
+  <RimpsycheRelationshipDefaultValue>(default: {0})</RimpsycheRelationshipDefaultValue>
   <RimpsycheRelationshipDefaultSetting>Reset to default</RimpsycheRelationshipDefaultSetting>
   <RimpsycheRelationshipDefaultSettingTooltip>Reset all settings to their default values.</RimpsycheRelationshipDefaultSettingTooltip>
 

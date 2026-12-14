@@ -10,9 +10,10 @@
   <RimpsycheRelationshipCasualNotification_Off>끄기</RimpsycheRelationshipCasualNotification_Off>
   <RimpsycheRelationshipCasualNotification_Message>메시지</RimpsycheRelationshipCasualNotification_Message>
   <RimpsycheRelationshipCasualNotification_Letter>편지</RimpsycheRelationshipCasualNotification_Letter>
-  <RimpsycheRelationshipNotifyHangout>친구와 시간을 보낼 때 알림</RimpsycheRelationshipNotifyHangout>
+  <RimpsycheRelationshipActivityNotification>활동 알림</RimpsycheRelationshipActivityNotification>
+  <RimpsycheRelationshipNotifyHangout>친구와 시간 보내기</RimpsycheRelationshipNotifyHangout>
   <RimpsycheRelationshipNotifyHangoutTooltip>친구끼리 함께 시간을 보내러 갈 때 메시지를 표시합니다.</RimpsycheRelationshipNotifyHangoutTooltip>
-  <RimpsycheRelationshipNotifyDate>데이트 알림</RimpsycheRelationshipNotifyDate>
+  <RimpsycheRelationshipNotifyDate>데이트</RimpsycheRelationshipNotifyDate>
   <RimpsycheRelationshipNotifyDateTooltip>로맨틱한 관계의 림들이 데이트를 하거나 함께 시간을 보내러 갈 때 메시지를 표시합니다.</RimpsycheRelationshipNotifyDateTooltip>
 
   <RimpsycheRelationshipSectionHangouts>친구 관계</RimpsycheRelationshipSectionHangouts>
@@ -48,6 +49,8 @@
   <RimpsycheRelationshipHookupGenderDiff>하룻밤 제안에 대한 성별 차이</RimpsycheRelationshipHookupGenderDiff>
   <RimpsycheRelationshipHookupGenderDiffTooltip>남성이 여성보다 하룻밤 제안을 받아들일 확률이 더 높습니다.</RimpsycheRelationshipHookupGenderDiffTooltip>
 
+  <RimpsycheRelationshipDefaultMultiplier>(기본값: {0}배)</RimpsycheRelationshipDefaultMultiplier>
+  <RimpsycheRelationshipDefaultValue>(기본값: {0})</RimpsycheRelationshipDefaultValue>
   <RimpsycheRelationshipDefaultSetting>기본값으로</RimpsycheRelationshipDefaultSetting>
   <RimpsycheRelationshipDefaultSettingTooltip>모든 설정을 기본값으로 되돌립니다.</RimpsycheRelationshipDefaultSettingTooltip>
 

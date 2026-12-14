@@ -10,12 +10,17 @@ namespace Maux36.RimPsyche.Relationship
         public static bool RPR_NotifyHangout = false;
         public static bool RPR_NotifyDate = false;
 
-        public static bool RPR_UseFriendlyHangout = true;
-        public static float RPR_FriendlyHangoutChance = 1f;
+        //Slider defaults. Also shown in the settings menu.
+        public const float FriendlyHangoutChanceDefault = 1f;
+        public const float FlirtChanceDefault = 1f;
+        public const float DistantPartnersFindOutChanceDefault = 0.25f;
 
-        public static float RPR_FlirtChance = 1f;
+        public static bool RPR_UseFriendlyHangout = true;
+        public static float RPR_FriendlyHangoutChance = FriendlyHangoutChanceDefault;
+
+        public static float RPR_FlirtChance = FlirtChanceDefault;
         public static bool RPR_HookupGenderDiff = true;
-        public static float RPR_DistantPartnersFindOutChance = 0.25f;
+        public static float RPR_DistantPartnersFindOutChance = DistantPartnersFindOutChanceDefault;
         public static bool RPR_RomanceJoinSooner = true;
 
         public static bool RPR_AllowRelationColonistPrisoner = false;
@@ -35,10 +40,10 @@ namespace Maux36.RimPsyche.Relationship
             Scribe_Values.Look(ref RPR_NotifyHangout, "RPR_NotifyHangout", false);
             Scribe_Values.Look(ref RPR_NotifyDate, "RPR_NotifyDate", false);
             Scribe_Values.Look(ref RPR_UseFriendlyHangout, "RPR_UseFriendlyHangout", true);
-            Scribe_Values.Look(ref RPR_FriendlyHangoutChance, "RPR_FriendlyHangoutChance", 1f);
-            Scribe_Values.Look(ref RPR_FlirtChance, "RPR_FlirtChance", 1f);
+            Scribe_Values.Look(ref RPR_FriendlyHangoutChance, "RPR_FriendlyHangoutChance", FriendlyHangoutChanceDefault);
+            Scribe_Values.Look(ref RPR_FlirtChance, "RPR_FlirtChance", FlirtChanceDefault);
             Scribe_Values.Look(ref RPR_HookupGenderDiff, "RPR_HookupGenderDiff", true);
-            Scribe_Values.Look(ref RPR_DistantPartnersFindOutChance, "RPR_DistantPartnersFindOutChance", 0.25f);
+            Scribe_Values.Look(ref RPR_DistantPartnersFindOutChance, "RPR_DistantPartnersFindOutChance", DistantPartnersFindOutChanceDefault);
             Scribe_Values.Look(ref RPR_RomanceJoinSooner, "RPR_RomanceJoinSooner", true);
             Scribe_Values.Look(ref RPR_AllowRelationColonistPrisoner, "RPR_AllowRelationColonistPrisoner", false);
             Scribe_Values.Look(ref RPR_AllowRelationPrisonerPrisoner, "RPR_AllowRelationPrisonerPrisoner", false);

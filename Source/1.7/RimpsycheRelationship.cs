@@ -41,6 +41,8 @@ namespace Maux36.RimPsyche.Relationship
         private static Vector2 scrollPosition = Vector2.zero;
         private static float totalContentHeight = 900f;
         private const float ScrollBarWidthMargin = 18f;
+        private const float TopMargin = 12f;
+        private const float ColumnGap = 24f;
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
@@ -50,66 +52,101 @@ namespace Maux36.RimPsyche.Relationship
             var scrollViewTotal = new Rect(0f, 0f, outerRect.width - (scrollBarVisible ? ScrollBarWidthMargin : 0f), totalContentHeight);
             Widgets.BeginScrollView(outerRect, ref scrollPosition, scrollViewTotal);
 
+            float columnWidth = (scrollViewTotal.width - ColumnGap) / 2f;
+
+            //=====Notifications: casual relations | hangouts and dates=====
             var listing_Standard = new Listing_Standard();
-            listing_Standard.Begin(new Rect(0f, 0f, scrollViewTotal.width, 9999f));
-            listing_Standard.Gap(12f);
+            listing_Standard.Begin(new Rect(0f, TopMargin, scrollViewTotal.width, 9999f));
 
             //Notifications
             listing_Standard.Label("RimpsycheRelationshipSectionNotifications".Translate());
             listing_Standard.GapLine(6f);
             listing_Standard.Gap(6f);
-            listing_Standard.Label("RimpsycheRelationshipCasualNotification".Translate(), tooltip: "RimpsycheRelationshipCasualNotificationTooltip".Translate());
-            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Off".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Off, 12f))
+            float y = TopMargin + listing_Standard.CurHeight;
+            listing_Standard.End();
+
+            var leftColumn = new Listing_Standard();
+            leftColumn.Begin(new Rect(0f, y, columnWidth, 9999f));
+            leftColumn.Label("RimpsycheRelationshipCasualNotification".Translate(), tooltip: "RimpsycheRelationshipCasualNotificationTooltip".Translate());
+            if (leftColumn.RadioButton("RimpsycheRelationshipCasualNotification_Off".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Off, 12f))
                 RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Off;
-            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Message".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Message, 12f))
+            if (leftColumn.RadioButton("RimpsycheRelationshipCasualNotification_Message".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Message, 12f))
                 RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Message;
-            if (listing_Standard.RadioButton("RimpsycheRelationshipCasualNotification_Letter".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Letter, 12f))
+            if (leftColumn.RadioButton("RimpsycheRelationshipCasualNotification_Letter".Translate(), RimpsycheRelationshipSettings.RPR_CasualNotification == CasualNotificationMode.Letter, 12f))
                 RimpsycheRelationshipSettings.RPR_CasualNotification = CasualNotificationMode.Letter;
-            listing_Standard.Gap(6f);
-            listing_Standard.CheckboxLabeled("RimpsycheRelationshipNotifyHangout".Translate(), ref RimpsycheRelationshipSettings.RPR_NotifyHangout, "RimpsycheRelationshipNotifyHangoutTooltip".Translate());
-            listing_Standard.Gap(6f);
-            listing_Standard.CheckboxLabeled("RimpsycheRelationshipNotifyDate".Translate(), ref RimpsycheRelationshipSettings.RPR_NotifyDate, "RimpsycheRelationshipNotifyDateTooltip".Translate());
-            listing_Standard.Gap(18f);
+            float leftHeight = leftColumn.CurHeight;
+            leftColumn.End();
+
+            var rightColumn = new Listing_Standard();
+            rightColumn.Begin(new Rect(columnWidth + ColumnGap, y, columnWidth, 9999f));
+            rightColumn.Label("RimpsycheRelationshipActivityNotification".Translate());
+            rightColumn.CheckboxLabeled("RimpsycheRelationshipNotifyHangout".Translate(), ref RimpsycheRelationshipSettings.RPR_NotifyHangout, "RimpsycheRelationshipNotifyHangoutTooltip".Translate());
+            rightColumn.Gap(6f);
+            rightColumn.CheckboxLabeled("RimpsycheRelationshipNotifyDate".Translate(), ref RimpsycheRelationshipSettings.RPR_NotifyDate, "RimpsycheRelationshipNotifyDateTooltip".Translate());
+            float rightHeight = rightColumn.CurHeight;
+            rightColumn.End();
+            y += Mathf.Max(leftHeight, rightHeight) + 18f;
+
+            //=====Hangouts | Romance=====
+            leftColumn = new Listing_Standard();
+            leftColumn.Begin(new Rect(0f, y, columnWidth, 9999f));
 
             //Hangouts
-            listing_Standard.Label("RimpsycheRelationshipSectionHangouts".Translate());
-            listing_Standard.GapLine(6f);
-            listing_Standard.Gap(6f);
-            listing_Standard.CheckboxLabeled("RimpsycheRelationshipUseFriendlyHangout".Translate(), ref RimpsycheRelationshipSettings.RPR_UseFriendlyHangout, "RimpsycheRelationshipUseFriendlyHangoutTooltip".Translate());
-            listing_Standard.Gap(6f);
+            leftColumn.Label("RimpsycheRelationshipSectionHangouts".Translate());
+            leftColumn.GapLine(6f);
+            leftColumn.Gap(6f);
+            leftColumn.CheckboxLabeled("RimpsycheRelationshipUseFriendlyHangout".Translate(), ref RimpsycheRelationshipSettings.RPR_UseFriendlyHangout, "RimpsycheRelationshipUseFriendlyHangoutTooltip".Translate());
+            leftColumn.Gap(6f);
             if (RimpsycheRelationshipSettings.RPR_UseFriendlyHangout)
             {
-                RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance = Mathf.Round(listing_Standard.SliderLabeled("RimpsycheRelationshipFriendlyHangoutChance".Translate(RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance.ToString("0.0")), RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance, 1f, 5f, tooltip: "RimpsycheRelationshipFriendlyHangoutChanceTooltip".Translate()) * 10f) / 10f;
+                leftColumn.Label("RimpsycheRelationshipFriendlyHangoutChance".Translate(RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance.ToString("0.0")) + " " + "RimpsycheRelationshipDefaultMultiplier".Translate(RimpsycheRelationshipSettings.FriendlyHangoutChanceDefault.ToString("0.0")).Colorize(Color.grey), tooltip: "RimpsycheRelationshipFriendlyHangoutChanceTooltip".Translate());
+                RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance = Mathf.Round(leftColumn.Slider(RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance, 1f, 5f) * 10f) / 10f;
             }
             else
             {
                 GUI.color = Color.grey;
-                listing_Standard.Label("RimpsycheRelationshipFriendlyHangoutChance".Translate(RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance.ToString("0.0")), tooltip: "RimpsycheRelationshipFriendlyHangoutChanceTooltip".Translate());
+                leftColumn.Label("RimpsycheRelationshipFriendlyHangoutChance".Translate(RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance.ToString("0.0")) + " " + "RimpsycheRelationshipDefaultMultiplier".Translate(RimpsycheRelationshipSettings.FriendlyHangoutChanceDefault.ToString("0.0")).Colorize(Color.grey), tooltip: "RimpsycheRelationshipFriendlyHangoutChanceTooltip".Translate());
                 GUI.color = oldColor;
             }
-            listing_Standard.Gap(18f);
+            leftColumn.Gap(18f);
+
+            leftHeight = leftColumn.CurHeight;
+            leftColumn.End();
+
+            rightColumn = new Listing_Standard();
+            rightColumn.Begin(new Rect(columnWidth + ColumnGap, y, columnWidth, 9999f));
 
             //Romance
-            listing_Standard.Label("RimpsycheRelationshipSectionRomance".Translate());
-            listing_Standard.GapLine(6f);
-            listing_Standard.Gap(6f);
-            RimpsycheRelationshipSettings.RPR_FlirtChance = Mathf.Round(listing_Standard.SliderLabeled("RimpsycheRelationshipFlirtChance".Translate(RimpsycheRelationshipSettings.RPR_FlirtChance.ToString("0.0")), RimpsycheRelationshipSettings.RPR_FlirtChance, 0.5f, 2f, tooltip: "RimpsycheRelationshipFlirtChanceTooltip".Translate()) * 10f) / 10f;
-            listing_Standard.Gap(6f);
-            listing_Standard.CheckboxLabeled("RimpsycheRelationshipHookupGenderDiff".Translate(), ref RimpsycheRelationshipSettings.RPR_HookupGenderDiff, "RimpsycheRelationshipHookupGenderDiffTooltip".Translate());
-            listing_Standard.Gap(6f);
+            rightColumn.Label("RimpsycheRelationshipSectionRomance".Translate());
+            rightColumn.GapLine(6f);
+            rightColumn.Gap(6f);
+            rightColumn.Label("RimpsycheRelationshipFlirtChance".Translate(RimpsycheRelationshipSettings.RPR_FlirtChance.ToString("0.0")) + " " + "RimpsycheRelationshipDefaultMultiplier".Translate(RimpsycheRelationshipSettings.FlirtChanceDefault.ToString("0.0")).Colorize(Color.grey), tooltip: "RimpsycheRelationshipFlirtChanceTooltip".Translate());
+            RimpsycheRelationshipSettings.RPR_FlirtChance = Mathf.Round(rightColumn.Slider(RimpsycheRelationshipSettings.RPR_FlirtChance, 0.5f, 2f) * 10f) / 10f;
+            rightColumn.Gap(6f);
+            rightColumn.CheckboxLabeled("RimpsycheRelationshipHookupGenderDiff".Translate(), ref RimpsycheRelationshipSettings.RPR_HookupGenderDiff, "RimpsycheRelationshipHookupGenderDiffTooltip".Translate());
+            rightColumn.Gap(6f);
             if (WBRLoaded)
             {
                 GUI.color = Color.grey;
-                listing_Standard.Label("RimpsycheRelationshipDistantPartnersFindOutChance".Translate(0.25f.ToStringPercent()), tooltip: "RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip".Translate()); //WBR's fixed chance.
+                rightColumn.Label("RimpsycheRelationshipDistantPartnersFindOutChance".Translate(0.25f.ToStringPercent()), tooltip: "RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip".Translate()); //WBR's fixed chance.
                 GUI.color = oldColor;
             }
             else
             {
-                RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance = Mathf.Round(listing_Standard.SliderLabeled("RimpsycheRelationshipDistantPartnersFindOutChance".Translate(RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance.ToStringPercent()), RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance, 0f, 1f, tooltip: "RimpsycheRelationshipDistantPartnersFindOutChanceTooltip".Translate()) * 100f) / 100f;
+                rightColumn.Label("RimpsycheRelationshipDistantPartnersFindOutChance".Translate(RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance.ToStringPercent()) + " " + "RimpsycheRelationshipDefaultValue".Translate(RimpsycheRelationshipSettings.DistantPartnersFindOutChanceDefault.ToStringPercent()).Colorize(Color.grey), tooltip: "RimpsycheRelationshipDistantPartnersFindOutChanceTooltip".Translate());
+                RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance = Mathf.Round(rightColumn.Slider(RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance, 0f, 1f) * 100f) / 100f;
             }
-            listing_Standard.Gap(6f);
-            listing_Standard.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
-            listing_Standard.Gap(18f);
+            rightColumn.Gap(6f);
+            rightColumn.CheckboxLabeled("RimpsycheRelationshipRomanceJoinSooner".Translate(), ref RimpsycheRelationshipSettings.RPR_RomanceJoinSooner, "RimpsycheRelationshipRomanceJoinSoonerTooltip".Translate());
+            rightColumn.Gap(18f);
+
+            rightHeight = rightColumn.CurHeight;
+            rightColumn.End();
+            y += Mathf.Max(leftHeight, rightHeight);
+
+            //=====Full width=====
+            listing_Standard = new Listing_Standard();
+            listing_Standard.Begin(new Rect(0f, y, scrollViewTotal.width, 9999f));
 
             //Prisoners and slaves
             listing_Standard.Label("RimpsycheRelationshipSectionPrisonersSlaves".Translate());
@@ -162,13 +199,13 @@ namespace Maux36.RimPsyche.Relationship
                 RimpsycheRelationshipSettings.RPR_NotifyHangout = false;
                 RimpsycheRelationshipSettings.RPR_NotifyDate = false;
                 RimpsycheRelationshipSettings.RPR_UseFriendlyHangout = true;
-                RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance = 1f;
-                RimpsycheRelationshipSettings.RPR_FlirtChance = 1f;
-                RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance = 0.25f;
+                RimpsycheRelationshipSettings.RPR_FriendlyHangoutChance = RimpsycheRelationshipSettings.FriendlyHangoutChanceDefault;
+                RimpsycheRelationshipSettings.RPR_FlirtChance = RimpsycheRelationshipSettings.FlirtChanceDefault;
+                RimpsycheRelationshipSettings.RPR_DistantPartnersFindOutChance = RimpsycheRelationshipSettings.DistantPartnersFindOutChanceDefault;
             }
             listing_Standard.Gap(12f);
 
-            totalContentHeight = listing_Standard.CurHeight;
+            totalContentHeight = y + listing_Standard.CurHeight;
             listing_Standard.End();
             Widgets.EndScrollView();
         }
