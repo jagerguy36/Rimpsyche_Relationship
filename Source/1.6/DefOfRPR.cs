@@ -63,6 +63,7 @@ namespace Maux36.RimPsyche.Relationship
         public static RulePackDef Sentence_RimpsycheRelationship_SweetheartEndedRecipient;
         public static RulePackDef Sentence_RimpsycheRelationship_BecameSweethearts;
         public static RulePackDef Sentence_RimpsycheRelationship_StartedDating;
+        public static RulePackDef Sentence_RimpsycheRelationship_CutShort;
         public static RulePackDef Sentence_RimpsycheRelationship_FriendlyReaction;
         public static RulePackDef Sentence_RimpsycheRelationship_FriendlyReactionTogether;
         public static RulePackDef Sentence_RimpsycheRelationship_HangoutAccept;

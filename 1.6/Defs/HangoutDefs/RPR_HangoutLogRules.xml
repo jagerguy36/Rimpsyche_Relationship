@@ -199,6 +199,16 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_CutShort</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->But it was cut short.</li>
+        <li>sent->But they had to stop early.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_FriendlyReaction</defName>
     <rulePack>
       <rulesStrings>

@@ -39,8 +39,7 @@ namespace Maux36.RimPsyche.Relationship
         {
             Need_Joy initJoy = initiator.needs.joy;
             Need_Joy reciJoy = recipient.needs.joy;
-            if (initJoy == null || reciJoy == null) return 0f;
-            if (initJoy.CurLevel >= 0.80f || reciJoy.CurLevel >= 0.80f) return 0.1f;
+            if (initJoy == null || reciJoy == null || initJoy.CurLevel >= 0.80f || reciJoy.CurLevel >= 0.80f) return 0.1f;
             return 1f;
         }
 
@@ -91,8 +90,10 @@ namespace Maux36.RimPsyche.Relationship
                     //aDriver
                     aDriver.hangoutKind = hangoutKind;
                     aDriver.isInitiator = true;
+                    aDriver.activityName = result.job.defName;
                     //bDriver
                     bDriver.hangoutKind = hangoutKind;
+                    bDriver.activityName = result.job.defName;
                     RPR_InteractionUtility.SendHangoutMessage(a, b, hangoutKind);
                     return true;
                 }

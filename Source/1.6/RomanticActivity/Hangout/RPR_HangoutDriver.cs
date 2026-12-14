@@ -36,6 +36,12 @@ namespace Maux36.RimPsyche.Relationship
                     if (hangoutKind == HangoutKind.Date) relationship?.Notify_DateWith(Partner);
                     else relationship?.Notify_Hangout();
                     HangoutTimeSpent(pawn, Partner, Mathf.Clamp01((Find.TickManager.TicksGame - activityStartTick) / (float)durationTicks), hangoutKind);
+                    //Cut short: only the pawn whose job ended first logs it
+                    if (condition != JobCondition.Succeeded && !outcomeHandled && !partnerJobKilled && !skipLog && HangoutDef != null)
+                    {
+                        List<RulePackDef> sentencePacks = new List<RulePackDef> { DefOfRPR.Sentence_RimpsycheRelationship_CutShort };
+                        Find.PlayLog.Add(new LogEntry_RPR_HangoutLog(HangoutDef, pawn, Partner, activityName, hangoutKind, 0, 0, sentencePacks));
+                    }
                 }
             });
             this.FailOnDespawnedOrNull(PartnerInd);

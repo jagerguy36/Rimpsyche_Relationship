@@ -129,6 +129,11 @@
     <li>sent->둘은 데이트하는 사이가 됨.</li>
   </Sentence_RimpsycheRelationship_StartedDating.rulePack.rulesStrings>
 
+  <Sentence_RimpsycheRelationship_CutShort.rulePack.rulesStrings>
+    <li>sent->하지만 도중에 그만두게 됨.</li>
+    <li>sent->하지만 끝까지 함께하지 못함.</li>
+  </Sentence_RimpsycheRelationship_CutShort.rulePack.rulesStrings>
+
   <Sentence_RimpsycheRelationship_FriendlyReaction.rulePack.rulesStrings>
     <li>sent(STAGE==0)->[SELF_nameDef](은)는 딱히 할 말을 찾지 못함.</li>
     <li>sent(STAGE==0)->[SELF_nameDef](은)는 조금 어색하다고 느낌.</li>
