@@ -10,5 +10,6 @@
 		<li IfModActive="LovelyDovey.Sex.WithEuterpe">Mods/Intimacy/Common</li>
 		<li IfModActive="telardo.RomanceOnTheRim">Mods/ROR/1.6</li>
 		<li IfModActive="divineDerivative.Romance">Mods/WBR/1.6</li>
+		<li IfModActive="Maux36.Rimpsyche.Disposition">Mods/Disposition/1.6</li>
 	</v1.6>
 </loadFolders>

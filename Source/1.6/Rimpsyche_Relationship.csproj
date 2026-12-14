@@ -72,6 +72,8 @@
     <Compile Include="HarmonyPatches\CorePatches\ConversationHook.cs" />
     <Compile Include="HarmonyPatches\InteractionPatches\InteractionWorker_MarriageProposal_PregnancyHediff_Patch.cs" />
     <Compile Include="HarmonyPatches\InteractionPatches\Pawn_InteractionsTracker_TryInteractRandomly_Patch.cs" />
+    <Compile Include="HarmonyPatches\MiscModPatches\Disposition_ExistingLovePartnersId_Patch.cs" />
+    <Compile Include="HarmonyPatches\MiscModPatches\Hospitality_TryInteractRandomly_Patch.cs" />
     <Compile Include="HarmonyPatches\SexualityTakeoverPatches\Pawn_RelationsTracker_GainedOrLostDirectRelation_Patch.cs" />
     <Compile Include="HarmonyPatches\QuestPart_PawnJoinOffer_QuestPartTick_Patch.cs" />
     <Compile Include="HarmonyPatches\CorePatches\Pawn_RelationshipTracker_DissolveCasualRelation_Patch.cs" />

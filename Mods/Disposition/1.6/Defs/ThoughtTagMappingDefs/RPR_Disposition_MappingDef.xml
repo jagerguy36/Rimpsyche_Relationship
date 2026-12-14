@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Disposition.ThoughtTagMappingDef>
+    <defName>RPR_map_Relationship</defName>
+    <label>Rimpsyche - Relationship</label>
+    <thoughtMaps>
+      <li>
+        <tag>Tag_Empathy_Loved</tag>
+        <defNames>
+          <li>RPR_MySweetheartDied</li>
+          <li>RPR_MyDateDied</li>
+          <li>RPR_MyBoyfriendDied</li>
+          <li>RPR_MyGirlfriendDied</li>
+        </defNames>
+      </li>
+      <li>
+        <tag>Tag_Worry_Loved</tag>
+        <defNames>
+          <li>RPR_MySweetheartLostM</li>
+          <li>RPR_MySweetheartLostF</li>
+          <li>RPR_MyDateLostM</li>
+          <li>RPR_MyDateLostF</li>
+          <li>RPR_MyBoyfriendLost</li>
+          <li>RPR_MyGirlfriendLost</li>
+        </defNames>
+      </li>
+      <li>
+        <tag>Tag_Harmed_Loved</tag>
+        <defNames>
+          <li>RPR_KilledMySweetheart</li>
+          <li>RPR_KilledMyDate</li>
+          <li>RPR_KilledMyLovefriend</li>
+        </defNames>
+      </li>
+      <li>
+        <tag>Tag_Loved</tag>
+        <defNames>
+          <li>RPR_AffectionateMoment</li>
+          <li>RPR_AffectionateMomentMood</li>
+          <li>RPR_DateChoseSomeoneElse</li>
+          <li>RPR_DateChoseSomeoneElseMood</li>
+          <li>RPR_MoveInDeclined</li>
+        </defNames>
+      </li>
+    </thoughtMaps>
+    <!-- thoughtMaps only covers the first stage, so thoughts with more stages go here -->
+    <stageThoughtMaps>
+      <li>
+        <defName>RPR_HadDate</defName>
+        <stageTags>
+          <li>Tag_Loved</li> <!--awkward-->
+          <li>Tag_Loved</li> <!--uneventful-->
+          <li>Tag_Loved</li> <!--pleasant-->
+          <li>Tag_Loved</li> <!--lovely-->
+          <li>Tag_Loved</li> <!--wonderful-->
+        </stageTags>
+      </li>
+      <li>
+        <defName>RPR_HadDateMood</defName>
+        <stageTags>
+          <li>Tag_Loved</li> <!--awkward-->
+          <li>Tag_Loved</li> <!--uneventful-->
+          <li>Tag_Loved</li> <!--pleasant-->
+          <li>Tag_Loved</li> <!--lovely-->
+          <li>Tag_Loved</li> <!--wonderful-->
+        </stageTags>
+      </li>
+      <li>
+        <defName>RPR_HadHangout</defName>
+        <stageTags>
+          <li>Tag_Gathering</li> <!--awkward-->
+          <li>Tag_Gathering</li> <!--pleasant-->
+          <li>Tag_Gathering</li> <!--great-->
+          <li>Tag_Gathering</li> <!--special-->
+          <li>Tag_Gathering</li> <!--unforgettable-->
+        </stageTags>
+      </li>
+      <li>
+        <defName>RPR_HadHangoutMood</defName>
+        <stageTags>
+          <li>Tag_Gathering</li> <!--awkward-->
+          <li>Tag_Gathering</li> <!--pleasant-->
+          <li>Tag_Gathering</li> <!--great-->
+          <li>Tag_Gathering</li> <!--special-->
+          <li>Tag_Gathering</li> <!--unforgettable-->
+        </stageTags>
+      </li>
+      <li>
+        <defName>Affair</defName>
+        <stageTags>
+          <li>Tag_Loved</li> <!--vanilla-->
+          <li>Tag_Loved</li> <!--seeing someone else (added by RPR_ThoughtPatches)-->
+        </stageTags>
+      </li>
+      <li>
+        <defName>SharedBed</defName>
+        <stageTags>
+          <li>Tag_Decency</li> <!--vanilla-->
+          <li>Tag_Decency</li> <!--moving too fast (added by RPR_ThoughtPatches)-->
+        </stageTags>
+      </li>
+    </stageThoughtMaps>
+  </Maux36.RimPsyche.Disposition.ThoughtTagMappingDef>
+</Defs>
