@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <Maux36.RimPsyche.RimpsycheStringListDef>
+    <defName>RPR_ActivityAllowedDutyDefs</defName>
+    <strings>
+      <li>Relax</li>
+    </strings>
+  </Maux36.RimPsyche.RimpsycheStringListDef>
+
+</Defs>

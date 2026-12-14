@@ -1,0 +1,459 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ThoughtDef>
+    <defName>RPR_Smitten</defName>
+    <thoughtClass>Maux36.RimPsyche.Relationship.Thought_MemorySocial_Crush</thoughtClass>
+    <durationDays>10</durationDays>
+    <stackLimit>1</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>smitten</label>
+        <baseOpinionOffset>15</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_Initiator</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>accepted my flirt</label>
+        <baseOpinionOffset>8</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedWith_InitiatorMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_InitiatorMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>successful flirt with {0}</label>
+        <description>I flirted with someone, and it went well. That was exciting.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_CaughtMyEye</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>3</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>caught my eye</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FriendlyMoment</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+    </nullifyingTraits>
+    <durationDays>2</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>friendly moment</label>
+        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_Recipient</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>8</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>flirted with me</label>
+        <baseOpinionOffset>4</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedWith_RecipientMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedWith_RecipientMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>pleasant flirt from {0}</label>
+        <description>Someone flirted with me, and I enjoyed it. It felt nice to be noticed.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_Initiator</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>5</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>rejected my flirt</label>
+        <baseOpinionOffset>-4</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedFailed_InitiatorMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_InitiatorMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>flirt rejected by {0}</label>
+        <description>I flirted with someone, but they weren't interested. That's embarrassing.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_Recipient</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>5</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.3</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>made an unwanted flirt</label>
+        <baseOpinionOffset>-6</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedFailed_RecipientMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_FlirtedFailed_RecipientMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>unwanted flirt from {0}</label>
+        <description>Someone flirted with me, but I wasn't interested. That was awkward.</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_AffectionateMoment</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>3</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>affectionate moment</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_AffectionateMomentMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_AffectionateMomentMood</defName>
+    <durationDays>1</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>affectionate moment</label>
+        <description>We shared a tender moment. It's nice to feel close to someone.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_HadDate</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>10</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>4</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stagesStack>true</stagesStack>
+    <stages>
+      <li>
+        <label>awkward date with {0}</label>
+        <baseOpinionOffset>-2</baseOpinionOffset>
+      </li>
+      <li>
+        <label>uneventful date with {0}</label>
+        <baseOpinionOffset>1</baseOpinionOffset>
+      </li>
+      <li>
+        <label>pleasant date with {0}</label>
+        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+      <li>
+        <label>lovely date with {0}</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+      <li>
+        <label>wonderful date with {0}</label>
+        <baseOpinionOffset>5</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_HadDateMood</defName>
+    <durationDays>3</durationDays>
+    <stackLimit>10</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+    <stagesStack>true</stagesStack>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>awkward date with {0}</label>
+        <description>We went on a date, but we just didn't quite connect.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+      <li>
+        <label>uneventful date with {0}</label>
+        <description>We went on a date. It was fine, but nothing special.</description>
+        <baseMoodEffect>1</baseMoodEffect>
+      </li>
+      <li>
+        <label>pleasant date with {0}</label>
+        <description>We went on a date and I really enjoyed the company.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+      <li>
+        <label>lovely date with {0}</label>
+        <description>We went on a date and everything felt easy. I'd love to do it again.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+      <li>
+        <label>wonderful date with {0}</label>
+        <description>We went on a date and everything just felt right. I can't stop thinking about it.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_HadHangout</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>8</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>4</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.5</stackedEffectMultiplier>
+    <stagesStack>true</stagesStack>
+    <stages>
+      <li>
+        <label>awkward hangout with {0}</label>
+        <baseOpinionOffset>-1</baseOpinionOffset>
+      </li>
+      <li>
+        <label>pleasant hangout with {0}</label>
+        <baseOpinionOffset>1</baseOpinionOffset>
+      </li>
+      <li>
+        <label>great hangout with {0}</label>
+        <baseOpinionOffset>2</baseOpinionOffset>
+      </li>
+      <li>
+        <label>special hangout with {0}</label>
+        <baseOpinionOffset>3</baseOpinionOffset>
+      </li>
+      <li>
+        <label>unforgettable hangout with {0}</label>
+        <baseOpinionOffset>4</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_HadHangoutMood</defName>
+    <durationDays>2</durationDays>
+    <stackLimit>10</stackLimit>
+    <stackLimitForSameOtherPawn>2</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+    <stagesStack>true</stagesStack>
+    <stages>
+      <li>
+        <label>awkward hangout with {0}</label>
+        <description>We hung out, but it felt forced. Maybe we just don't have much in common.</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+      <li>
+        <label>pleasant hangout with {0}</label>
+        <description>We hung out for a while. It was nice to have the company.</description>
+        <baseMoodEffect>1</baseMoodEffect>
+      </li>
+      <li>
+        <label>great hangout with {0}</label>
+        <description>We hung out and had a really good time. I'm glad we did it.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+      <li>
+        <label>special hangout with {0}</label>
+        <description>We hung out and the time just flew by. I keep smiling when I think about it.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+      <li>
+        <label>unforgettable hangout with {0}</label>
+        <description>We hung out and it felt like we'd known each other forever. I can't wait to do it again.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_DateChoseSomeoneElse</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>20</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>let me down</label>
+        <baseOpinionOffset>-12</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_DateChoseSomeoneElseMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_DateChoseSomeoneElseMood</defName>
+    <durationDays>5.0</durationDays>
+    <stackLimit>2</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>disappointed by {0}</label>
+        <description>I thought we were going somewhere. I guess not.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_WentNowhere</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>60</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>went nowhere</label>
+        <baseOpinionOffset>-1</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_MoveInDeclined</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>10</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>wasn't ready to move in</label>
+        <baseOpinionOffset>-3</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMySweetheart</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my sweetheart</label>
+        <baseOpinionOffset>-30</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMyDate</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my date</label>
+        <baseOpinionOffset>-40</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_KilledMyLovefriend</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>120</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>10</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>killed my loved one</label>
+        <baseOpinionOffset>-50</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Rimpsyche_Relationship</AssemblyName>
+    <RootNamespace>Maux36.RimPsyche.Relationship</RootNamespace>
+    <LangVersion>12.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Mods\**</DefaultItemExcludes>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>none</DebugType>
+    <OutputPath>bin\Debug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>embedded</DebugType>
+    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>..\..\..\..\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>..\..\..\..\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="RimPsyche">
+      <HintPath>..\..\..\DEV_RimPsyche\1.7\Assemblies\RimPsyche.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityStubs">
+      <HintPath>..\..\..\..\UnityStubs.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Publicize Include="Assembly-CSharp:RimWorld.LovePartnerRelationUtility.LovinMtbSinglePawnFactor" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.BreakLoverAndFianceRelations" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.GetNewLoversLetter" />
+    <Publicize Include="Assembly-CSharp:RimWorld.InteractionWorker_RomanceAttempt.TryAddCheaterThought" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.PregnancyChance" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobDriver_Lovin.LovinIntervalHoursFromAgeCurve" />
+    <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.ApplyBedRelatedEffects" />
+    <Publicize Include="Assembly-CSharp:RimWorld.Toils_LayDown.FinalizeLayingJob" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.CalculateAllowedDirections" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.GetWatchCellRect" />
+    <Publicize Include="Assembly-CSharp:RimWorld.WatchBuildingUtility.EverPossibleToWatchFrom" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.minCategory" />
+    <Publicize Include="Assembly-CSharp:RimWorld.JobGiver_GetRest.maxLevelPercentage" />
+    <Publicize Include="Assembly-CSharp:RimWorld.QuestPart_PawnJoinOffer.SendLetter" />
+    <Publicize Include="Assembly-CSharp:RimWorld.QuestPart_PawnJoinOffer.letter" />
+    <Publicize Include="Assembly-CSharp:RimWorld.RCellFinder.IsGoodDestinationFor" />
+    <Publicize Include="Assembly-CSharp:RimWorld.GameConditionManager.AggregateSkyGazeJoyGainFactor" />
+  </ItemGroup>
+
+</Project>

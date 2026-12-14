@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MySweetheartDied</defName>
+    <stages>
+      <li>
+        <label>my sweetheart {0} died</label>
+        <description>My sweetheart is dead. I miss them already.</description>
+        <baseMoodEffect>-12</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MyDateDied</defName>
+    <stages>
+      <li>
+        <label>my date {0} died</label>
+        <description>My date is dead. I miss them already.</description>
+        <baseMoodEffect>-14</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MyBoyfriendDied</defName>
+    <stages>
+      <li>
+        <label>my boyfriend {0} died</label>
+        <description>My boyfriend is dead. I am alone.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef ParentName="DeathMemoryFamily">
+    <defName>RPR_MyGirlfriendDied</defName>
+    <stages>
+      <li>
+        <label>my girlfriend {0} died</label>
+        <description>My girlfriend is dead. I am alone.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

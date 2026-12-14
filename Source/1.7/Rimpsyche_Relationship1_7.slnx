@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Mods/RJW/RJW.csproj" />
+  <Project Path="Mods/RPR_Intimacy/RPR_Intimacy.csproj" />
+  <Project Path="Mods/RPR_ROR/RPR_ROR.csproj" />
+  <Project Path="Mods/RPR_WBR/RPR_WBR.csproj" />
+  <Project Path="Rimpsyche_Relationship.csproj" />
+</Solution>

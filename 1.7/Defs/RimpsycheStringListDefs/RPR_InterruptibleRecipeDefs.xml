@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <Maux36.RimPsyche.RimpsycheStringListDef>
+    <!-- DoBill's recipes that activities may interrupt. -->
+    <defName>RPR_InterruptibleRecipeDefs</defName>
+    <strings>
+      <li>Make_StoneBlocksAny</li>
+      <li>Make_StoneBlocksSandstone</li>
+      <li>Make_StoneBlocksGranite</li>
+      <li>Make_StoneBlocksLimestone</li>
+      <li>Make_StoneBlocksSlate</li>
+      <li>Make_StoneBlocksMarble</li>
+      <li>Make_StoneBlocksVacstone</li>
+      <!-- Smelting -->
+      <li>SmeltWeapon</li>
+      <li>SmeltApparel</li>
+      <li>ExtractMetalFromSlag</li>
+      <!-- Destroying / burning -->
+      <li>DestroyWeapon</li>
+      <li>DestroyApparel</li>
+      <li>BurnApparel</li>
+      <li>BurnWeapon</li>
+      <li>BurnDrugs</li>
+      <!-- Material processing -->
+      <li>Make_Patchleather</li>
+    </strings>
+  </Maux36.RimPsyche.RimpsycheStringListDef>
+
+</Defs>

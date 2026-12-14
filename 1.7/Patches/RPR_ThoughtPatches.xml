@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThoughtDef[defName="SharedBed"]/stages</xpath>
+    <value>
+      <li>
+        <label>moving too fast</label>
+        <description>I don't think we are ready to move in yet.</description>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThoughtDef[defName="Affair"]/stages</xpath>
+    <value>
+      <li>
+        <label>seeing someone else</label>
+        <baseOpinionOffset>-25</baseOpinionOffset>
+      </li>
+    </value>
+  </Operation>
+</Patch>

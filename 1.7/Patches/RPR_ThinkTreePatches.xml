@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- rest in a partner bed. -->
+  <Operation Class="PatchOperationInsert">
+    <xpath>Defs/ThinkTreeDef[defName="MainColonistBehaviorCore"]/thinkRoot/subNodes/li[@Class="ThinkNode_PrioritySorter"]/subNodes/li[@Class="JobGiver_GetRest"]</xpath>
+    <value>
+      <li Class="Maux36.RimPsyche.Relationship.RPR_JobGiver_GetRestJoinPartner" />
+    </value>
+  </Operation>
+</Patch>

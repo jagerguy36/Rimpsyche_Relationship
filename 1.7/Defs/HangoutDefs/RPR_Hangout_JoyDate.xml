@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+    <defName>RPR_JoyDateHangout</defName>
+    <label>Hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_JoyDate_HangoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <romSymbol>Things/Mote/SpeechSymbols/RPR_Date</romSymbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction(KIND==Date)->[date_log]</li>
+        <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+        <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
+
+        <!-- Date -->
+        <li>date_log(ACTIVITY==RPR_ChessTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played chess on a date.</li>
+        <li>date_log(ACTIVITY==RPR_ChessTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over a game of chess.</li>
+        <li>date_log(ACTIVITY==RPR_GameOfUrTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played the Game of Ur on a date.</li>
+        <li>date_log(ACTIVITY==RPR_GameOfUrTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over the Game of Ur.</li>
+        <li>date_log(ACTIVITY==RPR_PokerTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played poker on a date.</li>
+        <li>date_log(ACTIVITY==RPR_PokerTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over a few hands of poker.</li>
+        <li>date_log(ACTIVITY==RPR_BilliardsTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played billiards on a date.</li>
+        <li>date_log(ACTIVITY==RPR_BilliardsTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date at the billiards table.</li>
+        <li>date_log(ACTIVITY==RPR_HorseshoesTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played horseshoes on a date.</li>
+        <li>date_log(ACTIVITY==RPR_HorseshoesTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over a game of horseshoes.</li>
+        <li>date_log(ACTIVITY==RPR_HoopstoneTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played hoopstone on a date.</li>
+        <li>date_log(ACTIVITY==RPR_HoopstoneTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date over a game of hoopstone.</li>
+        <li>date_log(ACTIVITY==RPR_WatchTelevisionTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] watched television on a date.</li>
+        <li>date_log(ACTIVITY==RPR_WatchTelevisionTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date in front of the television.</li>
+        <li>date_log(ACTIVITY==RPR_SkygazeTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] watched the sky together on a date.</li>
+        <li>date_log(ACTIVITY==RPR_SkygazeTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date under the open sky.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+
+        <!-- Friendly and Sweet -->
+        <li>friendly_log(ACTIVITY==RPR_ChessTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played chess together.</li>
+        <li>friendly_log(ACTIVITY==RPR_ChessTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time over a game of chess.</li>
+        <li>friendly_log(ACTIVITY==RPR_GameOfUrTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played the Game of Ur together.</li>
+        <li>friendly_log(ACTIVITY==RPR_GameOfUrTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time over the Game of Ur.</li>
+        <li>friendly_log(ACTIVITY==RPR_PokerTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played poker together.</li>
+        <li>friendly_log(ACTIVITY==RPR_PokerTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played a few hands of poker.</li>
+        <li>friendly_log(ACTIVITY==RPR_BilliardsTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played billiards together.</li>
+        <li>friendly_log(ACTIVITY==RPR_BilliardsTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time at the billiards table.</li>
+        <li>friendly_log(ACTIVITY==RPR_HorseshoesTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played horseshoes together.</li>
+        <li>friendly_log(ACTIVITY==RPR_HorseshoesTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] threw some horseshoes together.</li>
+        <li>friendly_log(ACTIVITY==RPR_HoopstoneTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] played hoopstone together.</li>
+        <li>friendly_log(ACTIVITY==RPR_HoopstoneTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time playing hoopstone.</li>
+        <li>friendly_log(ACTIVITY==RPR_WatchTelevisionTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] watched television together.</li>
+        <li>friendly_log(ACTIVITY==RPR_WatchTelevisionTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time in front of the television.</li>
+        <li>friendly_log(ACTIVITY==RPR_SkygazeTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] watched the sky together.</li>
+        <li>friendly_log(ACTIVITY==RPR_SkygazeTogether)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time looking up at the sky.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hung out.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+
+  <JobDef>
+    <defName>RPR_HoopstoneTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_HoopstoneTogether_JobDriver</driverClass>
+    <reportString>playing hoopstone together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.003</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>3</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_HorseshoesTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_HorseshoesTogether_Jobdriver</driverClass>
+    <reportString>playing horseshoes together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.003</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>3</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_GameOfUrTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
+    <reportString>playing the game of Ur together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.0015</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_ChessTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_ChessTogether_JobDriver</driverClass>
+    <reportString>playing chess together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.002</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_PokerTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_PokerTogether_JobDriver</driverClass>
+    <reportString>playing poker together.</reportString>
+    <joyKind>Gaming_Cerebral</joyKind>
+    <joySkill>Intellectual</joySkill>
+    <joyXpPerTick>0.004</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>4</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+
+  <JobDef>
+    <defName>RPR_BilliardsTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_BilliardsTogether_JobDriver</driverClass>
+    <reportString>playing billiards together.</reportString>
+    <joyKind>Gaming_Dexterity</joyKind>
+    <joySkill>Shooting</joySkill>
+    <joyXpPerTick>0.004</joyXpPerTick>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <taleOnCompletion>PlayedGame</taleOnCompletion>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_SkygazeTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_SkygazeTogether_JobDriver</driverClass>
+    <reportString>skygazing together.</reportString>
+    <joyKind>Meditative</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_WatchTelevisionTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_WatchTelevisionTogether_JobDriver</driverClass>
+    <reportString>watching television together.</reportString>
+    <joyKind>Television</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <joyMaxParticipants>8</joyMaxParticipants>
+  </JobDef>
+</Defs>

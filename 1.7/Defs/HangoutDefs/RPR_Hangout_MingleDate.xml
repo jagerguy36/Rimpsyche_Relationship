@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+    <defName>RPR_MingleHangout</defName>
+    <label>Hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_MingleDate_HangoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <romSymbol>Things/Mote/SpeechSymbols/RPR_Date</romSymbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction(KIND==Date)->[date_log]</li>
+        <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+        <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
+
+        <!-- Date -->
+        <li>date_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>date_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+
+        <!-- Friendly and Sweet -->
+        <li>friendly_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hung out.</li>
+        <li>friendly_log->[INITIATOR_nameDef] and [RECIPIENT_nameDef] passed the time together.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+
+  <JobDef>
+    <defName>RPR_MingleTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_MingleTogether_JobDriver</driverClass>
+    <reportString>spending time together.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+</Defs>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+    <defName>RPR_SeatedDateHangout</defName>
+    <label>Hangout</label>
+    <workerClass>Maux36.RimPsyche.Relationship.RPR_SeatedDate_HangoutWorker</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/RPR_Hangout</symbol>
+    <romSymbol>Things/Mote/SpeechSymbols/RPR_Date</romSymbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_interaction(KIND==Date)->[date_log]</li>
+        <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+        <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
+
+        <!-- Date -->
+        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] sat together on a date.</li>
+        <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] relaxed together on a date.</li>
+        <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal on a date.</li>
+        <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together on a date.</li>
+        <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink on a date.</li>
+        <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had drinks on a date.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went on a date.</li>
+        <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a date.</li>
+
+        <!-- Friendly and Sweet -->
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] sat together for a while.</li>
+        <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some downtime together.</li>
+        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a meal.</li>
+        <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] ate together.</li>
+        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] shared a drink.</li>
+        <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] had a drink together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] spent some time together.</li>
+        <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef] and [RECIPIENT_nameDef] hung out.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </Maux36.RimPsyche.Relationship.RPR_HangoutDef>
+
+  <JobDef>
+    <defName>RPR_DineTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_DineTogether_JobDriver</driverClass>
+    <reportString>sharing a meal.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_DrinkTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_DrinkTogether_JobDriver</driverClass>
+    <reportString>sharing a drink.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>RPR_RelaxTogether</defName>
+    <driverClass>Maux36.RimPsyche.Relationship.RPR_RelaxTogether_JobDriver</driverClass>
+    <reportString>spending time together.</reportString>
+    <joyKind>Social</joyKind>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+  </JobDef>
+</Defs>
