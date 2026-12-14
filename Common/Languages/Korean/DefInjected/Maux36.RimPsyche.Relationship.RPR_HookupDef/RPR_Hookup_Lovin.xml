@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_LovinHookup.label>뜨거운 시간</RPR_LovinHookup.label>
+
+  <RPR_LovinHookup.logRulesInitiator.rulesStrings>
+    <li>r_interaction->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 뜨거운 시간을 보냄.</li>
+  </RPR_LovinHookup.logRulesInitiator.rulesStrings>
+
+</LanguageData>

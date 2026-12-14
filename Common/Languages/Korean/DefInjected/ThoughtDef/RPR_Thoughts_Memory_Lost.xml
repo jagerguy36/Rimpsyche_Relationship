@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_MySweetheartLostM.stages.0.label>썸 타던 {0} 잃음</RPR_MySweetheartLostM.stages.0.label>
+  <RPR_MySweetheartLostM.stages.0.description>썸 타던 사람을 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MySweetheartLostM.stages.0.description>
+
+  <RPR_MySweetheartLostF.stages.0.label>썸 타던 {0} 잃음</RPR_MySweetheartLostF.stages.0.label>
+  <RPR_MySweetheartLostF.stages.0.description>썸 타던 사람을 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MySweetheartLostF.stages.0.description>
+
+  <RPR_MyDateLostM.stages.0.label>만나던 {0} 잃음</RPR_MyDateLostM.stages.0.label>
+  <RPR_MyDateLostM.stages.0.description>만나던 사람을 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MyDateLostM.stages.0.description>
+
+  <RPR_MyDateLostF.stages.0.label>만나던 {0} 잃음</RPR_MyDateLostF.stages.0.label>
+  <RPR_MyDateLostF.stages.0.description>만나던 사람을 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MyDateLostF.stages.0.description>
+
+  <RPR_MyBoyfriendLost.stages.0.label>남자친구 {0} 잃음</RPR_MyBoyfriendLost.stages.0.label>
+  <RPR_MyBoyfriendLost.stages.0.description>남자친구를 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MyBoyfriendLost.stages.0.description>
+
+  <RPR_MyGirlfriendLost.stages.0.label>여자친구 {0} 잃음</RPR_MyGirlfriendLost.stages.0.label>
+  <RPR_MyGirlfriendLost.stages.0.description>여자친구를 잃었어. 언젠가 다시 돌아올 거라 믿어.</RPR_MyGirlfriendLost.stages.0.description>
+
+</LanguageData>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_MySweetheartDied.stages.0.label>썸 타던 {0} 사망</RPR_MySweetheartDied.stages.0.label>
+  <RPR_MySweetheartDied.stages.0.description>썸 타던 사람이 죽었어. 벌써 보고 싶어.</RPR_MySweetheartDied.stages.0.description>
+
+  <RPR_MyDateDied.stages.0.label>만나던 {0} 사망</RPR_MyDateDied.stages.0.label>
+  <RPR_MyDateDied.stages.0.description>만나던 사람이 죽었어. 벌써 보고 싶어.</RPR_MyDateDied.stages.0.description>
+
+  <RPR_MyBoyfriendDied.stages.0.label>남자친구 {0} 사망</RPR_MyBoyfriendDied.stages.0.label>
+  <RPR_MyBoyfriendDied.stages.0.description>남자친구가 죽었어. 이제 난 혼자야.</RPR_MyBoyfriendDied.stages.0.description>
+
+  <RPR_MyGirlfriendDied.stages.0.label>여자친구 {0} 사망</RPR_MyGirlfriendDied.stages.0.label>
+  <RPR_MyGirlfriendDied.stages.0.description>여자친구가 죽었어. 이제 난 혼자야.</RPR_MyGirlfriendDied.stages.0.description>
+
+</LanguageData>

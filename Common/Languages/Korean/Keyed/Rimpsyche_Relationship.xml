@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Settings -->
+  <RimpsycheRelationshipSettingCategory>림사이키 - 관계</RimpsycheRelationshipSettingCategory>
+
+  <RimpsycheRelationshipSectionNotifications>알림</RimpsycheRelationshipSectionNotifications>
+  <RimpsycheRelationshipCasualNotification>연애 초기 알림</RimpsycheRelationshipCasualNotification>
+  <RimpsycheRelationshipCasualNotificationTooltip>연애 초기 관계가 시작되고 끝날 때 알림이 오는 방식을 선택합니다.</RimpsycheRelationshipCasualNotificationTooltip>
+  <RimpsycheRelationshipCasualNotification_Off>끄기</RimpsycheRelationshipCasualNotification_Off>
+  <RimpsycheRelationshipCasualNotification_Message>메시지</RimpsycheRelationshipCasualNotification_Message>
+  <RimpsycheRelationshipCasualNotification_Letter>편지</RimpsycheRelationshipCasualNotification_Letter>
+  <RimpsycheRelationshipNotifyHangout>친구와 시간을 보낼 때 알림</RimpsycheRelationshipNotifyHangout>
+  <RimpsycheRelationshipNotifyHangoutTooltip>친구끼리 함께 시간을 보내러 갈 때 메시지를 표시합니다.</RimpsycheRelationshipNotifyHangoutTooltip>
+  <RimpsycheRelationshipNotifyDate>데이트 알림</RimpsycheRelationshipNotifyDate>
+  <RimpsycheRelationshipNotifyDateTooltip>로맨틱한 관계의 림들이 데이트를 하거나 함께 시간을 보내러 갈 때 메시지를 표시합니다.</RimpsycheRelationshipNotifyDateTooltip>
+
+  <RimpsycheRelationshipSectionHangouts>친구 관계</RimpsycheRelationshipSectionHangouts>
+  <RimpsycheRelationshipUseFriendlyHangout>친구와 시간 보내기</RimpsycheRelationshipUseFriendlyHangout>
+  <RimpsycheRelationshipUseFriendlyHangoutTooltip>친구끼리 함께 시간을 보낼 수 있게 합니다.</RimpsycheRelationshipUseFriendlyHangoutTooltip>
+  <RimpsycheRelationshipFriendlyHangoutChance>함께하자고 제안하는 빈도: {0}배</RimpsycheRelationshipFriendlyHangoutChance>
+  <RimpsycheRelationshipFriendlyHangoutChanceTooltip>친구에게 함께 시간을 보내자고 얼마나 자주 제안할지 조절합니다.</RimpsycheRelationshipFriendlyHangoutChanceTooltip>
+
+  <RimpsycheRelationshipSectionRomance>연애</RimpsycheRelationshipSectionRomance>
+  <RimpsycheRelationshipFlirtChance>플러팅 빈도: {0}배</RimpsycheRelationshipFlirtChance>
+  <RimpsycheRelationshipFlirtChanceTooltip>림들이 서로에게 얼마나 자주 플러팅할지 조절합니다.</RimpsycheRelationshipFlirtChanceTooltip>
+  <RimpsycheRelationshipDistantPartnersFindOutChance>맵 밖의 연인이 바람을 알아챌 확률: {0}</RimpsycheRelationshipDistantPartnersFindOutChance>
+  <RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>맵 밖에 있는 연인이 바람피운 사실을 알게 될 확률을 조정합니다.</RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>
+  <RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>Way Better Romance에서 25%로 고정합니다.</RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>
+  <RimpsycheRelationshipRomanceJoinSooner>로맨틱한 관계의 피난민이 빨리 합류</RimpsycheRelationshipRomanceJoinSooner>
+  <RimpsycheRelationshipRomanceJoinSoonerTooltip>정착민과 로맨틱한 관계인 피난민이 더 빨리 합류를 요청합니다.\n\nRoyalty DLC가 필요합니다. 재시작해야 적용됩니다.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
+
+  <RimpsycheRelationshipSectionPrisonersSlaves>수감자와 노예</RimpsycheRelationshipSectionPrisonersSlaves>
+  <RimpsycheRelationshipAllowColonistPrisoner>정착민과 수감자의 로맨틱한 관계 허용</RimpsycheRelationshipAllowColonistPrisoner>
+  <RimpsycheRelationshipAllowColonistPrisonerTooltip>정착민과 수감자가 로맨틱한 관계로 발전할 수 있습니다.</RimpsycheRelationshipAllowColonistPrisonerTooltip>
+  <RimpsycheRelationshipAllowPrisonerPrisoner>수감자끼리의 로맨틱한 관계 허용</RimpsycheRelationshipAllowPrisonerPrisoner>
+  <RimpsycheRelationshipAllowPrisonerPrisonerTooltip>수감자끼리 로맨틱한 관계로 발전할 수 있습니다.</RimpsycheRelationshipAllowPrisonerPrisonerTooltip>
+  <RimpsycheRelationshipAllowSlaveJoinInBed>노예와 자유민 연인의 침대 방문 허용</RimpsycheRelationshipAllowSlaveJoinInBed>
+  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>연인 관계의 노예와 자유민이 서로의 침대에 찾아가 함께 잘 수 있습니다.\n\nIdeology DLC가 필요합니다.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
+
+  <RimpsycheRelationshipSectionModIntegration>모드 연동</RimpsycheRelationshipSectionModIntegration>
+  <RimpsycheRelationshipRJWIntegrateSelection>RJW 파트너 선택 연동</RimpsycheRelationshipRJWIntegrateSelection>
+  <RimpsycheRelationshipRJWIntegrateSelectionTooltip>활성화: RJW 대상 탐색을 림사이키가 통제합니다. 새로운 상대와는 플러팅을 통해 가까워지고, RJW는 이미 로맨틱한 관계인 상대만 탐색합니다.\n\n비활성화: RJW 기준에 맞는 림이라면 플러팅 없이 누구와도 성관계를 가질 수 있습니다. 이 모드의 관계 흐름과 어긋나는 상황이 생길 수 있습니다.</RimpsycheRelationshipRJWIntegrateSelectionTooltip>
+  <RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>RJW가 필요합니다.</RimpsycheRelationshipRJWIntegrateSelectionDisabledTooltip>
+  <RimpsycheRelationshipIntimacyIntegrateSelectionDisabledTooltip>Intimacy - Friends n' Lovers가 필요합니다.</RimpsycheRelationshipIntimacyIntegrateSelectionDisabledTooltip>
+  <RimpsycheRelationshipIntimacyIntegrateSelection>Intimacy 파트너 선택 연동</RimpsycheRelationshipIntimacyIntegrateSelection>
+  <RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>활성화: Intimacy 대상 탐색을 림사이키가 통제합니다. 새로운 상대와는 플러팅을 통해 가까워지고, 이미 로맨틱한 관계인 상대만 유혹합니다.\n\n비활성화: 사상이 허용하는 한 누구든 유혹할 수 있습니다. 이 모드의 관계 흐름과 어긋나는 상황이 생길 수 있습니다.</RimpsycheRelationshipIntimacyIntegrateSelectionTooltip>
+  <RimpsycheRelationshipHookupGenderDiff>하룻밤 제안에 대한 성별 차이</RimpsycheRelationshipHookupGenderDiff>
+  <RimpsycheRelationshipHookupGenderDiffTooltip>남성이 여성보다 하룻밤 제안을 받아들일 확률이 더 높습니다.</RimpsycheRelationshipHookupGenderDiffTooltip>
+
+  <RimpsycheRelationshipDefaultSetting>기본값으로</RimpsycheRelationshipDefaultSetting>
+  <RimpsycheRelationshipDefaultSettingTooltip>모든 설정을 기본값으로 되돌립니다.</RimpsycheRelationshipDefaultSettingTooltip>
+
+  <!-- Messages -->
+  <RPR_MessageHangingOut>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(이)가 함께 시간을 보내러 갑니다.</RPR_MessageHangingOut>
+  <RPR_MessageOnDate>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(이)가 데이트하러 갑니다.</RPR_MessageOnDate>
+  <RPR_MingleFailed>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(은)는 함께 시간을 보낼 만한 곳을 찾지 못했습니다.</RPR_MingleFailed>
+
+  <!-- Letters -->
+  <RPR_LetterLabelCrush>반함</RPR_LetterLabelCrush>
+  <RPR_MessageCrush>{PAWN1_nameDef}(이)가 {PAWN2_nameDef}에게 반했습니다. 앞으로 더 적극적으로 다가갈 것입니다.</RPR_MessageCrush>
+
+  <RPR_LetterLabelSweethearts>썸</RPR_LetterLabelSweethearts>
+  <RPR_MessageSweethearts>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(이)가 썸을 타기 시작했습니다.</RPR_MessageSweethearts>
+
+  <RPR_LetterLabelLovebuddies>밤친구</RPR_LetterLabelLovebuddies>
+  <RPR_MessageLovebuddies>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(이)가 밤친구가 되었습니다.</RPR_MessageLovebuddies>
+
+  <RPR_LetterLabelDating>데이트 시작</RPR_LetterLabelDating>
+  <RPR_MessageDating>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(이)가 데이트하는 사이가 되었습니다.</RPR_MessageDating>
+
+  <RPR_LetterLabelDriftedApart>멀어진 사이</RPR_LetterLabelDriftedApart>
+  <RPR_DriftedApart>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(은)는 자연스레 멀어졌습니다.</RPR_DriftedApart>
+
+  <RPR_LetterLabelWentNowhere>흐지부지</RPR_LetterLabelWentNowhere>
+  <RPR_WentNowhere>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(은)는 그만 만나기로 했습니다. 둘 사이는 끝내 흐지부지되었습니다.</RPR_WentNowhere>
+
+  <RPR_LetterLabelLovefriends>오늘부터 1일</RPR_LetterLabelLovefriends>
+
+  <RPR_LetterLabelMovedIn>동거 시작</RPR_LetterLabelMovedIn>
+  <RPR_LetterMovedIn>{INITIATOR_nameDef}(이)가 {RECIPIENT_nameDef}에게 같이 살자고 했고, {RECIPIENT_nameDef}(은)는 좋다고 했습니다.\n\n둘은 이제 애인 사이이며 한 침대를 쓸 것입니다.</RPR_LetterMovedIn>
+
+  <!-- Letter parts -->
+  <RPR_NeedDoubleBed>{PAWN1_nameDef}(와)과 {PAWN2_nameDef}(은)는 아직 동거하는 사이는 아니지만, 가끔 서로의 침대를 찾을 것입니다. 둘 다 2인용 침대를 쓰게 해주세요.</RPR_NeedDoubleBed>
+  <RPR_LetterEndedCasual>{PAWN1_nameDef}(은)는 {PAWN2_nameDef}(와)과의 관계를 정리했습니다.</RPR_LetterEndedCasual>
+
+  <!-- Join Offer Letter -->
+  <RPR_LetterJoinOfferDate>{PAWN_nameDef}(이)가 {PARTNER_nameDef}(와)과 데이트하는 사이가 되었습니다. {PAWN_nameDef}(은)는 {MAP_definite}에 남아 영구적으로 합류하고 싶어합니다.</RPR_LetterJoinOfferDate>
+  <RPR_LetterJoinOfferLovefriend>{PAWN_nameDef}(이)가 {PARTNER_nameDef}(와)과 사귀기 시작했습니다. {PAWN_nameDef}(은)는 {PARTNER_nameDef}의 곁에 남아 영구적으로 합류하고 싶어합니다.</RPR_LetterJoinOfferLovefriend>
+  <RPR_LetterJoinOfferLover>{PAWN_nameDef}(와)과 {PARTNER_nameDef}(은)는 이제 애인 사이입니다. {PAWN_nameDef}(은)는 {MAP_definite}에 영구적으로 합류해 {PARTNER_nameDef}(와)과 함께 살고 싶어합니다.</RPR_LetterJoinOfferLover>
+  <RPR_LetterJoinOfferBond>{PAWN_nameDef}(와)과 {PARTNER_nameDef}(은)는 정신결속으로 이어져 애인이 되었습니다. 떨어져 지내면 둘 다 괴로울 것입니다. {PAWN_nameDef}(은)는 영구적으로 합류하고 싶어합니다.</RPR_LetterJoinOfferBond>
+
+  <!-- JobStrings -->
+  <RPR_JoinInBedWaiting>{PARTNER_nameDef}(와)과 같이 자러 가는 중</RPR_JoinInBedWaiting>
+
+  <!-- LogEntry -->
+  <RPR_DateLabel>데이트</RPR_DateLabel>
+
+</LanguageData>

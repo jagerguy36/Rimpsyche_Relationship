@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_RomanticInteraction_DevelopCrush.label>홀딱 반함</RPR_RomanticInteraction_DevelopCrush.label>
+  <RPR_RomanticInteraction_DevelopCrush.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 반함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 홀딱 반함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 푹 빠짐.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 마음을 빼앗김.</li>
+  </RPR_RomanticInteraction_DevelopCrush.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_StartFlirt.label>플러팅</RPR_RomanticInteraction_StartFlirt.label>
+  <RPR_RomanticInteraction_StartFlirt.logRulesInitiator.rulesStrings>
+    <li>r_logentry->(플러팅함)</li>
+  </RPR_RomanticInteraction_StartFlirt.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_Glance.label>눈길</RPR_RomanticInteraction_Glance.label>
+  <RPR_RomanticInteraction_Glance.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 슬쩍 눈길을 줌.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 자기도 모르게 [RECIPIENT_nameDef](을)를 바라봄.</li>
+    <li>r_logentry->[INITIATOR_nameDef]의 눈길이 자꾸 [RECIPIENT_nameDef]에게 향함.</li>
+  </RPR_RomanticInteraction_Glance.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_SweetFlirt.label>플러팅</RPR_RomanticInteraction_SweetFlirt.label>
+  <RPR_RomanticInteraction_SweetFlirt.logRulesInitiator.rulesStrings>
+    <li>r_logentry(p=4)->[INITIATOR_nameDef](이)가 [sweet_tactic] [sweet_verb].</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 설레는 말을 건넴.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 달콤한 말로 [RECIPIENT_nameDef](을)를 미소 짓게 하려 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 은근한 미소를 보냄.</li>
+
+    <li>sweet_verb(p=3)->플러팅함</li>
+    <li>sweet_verb->마음을 사로잡으려 함</li>
+    <li>sweet_verb->호감을 사려 함</li>
+
+    <li>sweet_tactic(p=2)->[RECIPIENT_nameDef]의 [sweet_feature](을)를 칭찬하며</li>
+    <li>sweet_tactic->[RECIPIENT_nameDef]에게 [sweet_topic]에 대한 농담을 건네며</li>
+    <li>sweet_tactic->[RECIPIENT_nameDef](을)를 [romantic_adj] [romantic_noun]에 빗대며</li>
+    <li>sweet_tactic->[RECIPIENT_nameDef]에게 주접 멘트를 날리며</li>
+
+    <li>sweet_feature->미소</li>
+    <li>sweet_feature->웃음소리</li>
+    <li>sweet_feature->눈</li>
+    <li>sweet_feature->목소리</li>
+    <li>sweet_feature->다정함</li>
+    <li>sweet_feature->유머 감각</li>
+    <li>sweet_feature->센스</li>
+
+    <li>romantic_adj->사랑스러운</li>
+    <li>romantic_adj->화사한</li>
+    <li>romantic_adj->빛나는</li>
+    <li>romantic_adj->황금빛</li>
+    <li>romantic_adj->눈부신</li>
+
+    <li>romantic_noun->꽃</li>
+    <li>romantic_noun->별</li>
+    <li>romantic_noun->봄날 아침</li>
+    <li>romantic_noun->해돋이</li>
+    <li>romantic_noun->여름날</li>
+
+    <li>sweet_topic->날씨</li>
+    <li>sweet_topic->음식</li>
+    <li>sweet_topic->달콤한 음식</li>
+    <li>sweet_topic->고급 요리</li>
+    <li>sweet_topic->아침 식사</li>
+    <li>sweet_topic->패션</li>
+    <li>sweet_topic->헤어스타일</li>
+    <li>sweet_topic->게임</li>
+    <li>sweet_topic->보드게임</li>
+    <li>sweet_topic->파티</li>
+    <li>sweet_topic->생일</li>
+    <li>sweet_topic->휴가</li>
+    <li>sweet_topic->해변</li>
+    <li>sweet_topic->수영</li>
+    <li>sweet_topic->귀여운 동물</li>
+    <li>sweet_topic->반려동물</li>
+    <li>sweet_topic->텔레비전</li>
+    <li>sweet_topic->포커</li>
+    <li>sweet_topic->당구</li>
+    <li>sweet_topic->편자 던지기</li>
+    <li>sweet_topic->편안한 가구</li>
+    <li>sweet_topic->페미컨</li>
+    <li>sweet_topic->약뿌리</li>
+    <li>sweet_topic->[Game]</li>
+    <li>sweet_topic->[Vegetable] 요리</li>
+  </RPR_RomanticInteraction_SweetFlirt.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_SteamyFlirt.label>유혹</RPR_RomanticInteraction_SteamyFlirt.label>
+  <RPR_RomanticInteraction_SteamyFlirt.logRulesInitiator.rulesStrings>
+    <li>r_logentry(p=4)->[INITIATOR_nameDef](이)가 [steamy_tactic] [steamy_verb].</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 뜨거운 눈빛을 보냄.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]의 매력에 감탄을 감추지 못함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 흑심을 대놓고 드러냄.</li>
+
+    <li>steamy_verb(p=3)->유혹함</li>
+    <li>steamy_verb->추파를 던짐</li>
+    <li>steamy_verb->능글거림</li>
+
+    <li>steamy_tactic(p=2)->[RECIPIENT_nameDef]의 [steamy_feature](을)를 칭찬하며</li>
+    <li>steamy_tactic->[RECIPIENT_nameDef]에게 윙크하며</li>
+    <li>steamy_tactic->[RECIPIENT_nameDef]에게 [steamy_topic]에 대한 야릇한 농담을 건네며</li>
+    <li>steamy_tactic->[RECIPIENT_nameDef]에게 매혹적인 미소를 지으며</li>
+    <li>steamy_tactic->[RECIPIENT_nameDef]에게 매력적이라고 속삭이며</li>
+
+    <li>steamy_feature->외모</li>
+    <li>steamy_feature->몸매</li>
+    <li>steamy_feature->다리</li>
+    <li>steamy_feature->입술</li>
+    <li>steamy_feature->턱선</li>
+    <li>steamy_feature->손</li>
+    <li>steamy_feature->눈</li>
+
+    <li>steamy_topic->날씨</li>
+    <li>steamy_topic->달콤한 음식</li>
+    <li>steamy_topic->고급 요리</li>
+    <li>steamy_topic->편안한 가구</li>
+    <li>steamy_topic->수영</li>
+    <li>steamy_topic->해변</li>
+    <li>steamy_topic->당구</li>
+    <li>steamy_topic->포커</li>
+    <li>steamy_topic->편자 던지기</li>
+    <li>steamy_topic->[Game]</li>
+    <li>steamy_topic->[Vegetable] 요리</li>
+    <li>steamy_topic->[Vegetable] 먹는 법</li>
+  </RPR_RomanticInteraction_SteamyFlirt.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_Raincheck.label>데이트</RPR_RomanticInteraction_Raincheck.label>
+  <RPR_RomanticInteraction_Raincheck.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 약속했던 데이트를 하러 감.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 시간을 내서 데이트 약속을 지킴.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 약속했던 데이트를 하자고 함.</li>
+  </RPR_RomanticInteraction_Raincheck.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_HangoutRaincheck.label>함께 시간 보내기</RPR_RomanticInteraction_HangoutRaincheck.label>
+  <RPR_RomanticInteraction_HangoutRaincheck.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 시간을 보내기로 한 약속을 지킴.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 약속했던 대로 함께 시간을 보내러 감.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 약속했던 대로 함께 시간을 보내자고 함.</li>
+  </RPR_RomanticInteraction_HangoutRaincheck.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_PsychicLovers.label>애인이 됨</RPR_RomanticInteraction_PsychicLovers.label>
+  <RPR_RomanticInteraction_PsychicLovers.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 정신결속으로 이어져 애인이 됨.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef] 사이에 정신결속이 생겼고, 둘은 애인이 됨.</li>
+  </RPR_RomanticInteraction_PsychicLovers.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_BecameLovebuddies.label>밤친구가 됨</RPR_RomanticInteraction_BecameLovebuddies.label>
+  <RPR_RomanticInteraction_BecameLovebuddies.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 뜨거운 시간을 자주 보내는 사이가 됨.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 밤친구가 됨.</li>
+  </RPR_RomanticInteraction_BecameLovebuddies.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_StartedDatingAfterHookup.label>데이트 시작</RPR_RomanticInteraction_StartedDatingAfterHookup.label>
+  <RPR_RomanticInteraction_StartedDatingAfterHookup.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 뜨거운 시간을 보낸 뒤 데이트하는 사이가 됨.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef]의 관계는 뜨거워졌고, 둘은 데이트를 시작함.</li>
+  </RPR_RomanticInteraction_StartedDatingAfterHookup.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_MakeOfficial.label>사귀자고 함</RPR_RomanticInteraction_MakeOfficial.label>
+  <RPR_RomanticInteraction_MakeOfficial.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 사귀자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 정식으로 사귀자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 진지하게 만나자고 함.</li>
+  </RPR_RomanticInteraction_MakeOfficial.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_AskToMoveIn.label>동거 제안</RPR_RomanticInteraction_AskToMoveIn.label>
+  <RPR_RomanticInteraction_AskToMoveIn.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 같이 살자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 동거를 제안함.</li>
+  </RPR_RomanticInteraction_AskToMoveIn.logRulesInitiator.rulesStrings>
+
+  <RPR_Interaction_StartHangout.label>함께 시간 보내기</RPR_Interaction_StartHangout.label>
+  <RPR_Interaction_StartHangout.logRulesInitiator.rulesStrings>
+    <li>r_logentry->(함께 시간 보냄)</li>
+  </RPR_Interaction_StartHangout.logRulesInitiator.rulesStrings>
+
+  <RPR_Interaction_Hangout.label>함께 시간 보내기</RPR_Interaction_Hangout.label>
+  <RPR_Interaction_Hangout.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 함께 시간을 보내자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 잠깐 같이 쉬자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 함께 시간을 보내지 않겠냐고 물어봄.</li>
+  </RPR_Interaction_Hangout.logRulesInitiator.rulesStrings>
+
+  <RPR_Interaction_FriendlyMoment.label>친근한 대화</RPR_Interaction_FriendlyMoment.label>
+  <RPR_Interaction_FriendlyMoment.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 가볍게 몇 마디를 주고받음.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 반갑게 말을 건넴.</li>
+    <li>r_logentry->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 잠깐 정답게 이야기를 나눔.</li>
+  </RPR_Interaction_FriendlyMoment.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_ShowAffection.label>애정 표현</RPR_RomanticInteraction_ShowAffection.label>
+  <RPR_RomanticInteraction_ShowAffection.logRulesInitiator.rulesStrings>
+    <li>r_logentry->(애정 표현함)</li>
+  </RPR_RomanticInteraction_ShowAffection.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_Affection.label>애정 표현</RPR_RomanticInteraction_Affection.label>
+  <RPR_RomanticInteraction_Affection.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 다정한 말을 건넴.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 사랑한다고 말함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef](을)를 애칭으로 부름.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef](와)과 [moment_adj] 시간을 보냄.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef](을)를 애정 어린 눈길로 바라봄.</li>
+
+    <li>moment_adj->조용한</li>
+    <li>moment_adj->다정한</li>
+    <li>moment_adj->달콤한</li>
+    <li>moment_adj->로맨틱한</li>
+  </RPR_RomanticInteraction_Affection.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_AffectionStrained.label>애정 표현</RPR_RomanticInteraction_AffectionStrained.label>
+  <RPR_RomanticInteraction_AffectionStrained.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 애정 표현을 했지만, [RECIPIENT_nameDef](은)는 시큰둥하게 반응함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 다가가려 했지만, [RECIPIENT_nameDef](은)는 슬쩍 피함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 다정한 말을 건넸지만, [RECIPIENT_nameDef](은)는 별 반응을 보이지 않음.</li>
+  </RPR_RomanticInteraction_AffectionStrained.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_AffectionHookup.label>유혹</RPR_RomanticInteraction_AffectionHookup.label>
+  <RPR_RomanticInteraction_AffectionHookup.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef](을)를 갈망하는 눈빛으로 바라봄.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 노골적인 신호를 보냄.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 단둘이 있고 싶다고 속삭임.</li>
+  </RPR_RomanticInteraction_AffectionHookup.logRulesInitiator.rulesStrings>
+
+  <RPR_RomanticInteraction_AffectionDate.label>데이트</RPR_RomanticInteraction_AffectionDate.label>
+  <RPR_RomanticInteraction_AffectionDate.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 데이트하자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 [RECIPIENT_nameDef]에게 단둘이 시간을 보내자고 함.</li>
+    <li>r_logentry->[INITIATOR_nameDef](이)가 데이트를 제안했고, [RECIPIENT_nameDef](은)는 흔쾌히 응함.</li>
+  </RPR_RomanticInteraction_AffectionDate.logRulesInitiator.rulesStrings>
+
+</LanguageData>

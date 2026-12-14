@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_MingleHangout.label>함께 시간 보내기</RPR_MingleHangout.label>
+
+  <RPR_MingleHangout.logRulesInitiator.rulesStrings>
+    <li>r_interaction(KIND==Date)->[date_log]</li>
+    <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+    <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
+    <li>date_log->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 둘이서 데이트를 함.</li>
+    <li>date_log->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 데이트를 함.</li>
+    <li>friendly_log->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 시간을 보냄.</li>
+    <li>friendly_log->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 한가한 시간을 보냄.</li>
+  </RPR_MingleHangout.logRulesInitiator.rulesStrings>
+
+</LanguageData>

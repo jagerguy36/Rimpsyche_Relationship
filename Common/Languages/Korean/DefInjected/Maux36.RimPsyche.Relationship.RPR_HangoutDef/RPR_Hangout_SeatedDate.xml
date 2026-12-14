@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_SeatedDateHangout.label>함께 시간 보내기</RPR_SeatedDateHangout.label>
+
+  <RPR_SeatedDateHangout.logRulesInitiator.rulesStrings>
+    <li>r_interaction(KIND==Date)->[date_log]</li>
+    <li>r_interaction(KIND==Sweet)->[friendly_log]</li>
+    <li>r_interaction(KIND==Friendly)->[friendly_log]</li>
+    <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 앉아 데이트를 함.</li>
+    <li>date_log(ACTIVITY==Relax)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 쉬며 데이트를 함.</li>
+    <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 식사하며 데이트를 함.</li>
+    <li>date_log(ACTIVITY==Dine)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 데이트하며 같이 밥을 먹음.</li>
+    <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 한잔하며 데이트를 함.</li>
+    <li>date_log(ACTIVITY==Drink)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 데이트하며 한잔함.</li>
+    <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 둘이서 데이트를 함.</li>
+    <li>date_log(ACTIVITY==default)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 데이트를 함.</li>
+    <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 한동안 함께 앉아 쉼.</li>
+    <li>friendly_log(ACTIVITY==Relax)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 쉬며 시간을 보냄.</li>
+    <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 식사를 함.</li>
+    <li>friendly_log(ACTIVITY==Dine)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 같이 밥을 먹음.</li>
+    <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 한잔함.</li>
+    <li>friendly_log(ACTIVITY==Drink)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 한잔하며 시간을 보냄.</li>
+    <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 함께 시간을 보냄.</li>
+    <li>friendly_log(ACTIVITY==default)->[INITIATOR_nameDef](와)과 [RECIPIENT_nameDef](은)는 둘이서 시간을 보냄.</li>
+  </RPR_SeatedDateHangout.logRulesInitiator.rulesStrings>
+
+</LanguageData>

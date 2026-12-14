@@ -181,8 +181,8 @@
     <logRulesInitiator>
       <rulesStrings>
         <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] kept their promise to spend some time together.</li>
-        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] met up as they had promised.</li>
-        <li>r_logentry->[INITIATOR_nameDef] caught up with [RECIPIENT_nameDef] as promised.</li>
+        <li>r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] went off to hang out as they had promised.</li>
+        <li>r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to hang out as they had promised.</li>
       </rulesStrings>
     </logRulesInitiator>
   </InteractionDef>

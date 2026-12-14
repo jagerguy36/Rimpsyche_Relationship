@@ -28,7 +28,7 @@
   <RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>How likely partners on another map are to find out about cheating.</RimpsycheRelationshipDistantPartnersFindOutChanceTooltip>
   <RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>Way Better Romance sets this to 25%.</RimpsycheRelationshipDistantPartnersFindOutChanceWBRTooltip>
   <RimpsycheRelationshipRomanceJoinSooner>Romance speeds up refugee joining</RimpsycheRelationshipRomanceJoinSooner>
-  <RimpsycheRelationshipRomanceJoinSoonerTooltip>Refugees romantically involved with a colonist ask to join sooner.\n\nRequires a restart to take effect.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
+  <RimpsycheRelationshipRomanceJoinSoonerTooltip>Refugees romantically involved with a colonist ask to join sooner.\n\nRequires Royalty. Requires a restart to take effect.</RimpsycheRelationshipRomanceJoinSoonerTooltip>
 
   <RimpsycheRelationshipSectionPrisonersSlaves>Prisoners and slaves</RimpsycheRelationshipSectionPrisonersSlaves>
   <RimpsycheRelationshipAllowColonistPrisoner>Allow colonist-prisoner relationships</RimpsycheRelationshipAllowColonistPrisoner>
@@ -36,7 +36,7 @@
   <RimpsycheRelationshipAllowPrisonerPrisoner>Allow prisoner-prisoner relationships</RimpsycheRelationshipAllowPrisonerPrisoner>
   <RimpsycheRelationshipAllowPrisonerPrisonerTooltip>If enabled, prisoners can develop romantic relationships with each other.</RimpsycheRelationshipAllowPrisonerPrisonerTooltip>
   <RimpsycheRelationshipAllowSlaveJoinInBed>Slaves can share a lover's bed</RimpsycheRelationshipAllowSlaveJoinInBed>
-  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>Slaves and free colonists can join each other in bed once they are a committed couple.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
+  <RimpsycheRelationshipAllowSlaveJoinInBedTooltip>Slaves and free colonists can join each other in bed once they are a committed couple.\n\nRequires Ideology.</RimpsycheRelationshipAllowSlaveJoinInBedTooltip>
 
   <RimpsycheRelationshipSectionModIntegration>Mod integration</RimpsycheRelationshipSectionModIntegration>
   <RimpsycheRelationshipRJWIntegrateSelection>Integrate RJW partner selection</RimpsycheRelationshipRJWIntegrateSelection>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <RPR_Smitten.stages.0.label>푹 빠짐</RPR_Smitten.stages.0.label>
+
+  <RPR_FlirtedWith_Initiator.stages.0.label>플러팅 성공</RPR_FlirtedWith_Initiator.stages.0.label>
+
+  <RPR_FlirtedWith_InitiatorMood.stages.0.label>{0}에게 플러팅 성공</RPR_FlirtedWith_InitiatorMood.stages.0.label>
+  <RPR_FlirtedWith_InitiatorMood.stages.0.description>플러팅을 했는데 반응이 좋았어. 아직도 두근거려.</RPR_FlirtedWith_InitiatorMood.stages.0.description>
+
+  <RPR_CaughtMyEye.stages.0.label>눈길이 감</RPR_CaughtMyEye.stages.0.label>
+
+  <RPR_FriendlyMoment.stages.0.label>친근한 대화</RPR_FriendlyMoment.stages.0.label>
+
+  <RPR_FlirtedWith_Recipient.stages.0.label>나에게 플러팅함</RPR_FlirtedWith_Recipient.stages.0.label>
+
+  <RPR_FlirtedWith_RecipientMood.stages.0.label>{0}의 기분 좋은 플러팅</RPR_FlirtedWith_RecipientMood.stages.0.label>
+  <RPR_FlirtedWith_RecipientMood.stages.0.description>누가 나한테 플러팅을 했어. 누군가 날 좋게 봐준다니 기분 좋아.</RPR_FlirtedWith_RecipientMood.stages.0.description>
+
+  <RPR_FlirtedFailed_Initiator.stages.0.label>플러팅을 거절함</RPR_FlirtedFailed_Initiator.stages.0.label>
+
+  <RPR_FlirtedFailed_InitiatorMood.stages.0.label>{0}에게 플러팅 거절당함</RPR_FlirtedFailed_InitiatorMood.stages.0.label>
+  <RPR_FlirtedFailed_InitiatorMood.stages.0.description>플러팅을 했는데 나한테 관심이 없나 봐. 너무 창피해.</RPR_FlirtedFailed_InitiatorMood.stages.0.description>
+
+  <RPR_FlirtedFailed_Recipient.stages.0.label>달갑지 않은 플러팅을 함</RPR_FlirtedFailed_Recipient.stages.0.label>
+
+  <RPR_FlirtedFailed_RecipientMood.stages.0.label>{0}의 달갑지 않은 플러팅</RPR_FlirtedFailed_RecipientMood.stages.0.label>
+  <RPR_FlirtedFailed_RecipientMood.stages.0.description>관심도 없는 사람한테 플러팅을 받았어. 너무 어색했어.</RPR_FlirtedFailed_RecipientMood.stages.0.description>
+
+  <RPR_AffectionateMoment.stages.0.label>다정한 시간</RPR_AffectionateMoment.stages.0.label>
+
+  <RPR_AffectionateMomentMood.stages.0.label>다정한 시간</RPR_AffectionateMomentMood.stages.0.label>
+  <RPR_AffectionateMomentMood.stages.0.description>둘이서 다정한 시간을 보냈어. 마음이 따뜻해져.</RPR_AffectionateMomentMood.stages.0.description>
+
+  <RPR_HadDate.stages.0.label>{0}(와)과 어색했던 데이트</RPR_HadDate.stages.0.label>
+  <RPR_HadDate.stages.1.label>{0}(와)과 무난했던 데이트</RPR_HadDate.stages.1.label>
+  <RPR_HadDate.stages.2.label>{0}(와)과 즐거웠던 데이트</RPR_HadDate.stages.2.label>
+  <RPR_HadDate.stages.3.label>{0}(와)과 행복했던 데이트</RPR_HadDate.stages.3.label>
+  <RPR_HadDate.stages.4.label>{0}(와)과 꿈같았던 데이트</RPR_HadDate.stages.4.label>
+
+  <RPR_HadDateMood.stages.0.label>{0}(와)과 어색했던 데이트</RPR_HadDateMood.stages.0.label>
+  <RPR_HadDateMood.stages.0.description>데이트 내내 어색했어. 우린 잘 안 통하나 봐.</RPR_HadDateMood.stages.0.description>
+  <RPR_HadDateMood.stages.1.label>{0}(와)과 무난했던 데이트</RPR_HadDateMood.stages.1.label>
+  <RPR_HadDateMood.stages.1.description>데이트를 했어. 나쁘진 않았는데 그냥 그랬어.</RPR_HadDateMood.stages.1.description>
+  <RPR_HadDateMood.stages.2.label>{0}(와)과 즐거웠던 데이트</RPR_HadDateMood.stages.2.label>
+  <RPR_HadDateMood.stages.2.description>데이트를 했는데 정말 즐거웠어.</RPR_HadDateMood.stages.2.description>
+  <RPR_HadDateMood.stages.3.label>{0}(와)과 행복했던 데이트</RPR_HadDateMood.stages.3.label>
+  <RPR_HadDateMood.stages.3.description>함께 있는 것만으로도 행복했어. 또 데이트하고 싶어.</RPR_HadDateMood.stages.3.description>
+  <RPR_HadDateMood.stages.4.label>{0}(와)과 꿈같았던 데이트</RPR_HadDateMood.stages.4.label>
+  <RPR_HadDateMood.stages.4.description>모든 게 완벽한 데이트였어. 자꾸 생각나.</RPR_HadDateMood.stages.4.description>
+
+  <RPR_HadHangout.stages.0.label>{0}(와)과 어색했던 시간</RPR_HadHangout.stages.0.label>
+  <RPR_HadHangout.stages.1.label>{0}(와)과 편안했던 시간</RPR_HadHangout.stages.1.label>
+  <RPR_HadHangout.stages.2.label>{0}(와)과 즐거웠던 시간</RPR_HadHangout.stages.2.label>
+  <RPR_HadHangout.stages.3.label>{0}(와)과 특별했던 시간</RPR_HadHangout.stages.3.label>
+  <RPR_HadHangout.stages.4.label>{0}(와)과 잊지 못할 시간</RPR_HadHangout.stages.4.label>
+
+  <RPR_HadHangoutMood.stages.0.label>{0}(와)과 어색했던 시간</RPR_HadHangoutMood.stages.0.label>
+  <RPR_HadHangoutMood.stages.0.description>함께 시간을 보냈는데 계속 어색하기만 했어. 우린 잘 안 맞나 봐.</RPR_HadHangoutMood.stages.0.description>
+  <RPR_HadHangoutMood.stages.1.label>{0}(와)과 편안했던 시간</RPR_HadHangoutMood.stages.1.label>
+  <RPR_HadHangoutMood.stages.1.description>한동안 함께 시간을 보냈어. 같이 있어서 좋았어.</RPR_HadHangoutMood.stages.1.description>
+  <RPR_HadHangoutMood.stages.2.label>{0}(와)과 즐거웠던 시간</RPR_HadHangoutMood.stages.2.label>
+  <RPR_HadHangoutMood.stages.2.description>함께 시간을 보냈는데 정말 재밌었어. 덕분에 기운이 나.</RPR_HadHangoutMood.stages.2.description>
+  <RPR_HadHangoutMood.stages.3.label>{0}(와)과 특별했던 시간</RPR_HadHangoutMood.stages.3.label>
+  <RPR_HadHangoutMood.stages.3.description>함께 있다 보니 시간 가는 줄도 몰랐어. 아직도 기분이 좋아.</RPR_HadHangoutMood.stages.3.description>
+  <RPR_HadHangoutMood.stages.4.label>{0}(와)과 잊지 못할 시간</RPR_HadHangoutMood.stages.4.label>
+  <RPR_HadHangoutMood.stages.4.description>꼭 평생 알고 지낸 사이 같았어. 오래 기억에 남을 것 같아.</RPR_HadHangoutMood.stages.4.description>
+
+  <RPR_DateChoseSomeoneElse.stages.0.label>실망스러움</RPR_DateChoseSomeoneElse.stages.0.label>
+
+  <RPR_DateChoseSomeoneElseMood.stages.0.label>{0}에게 실망함</RPR_DateChoseSomeoneElseMood.stages.0.label>
+  <RPR_DateChoseSomeoneElseMood.stages.0.description>우리 잘돼가는 줄 알았는데. 아니었나 봐.</RPR_DateChoseSomeoneElseMood.stages.0.description>
+
+  <RPR_WentNowhere.stages.0.label>흐지부지됨</RPR_WentNowhere.stages.0.label>
+
+  <RPR_MoveInDeclined.stages.0.label>동거 제안을 거절함</RPR_MoveInDeclined.stages.0.label>
+
+  <RPR_KilledMySweetheart.stages.0.label>썸 타던 사람을 죽임</RPR_KilledMySweetheart.stages.0.label>
+
+  <RPR_KilledMyDate.stages.0.label>만나던 사람을 죽임</RPR_KilledMyDate.stages.0.label>
+
+  <RPR_KilledMyLovefriend.stages.0.label>사귀던 사람을 죽임</RPR_KilledMyLovefriend.stages.0.label>
+
+</LanguageData>

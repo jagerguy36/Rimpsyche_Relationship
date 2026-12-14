@@ -22,7 +22,7 @@
     <defName>Sentence_RimpsycheRelationship_DateReactionTogether</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent(STAGE==0)->They seemed to have little in common.</li>
+        <li>sent(STAGE==0)->They both felt they had little in common.</li>
         <li>sent(STAGE==0)->They both struggled to find things to say.</li>
         <li>sent(STAGE==1)->They both thought it was alright.</li>
         <li>sent(STAGE==1)->Neither was sure what to make of it.</li>
@@ -76,7 +76,7 @@
     <defName>Sentence_RimpsycheRelationship_CoupleReaction</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent(STAGE==0)->[SELF_nameDef] got into a spat with [OTHER_nameDef].</li>
+        <li>sent(STAGE==0)->[SELF_nameDef] felt out of step with [OTHER_nameDef].</li>
         <li>sent(STAGE==0)->[SELF_nameDef] felt they'd gotten on each other's nerves.</li>
         <li>sent(STAGE==0)->[SELF_nameDef] came away annoyed with [OTHER_nameDef].</li>
         <li>sent(STAGE==1)->[SELF_nameDef] thought it was alright.</li>
@@ -95,7 +95,7 @@
     <defName>Sentence_RimpsycheRelationship_CoupleReactionTogether</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent(STAGE==0)->They got into a spat.</li>
+        <li>sent(STAGE==0)->They felt out of step with each other.</li>
         <li>sent(STAGE==0)->They got on each other's nerves.</li>
         <li>sent(STAGE==0)->They came away annoyed with each other.</li>
         <li>sent(STAGE==1)->They both thought it was alright.</li>
@@ -138,7 +138,7 @@
       <rulesStrings>
         <li>sent->[INITIATOR_nameDef] said they were better off as friends.</li>
         <li>sent->[INITIATOR_nameDef] suggested they just stay friends.</li>
-        <li>sent->[INITIATOR_nameDef] said [INITIATOR_pronoun] only saw [RECIPIENT_objective] as a friend.</li>
+        <li>sent->[INITIATOR_nameDef] said it didn't feel like more than friendship.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -149,7 +149,7 @@
       <rulesStrings>
         <li>sent->[RECIPIENT_nameDef] said they were better off as friends.</li>
         <li>sent->[RECIPIENT_nameDef] suggested they just stay friends.</li>
-        <li>sent->[RECIPIENT_nameDef] said [RECIPIENT_pronoun] only saw [INITIATOR_objective] as a friend.</li>
+        <li>sent->[RECIPIENT_nameDef] said it didn't feel like more than friendship.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -158,9 +158,9 @@
     <defName>Sentence_RimpsycheRelationship_SweetheartEndedInitiator</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[INITIATOR_nameDef] decided the spark wasn't there.</li>
-        <li>sent->[INITIATOR_nameDef] stopped thinking of [RECIPIENT_objective] that way.</li>
-        <li>sent->[INITIATOR_nameDef] realized they weren't right for each other.</li>
+        <li>sent->[INITIATOR_nameDef] decided there was no spark between them.</li>
+        <li>sent->[INITIATOR_nameDef] couldn't picture the two of them as a couple.</li>
+        <li>sent->[INITIATOR_nameDef] decided not to take things any further.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -169,9 +169,9 @@
     <defName>Sentence_RimpsycheRelationship_SweetheartEndedRecipient</defName>
     <rulePack>
       <rulesStrings>
-        <li>sent->[RECIPIENT_nameDef] decided the spark wasn't there.</li>
-        <li>sent->[RECIPIENT_nameDef] stopped thinking of [INITIATOR_objective] that way.</li>
-        <li>sent->[RECIPIENT_nameDef] realized they weren't right for each other.</li>
+        <li>sent->[RECIPIENT_nameDef] decided there was no spark between them.</li>
+        <li>sent->[RECIPIENT_nameDef] couldn't picture the two of them as a couple.</li>
+        <li>sent->[RECIPIENT_nameDef] decided not to take things any further.</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>
@@ -204,8 +204,8 @@
       <rulesStrings>
         <li>sent(STAGE==0)->[SELF_nameDef] found little to talk about.</li>
         <li>sent(STAGE==0)->[SELF_nameDef] found it a bit forced.</li>
-        <li>sent(STAGE==1)->[SELF_nameDef] enjoyed the company.</li>
-        <li>sent(STAGE==1)->It was a nice break for [SELF_nameDef].</li>
+        <li>sent(STAGE==1)->[SELF_nameDef] got along easily with [OTHER_nameDef].</li>
+        <li>sent(STAGE==1)->[SELF_nameDef] came away in a good mood.</li>
         <li>sent(STAGE==2)->[SELF_nameDef] had a great time.</li>
         <li>sent(STAGE==2)->[SELF_nameDef] had a lot of fun.</li>
       </rulesStrings>
@@ -218,8 +218,8 @@
       <rulesStrings>
         <li>sent(STAGE==0)->Neither found much to talk about.</li>
         <li>sent(STAGE==0)->It felt a bit forced for both of them.</li>
-        <li>sent(STAGE==1)->They both enjoyed the company.</li>
-        <li>sent(STAGE==1)->It was a nice break for both of them.</li>
+        <li>sent(STAGE==1)->They got along easily.</li>
+        <li>sent(STAGE==1)->They both came away in a good mood.</li>
         <li>sent(STAGE==2)->They both had a great time.</li>
         <li>sent(STAGE==2)->They both had a lot of fun.</li>
       </rulesStrings>
