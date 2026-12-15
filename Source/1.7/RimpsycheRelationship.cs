@@ -7,7 +7,7 @@ namespace Maux36.RimPsyche.Relationship
     public class RimpsycheRelationship : Mod
     {
         public static RimpsycheRelationshipSettings settings;
-        public const string CoreRequirement = "1.1.1";
+        public const string CoreRequirement = "1.1.2";
         public static string currentVersion;
         public static bool WBRLoaded = false;
         public RimpsycheRelationship(ModContentPack content) : base(content)

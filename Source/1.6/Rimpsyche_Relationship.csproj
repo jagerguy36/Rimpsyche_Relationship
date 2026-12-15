@@ -68,6 +68,7 @@
     <Compile Include="BedJoining\RPR_BedJoiningUtility.cs" />
     <Compile Include="Database\RelationshipDatabase.cs" />
     <Compile Include="Database\RelationshipFormula.cs" />
+    <Compile Include="Descriptors\RPR_DescriptorWorkers.cs" />
     <Compile Include="DefOfRPR.cs" />
     <Compile Include="HarmonyPatches\CorePatches\ConversationHook.cs" />
     <Compile Include="HarmonyPatches\InteractionPatches\InteractionWorker_MarriageProposal_PregnancyHediff_Patch.cs" />

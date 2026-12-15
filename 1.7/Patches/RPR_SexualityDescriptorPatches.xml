@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Rimpsyche - Sexuality</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationReplace">
+          <xpath>/Defs/Maux36.RimPsyche.PsycheDescriptorDef[defName="RP_Desc_MarriageProne"]/workerClass</xpath>
+          <value>
+            <workerClass>Maux36.RimPsyche.RetiredDescriptorWorker</workerClass>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>/Defs/Maux36.RimPsyche.PsycheDescriptorDef[defName="RPR_Desc_Recovery"]/workerClass</xpath>
+          <value>
+            <workerClass>Maux36.RimPsyche.RetiredDescriptorWorker</workerClass>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <Maux36.RimPsyche.PsycheDescriptorDef>
+    <defName>RPR_Desc_SweetSteamy</defName>
+    <type>Romance</type>
+    <positiveDescription>Prefers sweet flirting.</positiveDescription>
+    <negativeDescription>Prefers steamy flirting.</negativeDescription>
+    <threshold>0.55</threshold>
+    <workerClass>Maux36.RimPsyche.Relationship.SweetSteamyDescriptorWorker</workerClass>
+  </Maux36.RimPsyche.PsycheDescriptorDef>
+
+  <Maux36.RimPsyche.PsycheDescriptorDef>
+    <defName>RPR_Desc_Commitment</defName>
+    <type>Romance</type>
+    <positiveDescription>More willing to settle down.</positiveDescription>
+    <negativeDescription>Reluctant to settle down.</negativeDescription>
+    <threshold>0.55</threshold>
+    <workerClass>Maux36.RimPsyche.Relationship.CommitmentDescriptorWorker</workerClass>
+  </Maux36.RimPsyche.PsycheDescriptorDef>
+
+  <Maux36.RimPsyche.PsycheDescriptorDef>
+    <defName>RPR_Desc_Recovery</defName>
+    <type>Romance</type>
+    <positiveDescription>Recovers faster from rejection.</positiveDescription>
+    <negativeDescription>Slower to recover from rejection.</negativeDescription>
+    <threshold>0.55</threshold>
+    <workerClass>Maux36.RimPsyche.Relationship.RecoveryDescriptorWorker</workerClass>
+  </Maux36.RimPsyche.PsycheDescriptorDef>
+
+  <Maux36.RimPsyche.PsycheDescriptorDef>
+    <defName>RPR_Desc_Hookup</defName>
+    <type>Romance</type>
+    <negativeDescription>Reluctant to have one-night stands.</negativeDescription>
+    <threshold>0.55</threshold>
+    <workerClass>Maux36.RimPsyche.Relationship.HookupDescriptorWorker</workerClass>
+  </Maux36.RimPsyche.PsycheDescriptorDef>
+</Defs>

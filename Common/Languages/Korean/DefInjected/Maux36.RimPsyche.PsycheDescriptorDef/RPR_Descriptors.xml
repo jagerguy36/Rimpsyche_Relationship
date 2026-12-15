@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <!-- RPR_Desc_SweetSteamy -->
+  <RPR_Desc_SweetSteamy.positiveDescription>유혹보다 플러팅을 선호함.</RPR_Desc_SweetSteamy.positiveDescription>
+  <RPR_Desc_SweetSteamy.negativeDescription>플러팅보다 유혹을 선호함.</RPR_Desc_SweetSteamy.negativeDescription>
+
+  <!-- RPR_Desc_Commitment -->
+  <RPR_Desc_Commitment.positiveDescription>동거나 결혼에 적극적임.</RPR_Desc_Commitment.positiveDescription>
+  <RPR_Desc_Commitment.negativeDescription>동거나 결혼을 꺼림.</RPR_Desc_Commitment.negativeDescription>
+
+  <!-- RPR_Desc_Recovery -->
+  <RPR_Desc_Recovery.positiveDescription>거절을 금방 털어냄.</RPR_Desc_Recovery.positiveDescription>
+  <RPR_Desc_Recovery.negativeDescription>거절을 오래 마음에 둠.</RPR_Desc_Recovery.negativeDescription>
+
+  <!-- RPR_Desc_Hookup -->
+  <RPR_Desc_Hookup.negativeDescription>가벼운 하룻밤을 꺼림.</RPR_Desc_Hookup.negativeDescription>
+
+</LanguageData>
