@@ -57,6 +57,12 @@
     <li>sent->[RECIPIENT_nameDef](은)는 냉담한 반응을 보임.</li>
   </Sentence_RimpsycheRelationship_FlirtedBad.rulePack.rulesStrings>
 
+  <Sentence_RimpsycheRelationship_FlirtedShutdown.rulePack.rulesStrings>
+    <li>sent->[RECIPIENT_nameDef](은)는 그럴 일은 없다고 딱 잘라 말함.</li>
+    <li>sent->[RECIPIENT_nameDef](은)는 [INITIATOR_nameDef]에게 그만하라고 함.</li>
+    <li>sent->[RECIPIENT_nameDef](은)는 단호하게 거절함.</li>
+  </Sentence_RimpsycheRelationship_FlirtedShutdown.rulePack.rulesStrings>
+
   <Sentence_RimpsycheRelationship_FlirtedFizzled.rulePack.rulesStrings>
     <li>sent->[RECIPIENT_nameDef](은)는 별 반응을 보이지 않음.</li>
     <li>sent->[RECIPIENT_nameDef](은)는 시큰둥하게 반응함.</li>

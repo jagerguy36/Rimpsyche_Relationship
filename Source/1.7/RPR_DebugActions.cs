@@ -244,7 +244,7 @@ namespace Maux36.RimPsyche.Relationship
             float scoreOffset = reciFlirtedScore + RPR_FlirtUtility.GetCrushScoreOffset(recipient, initiator); //0~3 + 0~1.5 : 0~4.5
             float reciConvoScore = RPR_FlirtUtility.GetConvoScore(recipient, initiator, out _);
 
-            float sweetBase = RPR_FlirtUtility.GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
+            float sweetBase = RPR_FlirtUtility.ConvoScoreCurve(reciConvoScore + reciSweetOffset + scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //-->4:0~[0.333]~0.956 | 5: 0.333~[0.5]~0.986 | 8: 0.667~[0.714]~1 | 9: 0.714~[0.75]~1
             float sweetSuccessChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
             if (sweetSuccessChance > 0f)
                 sweetSuccessChance = RPR_FlirtUtility.AdjustSuccessChanceMaxOpinion(50f, sweetSuccessChance, recipient.relations.OpinionOf(initiator));

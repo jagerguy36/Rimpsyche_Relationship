@@ -38,6 +38,7 @@ namespace Maux36.RimPsyche.Relationship
 
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedGood;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedBad;
+        public static RulePackDef Sentence_RimpsycheRelationship_FlirtedShutdown;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedSweetheart;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedStartedDating;
         public static RulePackDef Sentence_RimpsycheRelationship_FlirtedDate;

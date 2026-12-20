@@ -188,7 +188,7 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche?.Enabled != true || reciPsyche?.Enabled != true) return 0f;
             if (InteractionWorker_RomanceAttempt.CanCreatePsychicBondBetween(initiator, recipient)) return 1f;
             
-            float convoScore = RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _);
+            float convoScore = 0.5f * (RPR_FlirtUtility.GetConvoScore(initiator, recipient, out _) + RPR_FlirtUtility.GetConvoScore(recipient, initiator, out _));
 
             //If they are dating: Make Official interaction chance
             initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
@@ -201,20 +201,16 @@ namespace Maux36.RimPsyche.Relationship
                     {
                         int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
                         float datedPeriodFactor = Mathf.Min(1f, datedTick / (float)DateDurationTick);
-                        return datedPeriodFactor * GetBaseHangoutSuccesChance(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
+                        return datedPeriodFactor * 0.9f * RPR_FlirtUtility.ConvoScoreCurve(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
                     }
                 }
             }
 
             //Else
-            float flirtedScore = RPR_FlirtUtility.GetFlirtScore(initiator, recipient);
+            float flirtedScore = 0.5f * (RPR_FlirtUtility.GetFlirtScore(initiator, recipient) + RPR_FlirtUtility.GetFlirtScore(recipient, initiator));
             float initRelationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float reciRelationship = Mathf.Min(1.1f, 1f + reciPsyche.Sexuality.GetRelationshipWith(initiator)); //1~1.1
-            return initRelationship * reciRelationship * GetBaseHangoutSuccesChance(convoScore + flirtedScore);
-        }
-        public static float GetBaseHangoutSuccesChance(float score)
-        {
-            return 0.9f * (1f - (2f / (Mathf.Max(score, 3f) - 1f)));
+            return initRelationship * reciRelationship * 0.9f * RPR_FlirtUtility.ConvoScoreCurve(convoScore + flirtedScore);
         }
         private const int LovebuddyRepeatWindowTicks = 5 * 60000; //About the need cycle.
         public static float GetBecomeLoveBuddyAfterHookupChance(Pawn initiator, Pawn recipient)

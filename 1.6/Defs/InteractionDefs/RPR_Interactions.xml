@@ -288,6 +288,17 @@
   </RulePackDef>
 
   <RulePackDef>
+    <defName>Sentence_RimpsycheRelationship_FlirtedShutdown</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->[RECIPIENT_nameDef] made it clear that nothing was going to happen.</li>
+        <li>sent->[RECIPIENT_nameDef] told [INITIATOR_nameDef] to stop trying.</li>
+        <li>sent->[RECIPIENT_nameDef] shut [INITIATOR_nameDef] down completely.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
     <defName>Sentence_RimpsycheRelationship_FlirtedFizzled</defName>
     <rulePack>
       <rulesStrings>

@@ -169,7 +169,7 @@ namespace Maux36.RimPsyche.Relationship
                 float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
                 float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
                 float reciConvoScore = GetConvoScore(recipient, initiator, out _);
-                float sweetBase = GetBaseSweetSuccesChance(reciConvoScore, reciSweetOffset, scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //--> 5: 0~[0.45]~0.975 | 8: 0.6075~[0.72]~1
+                float sweetBase = ConvoScoreCurve(reciConvoScore + reciSweetOffset + scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //-->4:0~[0.333]~0.956 | 5: 0.333~[0.5]~0.986 | 8: 0.667~[0.714]~1 | 9: 0.714~[0.75]~1
                 successChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
                 if (successChance > 0f)
                     successChance = AdjustSuccessChanceMaxOpinion(50f, successChance, recipient.relations.OpinionOf(initiator));
@@ -202,9 +202,9 @@ namespace Maux36.RimPsyche.Relationship
                 || GetCrushPawnIdNumber(recipient) == initiator.thingIDNumber;
             return softened ? 0.5f + 0.5f * chance : chance;
         }
-        public static float GetBaseSweetSuccesChance(float score, float reciSweetOffset, float scoreOffset) //--> 5: 0~[0.45]~0.6 | 8: 0.675~[0.72]~0.75 at scoreOffset==0
+        public static float ConvoScoreCurve(float score) //--> 3: 0 | 4: 0.333 | 5: 0.5 | 9: 0.75 | 11: 0.8
         {
-            return 0.9f * (1f - (1f / Mathf.Max(score - 3f + reciSweetOffset + scoreOffset, 1f)));
+            return 1f - (2f / (Mathf.Max(score, 3f) - 1f));
         }
         //Success Chance for Steamy
         //Vanilla: Use baseRomSuccessChance w/ otherPawn's liberalFactor, sexDrive, and need factored on the baseline(0.1*score)
@@ -281,23 +281,6 @@ namespace Maux36.RimPsyche.Relationship
             }
             return flirtedOpinion * 0.05f; //0~3
         }
-        //public static bool ShouldShutDown(Pawn shutdowner, Pawn courter)
-        //{
-        //    int count = 0;
-        //    var memories = courter.needs.mood?.thoughts.memories.Memories;
-        //    if (memories == null) return false;
-        //    for (int i = 0; i < memories.Count; i++)
-        //    {
-        //        Thought_Memory thought_Memory = memories[i];
-        //        if (thought_Memory.def == ThoughtDefOf.RebuffedMyRomanceAttempt && thought_Memory.otherPawn == shutdowner)
-        //        {
-        //            count += 1;
-        //        }
-        //    }
-        //    if (count >= 3)
-        //        return true;
-        //    return false;
-        //}
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
             initPsyche.Relationship.Notify_Flirted();
@@ -310,6 +293,8 @@ namespace Maux36.RimPsyche.Relationship
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient);
             init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //A yes can lift a rebuff
             reci.compPsyche()?.Sexuality.Notify_RebuffChanged();
+            init.compPsyche()?.Relationship.ClearRejections(reci);
+            reci.compPsyche()?.Relationship.ClearRejections(init);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         public static void ResolveFizzle(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef)
@@ -318,12 +303,12 @@ namespace Maux36.RimPsyche.Relationship
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
 
-        public static void ResolveFailure(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef, float severity = 1f)
+        public static void ResolveFailure(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef, float severity = 1f, bool shutdown = false)
         {
-            packs.Add(DefOfRPR.Sentence_RimpsycheRelationship_FlirtedBad);
-            RPR_Utility.GiveMemorySocial(init, reci, DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
+            packs.Add(shutdown ? DefOfRPR.Sentence_RimpsycheRelationship_FlirtedShutdown : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedBad);
+            RPR_Utility.GiveMemorySocial(init, reci, shutdown ? ThoughtDefOf.RebuffedMyRomanceAttempt : DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
             init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //New rebuff memory
-            RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
+            RPR_Utility.GiveMemorySocial(reci, init, shutdown ? ThoughtDefOf.FailedRomanceAttemptOnMe : DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         /// Start a hangout now, or promise one. Returns the sentence that describes what happened.

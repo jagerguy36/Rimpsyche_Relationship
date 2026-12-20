@@ -17,8 +17,8 @@ namespace Maux36.RimPsyche.Relationship
         public TaleDef TaleDef => HangoutDef?.taleDef;
         public RPR_HangoutDriver PartnerHangoutDriver => Partner?.jobs?.curDriver is RPR_HangoutDriver driver && driver.Partner == pawn ? driver : null;
         public int TotalConvoCount => convoCount + PartnerHangoutDriver.convoCount;
-        protected const int BaseFriendlyChatIntervalTicks = 1000;
-        protected const int BaseRomanticChatIntervalTicks = 600;
+        protected const int BaseFriendlyChatIntervalTicks = 800;
+        protected const int BaseRomanticChatIntervalTicks = 500;
         protected float chatIntervalTicks = 1000f;
         protected override IEnumerable<Toil> MakeNewToils()
         {
