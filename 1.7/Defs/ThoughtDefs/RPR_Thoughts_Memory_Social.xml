@@ -185,6 +185,55 @@
   </ThoughtDef>
 
   <ThoughtDef>
+    <defName>RPR_ShutDown_Initiator</defName>
+    <thoughtClass>Maux36.RimPsyche.Relationship.Thought_MemorySocial_ShutDown</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>45</durationDays>
+    <lerpOpinionToZeroAfterDurationPct>0.25</lerpOpinionToZeroAfterDurationPct>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>shut me down</label>
+        <baseOpinionOffset>-10</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_ShutDown_InitiatorMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_ShutDown_InitiatorMood</defName>
+    <durationDays>3</durationDays>
+    <stackLimit>5</stackLimit>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>shut down by {0}</label>
+        <description>I should have let it go sooner. I feel like such a fool.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RPR_ShutDown_Recipient</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <durationDays>10</durationDays>
+    <stackLimit>300</stackLimit>
+    <stackLimitForSameOtherPawn>5</stackLimitForSameOtherPawn>
+    <stackedEffectMultiplier>0.9</stackedEffectMultiplier>
+    <stages>
+      <li>
+        <label>couldn't take a hint</label>
+        <baseOpinionOffset>-15</baseOpinionOffset>
+      </li>
+    </stages>
+    <thoughtToMake>RPR_FlirtedFailed_RecipientMood</thoughtToMake>
+  </ThoughtDef>
+
+  <ThoughtDef>
     <defName>RPR_AffectionateMoment</defName>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <developmentalStageFilter>Adult</developmentalStageFilter>

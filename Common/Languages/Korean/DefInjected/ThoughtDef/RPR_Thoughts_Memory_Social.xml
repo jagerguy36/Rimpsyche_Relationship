@@ -27,6 +27,13 @@
   <RPR_FlirtedFailed_RecipientMood.stages.0.label>{0}의 달갑지 않은 플러팅</RPR_FlirtedFailed_RecipientMood.stages.0.label>
   <RPR_FlirtedFailed_RecipientMood.stages.0.description>관심도 없는 사람한테 플러팅을 받았어. 너무 어색했어.</RPR_FlirtedFailed_RecipientMood.stages.0.description>
 
+  <RPR_ShutDown_Initiator.stages.0.label>매몰차게 거절함</RPR_ShutDown_Initiator.stages.0.label>
+
+  <RPR_ShutDown_InitiatorMood.stages.0.label>{0}에게 매몰차게 거절당함</RPR_ShutDown_InitiatorMood.stages.0.label>
+  <RPR_ShutDown_InitiatorMood.stages.0.description>진작 마음을 접을걸. 완전 바보가 된 기분이야.</RPR_ShutDown_InitiatorMood.stages.0.description>
+
+  <RPR_ShutDown_Recipient.stages.0.label>눈치 없이 계속 들이댐</RPR_ShutDown_Recipient.stages.0.label>
+
   <RPR_AffectionateMoment.stages.0.label>다정한 시간</RPR_AffectionateMoment.stages.0.label>
 
   <RPR_AffectionateMomentMood.stages.0.label>다정한 시간</RPR_AffectionateMomentMood.stages.0.label>

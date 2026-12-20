@@ -12,7 +12,6 @@ namespace Maux36.RimPsyche.Relationship
         private const float flirthMaxOpinion = 80f;
         public const int TryRomanceCooldownTicks = 5*60000; //five days instead of vanilla quadrum
         public const float CrushRebuffTolerance = 0.3f; //Max rebuff tolerance (0.6) + CrushRebuffTolerance must stay below 1.
-        public const int HardShutdownCount = 3; //Normal rejections in a row
         public override float RandomSelectionWeight(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -23,8 +22,8 @@ namespace Maux36.RimPsyche.Relationship
             if (initPsyche.IsBusy) return 0f;
             if (reciPsyche.IsBusy) return 0f;
 
-            //Their casual relation went nowhere
-            if (initPsyche.Relationship.WentNowhereWith(recipient)) return 0f;
+            //Their casual relation went nowhere, or the recipient shut the initiator down
+            if (initPsyche.Relationship.RomanceBlockedWith(recipient)) return 0f;
 
             //Base flirt chance
             float baseRomanceSelectionChance = RPR_Utility.RomanceWorker.RandomSelectionWeight(initiator, recipient);
@@ -128,6 +127,7 @@ namespace Maux36.RimPsyche.Relationship
                 Find.PlayLog.Add(new PlayLogEntry_Interaction(DefOfRPR.RPR_RomanticInteraction_Glance, initiator, recipient, extraSentencePacks));
                 return;
             }
+            reciPsyche.Relationship.ClearRejections(initiator);
             reciPsyche.Sexuality.LearnOrientationOf(initiator);
             if (ordered) initPsyche.Sexuality.LearnOrientationOf(recipient);
             else initPsyche.Sexuality.IncrementRelationshipWith(recipient, 0f);
@@ -215,7 +215,7 @@ namespace Maux36.RimPsyche.Relationship
                 }
                 if (failureMode == 2) RPR_FlirtUtility.ResolveFizzle(initiator, recipient, extraSentencePacks, logDef);
                 else if (failureMode == 1) RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, 0.5f);
-                else RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, shutdown: reciPsyche.Relationship.Notify_Rejected(initiator) >= HardShutdownCount);
+                else RPR_FlirtUtility.ResolveFailure(initiator, recipient, extraSentencePacks, logDef, shutdown: initPsyche.Relationship.Notify_Rejected(recipient) >= Pawn_RelationshipTracker.HardShutdownCount);
                 return;
             }
 

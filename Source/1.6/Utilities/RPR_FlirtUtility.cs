@@ -293,8 +293,7 @@ namespace Maux36.RimPsyche.Relationship
             RPR_Utility.GiveMemorySocial(reci, init, DefOfRPR.RPR_FlirtedWith_Recipient);
             init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //A yes can lift a rebuff
             reci.compPsyche()?.Sexuality.Notify_RebuffChanged();
-            init.compPsyche()?.Relationship.ClearRejections(reci);
-            reci.compPsyche()?.Relationship.ClearRejections(init);
+            init.compPsyche()?.Relationship.ClearRejections(reci); //A yes shows interest
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         public static void ResolveFizzle(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef)
@@ -306,9 +305,10 @@ namespace Maux36.RimPsyche.Relationship
         public static void ResolveFailure(Pawn init, Pawn reci, List<RulePackDef> packs, InteractionDef logDef, float severity = 1f, bool shutdown = false)
         {
             packs.Add(shutdown ? DefOfRPR.Sentence_RimpsycheRelationship_FlirtedShutdown : DefOfRPR.Sentence_RimpsycheRelationship_FlirtedBad);
-            RPR_Utility.GiveMemorySocial(init, reci, shutdown ? ThoughtDefOf.RebuffedMyRomanceAttempt : DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
+            RPR_Utility.GiveMemorySocial(init, reci, shutdown ? DefOfRPR.RPR_ShutDown_Initiator : DefOfRPR.RPR_FlirtedFailed_Initiator, severity);
             init.compPsyche()?.Sexuality.Notify_RebuffChanged(); //New rebuff memory
-            RPR_Utility.GiveMemorySocial(reci, init, shutdown ? ThoughtDefOf.FailedRomanceAttemptOnMe : DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
+            if (shutdown) init.compPsyche()?.Relationship.Notify_RomanceBlockChanged();
+            RPR_Utility.GiveMemorySocial(reci, init, shutdown ? DefOfRPR.RPR_ShutDown_Recipient : DefOfRPR.RPR_FlirtedFailed_Recipient, severity);
             Find.PlayLog.Add(new PlayLogEntry_Interaction(logDef, init, reci, packs));
         }
         /// Start a hangout now, or promise one. Returns the sentence that describes what happened.

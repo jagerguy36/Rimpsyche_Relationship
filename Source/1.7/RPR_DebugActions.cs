@@ -65,14 +65,16 @@ namespace Maux36.RimPsyche.Relationship
             {
                 if (other == pawn) continue;
                 Thought_Memory wentNowhere = null;
+                Thought_Memory shutDown = null;
                 for (int i = 0; i < memories.Count; i++)
                 {
                     if (memories[i].otherPawn == other && memories[i].def == RimpsycheDatabase.WentNowhereThoughtDef) wentNowhere = memories[i];
+                    if (memories[i].otherPawn == other && memories[i].def == RimpsycheDatabase.ShutDownThoughtDef) shutDown = memories[i];
                 }
                 int rainCheckTick = rel.TryGetRainCheck(other);
                 bool hasRainCheck = rainCheckTick > now;
                 float sting = psyche.Sexuality.GetRebuffSting(other); //Same value the flirt check reads
-                if (sting <= 0f && wentNowhere == null && !hasRainCheck) continue;
+                if (sting <= 0f && wentNowhere == null && shutDown == null && !hasRainCheck) continue;
                 sb.Append($"  {other.LabelShort}:");
                 if (sting > 0f)
                 {
@@ -82,6 +84,7 @@ namespace Maux36.RimPsyche.Relationship
                     sb.Append(sting > otherTolerance ? " -> flirts blocked" : " -> not blocking");
                 }
                 if (wentNowhere != null) sb.Append($" | went nowhere lock {Days(wentNowhere.DurationTicks - wentNowhere.age)} left");
+                if (shutDown != null) sb.Append($" | shut down, {rel.RejectionCount(other)} in a row, {Days(shutDown.DurationTicks - shutDown.age)} left -> {(rel.RomanceBlockedWith(other) ? "romance blocked" : "lifted")}");
                 if (hasRainCheck) sb.Append($" | promised date {Days(rainCheckTick - now)} left");
                 sb.Append('\n');
             }

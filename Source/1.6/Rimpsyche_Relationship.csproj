@@ -145,6 +145,7 @@
     <Compile Include="RimpsycheRelationshipSettings.cs" />
     <Compile Include="RPR_DebugActions.cs" />
     <Compile Include="Thought\Thought_MemorySocial_Crush.cs" />
+    <Compile Include="Thought\Thought_MemorySocial_ShutDown.cs" />
     <Compile Include="Utilities\RPR_InteractionUtility.cs" />
     <Compile Include="Utilities\RPR_LovinUtility.cs" />
     <Compile Include="Utilities\RPR_Utility.cs" />
