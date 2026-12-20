@@ -24,6 +24,16 @@
             <steamWorkshopUrl>steam://url/CommunityFilePage/3535112473</steamWorkshopUrl>
         </li>
     </modDependencies>
+    <incompatibleWith>
+        <li>Mlie.RationalRomance</li>
+        <li>Mlie.RationalRomance2</li>
+    </incompatibleWith>
     <packageId>Maux36.Rimpsyche.Relationship</packageId>
-    <description># Rimpsyche Relationship</description>
+    <description># Rimpsyche Relationship
+
+* Gradual romance progression
+* New relations: Sweethearts, Lovebuddies, Dates and Lovefriends
+* Flirts, crushes, hangouts, dates and hookups
+* Affection and overnight stays for committed couples
+* Personality-driven progression</description>
 </ModMetaData>
