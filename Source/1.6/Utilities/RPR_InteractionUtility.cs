@@ -180,7 +180,6 @@ namespace Maux36.RimPsyche.Relationship
             hookupCandidates.Clear();
             return false;
         }
-        public const int DateDurationTick = 5 * 60000; //Days of dating until the make-official chance reaches its full value.
         public static float GetHangoutSuccessChance(Pawn initiator, Pawn recipient)
         {
             var initPsyche = initiator.compPsyche();
@@ -194,16 +193,28 @@ namespace Maux36.RimPsyche.Relationship
             initPsyche.TryGetRomanticRelationDef(recipient, out var relationDef);
             if (relationDef == DefOfRPR.RPR_Date)
             {
-                List<DirectPawnRelation> directRelations = initiator.relations.DirectRelations;
-                for (int i = 0; i < directRelations.Count; i++)
+                int stageSum = 0;
+                var initMemories = initiator.needs.mood?.thoughts.memories.Memories;
+                if (initMemories != null)
                 {
-                    if (directRelations[i].def == DefOfRPR.RPR_Date && directRelations[i].otherPawn == recipient)
+                    for (int i = 0; i < initMemories.Count; i++)
                     {
-                        int datedTick = Find.TickManager.TicksGame - directRelations[i].startTicks;
-                        float datedPeriodFactor = Mathf.Min(1f, datedTick / (float)DateDurationTick);
-                        return datedPeriodFactor * 0.9f * RPR_FlirtUtility.ConvoScoreCurve(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
+                        var mem = initMemories[i];
+                        if (mem.def == DefOfRPR.RPR_HadDate && mem.otherPawn == recipient) stageSum += mem.CurStageIndex; //0~4
                     }
                 }
+                var reciMemories = recipient.needs.mood?.thoughts.memories.Memories;
+                if (reciMemories != null)
+                {
+                    for (int i = 0; i < reciMemories.Count; i++)
+                    {
+                        var mem = reciMemories[i];
+                        if (mem.def == DefOfRPR.RPR_HadDate && mem.otherPawn == initiator) stageSum += mem.CurStageIndex; //0~4
+                    }
+                }
+                float dateScore = 0.25f * stageSum; //If both had same thoughts: uneventful: 0.5 | pleasant: 1 | lovely: 1.5 | wonderful: 2
+                float datedFactor = Mathf.Min(1f, dateScore / 3f); //Full after three pleasant or two lovely dates
+                return datedFactor * 0.9f * RPR_FlirtUtility.ConvoScoreCurve(convoScore); //Pure convoscore, as couples should be able to maintain their relationship with just the convo
             }
 
             //Else
