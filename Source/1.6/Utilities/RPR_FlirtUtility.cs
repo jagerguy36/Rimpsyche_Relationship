@@ -118,10 +118,10 @@ namespace Maux36.RimPsyche.Relationship
         public static (float, float) GetApproachScores(Pawn initiator, CompPsyche initPsyche, Pawn recipient, out int convoCount)
         {
             //Sweet Score
-            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
+            float initSweetFactor = initPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.5~1.5
             float relationship = Mathf.Min(1.1f, 1f + initPsyche.Sexuality.GetRelationshipWith(recipient)); //1~1.1
             float initConvoScore = GetConvoScore(initiator, recipient, out convoCount);
-            float sweetScore = Mathf.Max(0f, initConvoScore) * initSweetFactor * relationship; //Score * (0.75~1.375) || (Optimal), 3.6363(=5), 5.81818(=8) | (Worst) 6.667(=5), 10.667(=8)
+            float sweetScore = Mathf.Max(0f, initConvoScore) * initSweetFactor * relationship; //Score * (0.5~1.65)
 
             //Steamy Score
             float steamyScore;
@@ -132,10 +132,10 @@ namespace Maux36.RimPsyche.Relationship
                 steamyScore = 0f;
             else
             {
-                float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375 ~ 1.4375
+                float initSteamyFactor = initPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.35~1.95
                 float initSexdrive = RPR_LovinUtility.SteamySexdriveFactor(initiator); //0 ~ [1 at drive 1] ~ 1.25 cap
                 float initNeedFactor = RPR_LovinUtility.SteamyNeedFactor(initiator); //Vanilla 0.9~1 | RJW 0.9~1.1
-                steamyScore = 5f * initSteamyFactor * initSexdrive * initNeedFactor; // 3.1875~[5]~7.1875 * (sexdrive * needFactor)
+                steamyScore = 4f * initSteamyFactor * initSexdrive * initNeedFactor; // 1.4~[4]~7.8 * (sexdrive * needFactor)
             }
             return (sweetScore, steamyScore);
         }
@@ -167,16 +167,16 @@ namespace Maux36.RimPsyche.Relationship
             if (isSweet)
             {
                 float reciSweetOffset = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveOffset); //-1~1
-                float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.9~1.1
+                float reciSweetFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_sweetReceiveFactor); //0.8~1.2
                 float reciConvoScore = GetConvoScore(recipient, initiator, out _);
-                float sweetBase = ConvoScoreCurve(reciConvoScore + reciSweetOffset + scoreOffset) * (reciSweetFactor + 0.05f * reciFlirtedScore); //-->4:0~[0.333]~0.956 | 5: 0.333~[0.5]~0.986 | 8: 0.667~[0.714]~1 | 9: 0.714~[0.75]~1
+                float sweetBase = ConvoScoreCurve(reciConvoScore + reciSweetOffset + scoreOffset + 1f) * (reciSweetFactor + 0.05f * reciFlirtedScore); //-->4: 0.267~[0.5]~0.72 | 5: 0.4~[0.6]~0.8 | 8: 0.571~[0.75]~0.933 | 9: 0.6~[0.778]~0.96
                 successChance = InteractionWorker_RomanceAttempt.SuccessChance(initiator, recipient, sweetBase);
                 if (successChance > 0f)
                     successChance = AdjustSuccessChanceMaxOpinion(50f, successChance, recipient.relations.OpinionOf(initiator));
             }
             else
             {
-                float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.75~1.25.
+                float reciLiberalFactor = reciPsyche.Evaluate(RelationshipFormula.RPR_LiberalFactor); //0.5~1.5
                 successChance = GetSteamySuccessChance(initiator, recipient, reciLiberalFactor, scoreOffset);
             }
             return Mathf.Clamp01(successChance * relationMult * crushFactor);
@@ -272,14 +272,17 @@ namespace Maux36.RimPsyche.Relationship
         {
             var memories = pawn.needs.mood?.thoughts.memories.Memories;
             if (memories == null) return 0f;
+            bool showedInterest = false;
             float flirtedOpinion = 0f;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];
-                if (mem.otherPawn == otherPawn && RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
-                    flirtedOpinion += ms.opinionOffset;
+                if (mem.otherPawn != otherPawn) continue;
+                if (RelationshipDatabase.ShownInterestThoughtsHash.Contains(mem.def.shortHash)) showedInterest = true;
+                if (RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
+                    flirtedOpinion += ms.opinionOffset; //0~60
             }
-            return flirtedOpinion * 0.05f; //0~3
+            return (showedInterest ? 1f : 0f) + flirtedOpinion * (1f / 30f); //0~3
         }
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {

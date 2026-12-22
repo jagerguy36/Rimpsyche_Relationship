@@ -13,7 +13,7 @@ namespace Maux36.RimPsyche.Relationship
                 float authenticity = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Authenticity);
                 float negSeriousness = Mathf.Min(tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness), 0f);
                 float negColdheartedness = Mathf.Min(tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Compassion), 0f);
-                return 1f + loyalty * 0.15f + authenticity * 0.05f - 0.05f * negSeriousness + 0.05f * negColdheartedness; //0.75~1.25
+                return 1f + loyalty * 0.3f + authenticity * 0.1f - 0.1f * negSeriousness + 0.1f * negColdheartedness; //0.5~1.5
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -21,8 +21,8 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_sweetReceiveOffset",
             (tracker) =>
             {
-                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.75~1.25
-                return 4f * (sweetFactor - 1f); //-1~1
+                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.5~1.5
+                return 2f * (sweetFactor - 1f); //-1~1
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -30,8 +30,8 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_sweetReceiveFactor",
             (tracker) =>
             {
-                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.75~1.25
-                return 1f + 0.4f * (sweetFactor - 1f); //0.9~1.1
+                float sweetFactor = tracker.Evaluate(RPR_sweetFactor); //0.5~1.5
+                return 1f + 0.4f * (sweetFactor - 1f); //0.8~1.2
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -39,9 +39,9 @@ namespace Maux36.RimPsyche.Relationship
             "RPR_SteamyFactor",
             (tracker) =>
             {
-                float liberalFactor = tracker.Evaluate(RPR_LiberalFactor); //0.75~1.25
-                float forwardnessFactor = tracker.Evaluate(RPR_ForwardnessFactor); //0.85~1.15
-                return liberalFactor * forwardnessFactor;
+                float liberalFactor = tracker.Evaluate(RPR_LiberalFactor); //0.5~1.5
+                float forwardnessFactor = tracker.Evaluate(RPR_ForwardnessFactor); //0.7~1.3
+                return liberalFactor * forwardnessFactor; //0.35~1.95
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -51,7 +51,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 float propriety = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Propriety); //-1~1
                 float playfulness = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Playfulness); //-1~1
-                return 1f - 0.2f * propriety + 0.05f * playfulness; //0.75~1.25
+                return 1f - 0.4f * propriety + 0.1f * playfulness; //0.5~1.5
             },
             RimpsycheFormulaManager.FormulaIdDict
         );
@@ -61,7 +61,7 @@ namespace Maux36.RimPsyche.Relationship
             {
                 float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion); //-1~1
                 float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence); //-1~1
-                return 1f + 0.05f * passion + 0.1f * confidence; //0.85~1.15
+                return 1f + 0.1f * passion + 0.2f * confidence; //0.7~1.3
             },
             RimpsycheFormulaManager.FormulaIdDict
         );

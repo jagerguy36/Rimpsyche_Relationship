@@ -19,9 +19,11 @@ namespace Maux36.RimPsyche.Relationship
         {
             if (!RPR_DescriptorUtility.RomanceDescriptorApplies(compPsyche))
                 return 0f;
-            float sweetFactor = compPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.75~1.25
-            float steamyFactor = compPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.6375~1.4375
-            return (sweetFactor - steamyFactor) / 0.7f; //-0.98~0.875
+            float sweetFactor = compPsyche.Evaluate(RelationshipFormula.RPR_sweetFactor); //0.5~1.5
+            float steamyFactor = compPsyche.Evaluate(RelationshipFormula.RPR_SteamyFactor); //0.35~1.95
+            if (sweetFactor > steamyFactor)
+                return 0.3043f * (sweetFactor / steamyFactor - 1f); //0~1
+            return 0.3448f * (1f - steamyFactor / sweetFactor); //-1~0
         }
         protected override void Evaluate(StringBuilder ctx, CompPsyche compPsyche, float score)
         {

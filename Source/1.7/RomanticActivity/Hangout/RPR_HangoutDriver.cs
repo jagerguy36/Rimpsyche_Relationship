@@ -330,8 +330,8 @@ namespace Maux36.RimPsyche.Relationship
             if (totalCount < MinConversationsToJudge) return false; //The date didn't get far enough to talk about after
             float pawnMean = score / totalCount;
             float partnerMean = partnerDriver.score / totalCount;
-            float pawnFwd = pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) ; //0.85~1.15
-            float partnerFwd = Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.85~1.15
+            float pawnFwd = pawnPsyche.Evaluate(RelationshipFormula.RPR_ForwardnessFactor) ; //0.7~1.3
+            float partnerFwd = Partner.compPsyche().Evaluate(RelationshipFormula.RPR_ForwardnessFactor); //0.7~1.3
             float pawnSuggest = RPR_LovinUtility.NeedyForHookup(pawn) ? RPR_LovinUtility.DesireFactor(pawn) * DateHookupFactor(pawnMean * pawnFwd) : 0f;
             float partnerSuggest = RPR_LovinUtility.NeedyForHookup(Partner) ? RPR_LovinUtility.DesireFactor(Partner) * DateHookupFactor(partnerMean * partnerFwd) : 0f;
             bool committed = RelationshipDatabase.CommittedRelationsHash.Contains(relationDef); //Committed partners accept more readily

@@ -98,6 +98,7 @@ namespace Maux36.RimPsyche.Relationship
     [HarmonyPatch(typeof(JobDriver_SexBaseRecieverLoved), "MakeSexToil")]
     public static class RJW_JobDriver_SexBaseRecieverLoved_MakeSexToil_Patch
     {
+        public static bool Prepare() => !Rimpsyche_Utility.IsModActive("c0ffee.rimworld.animations"); //Animations replaces the same LayDown call
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var layDown = AccessTools.Method(typeof(Toils_LayDown), nameof(Toils_LayDown.LayDown));
