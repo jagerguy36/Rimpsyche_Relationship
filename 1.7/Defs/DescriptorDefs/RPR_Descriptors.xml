@@ -5,7 +5,8 @@
     <type>Romance</type>
     <positiveDescription>Prefers sweet flirting.</positiveDescription>
     <negativeDescription>Prefers steamy flirting.</negativeDescription>
-    <threshold>0.55</threshold>
+    <threshold>0.1</threshold>
+    <strongThreshold>0.2</strongThreshold>
     <workerClass>Maux36.RimPsyche.Relationship.SweetSteamyDescriptorWorker</workerClass>
   </Maux36.RimPsyche.PsycheDescriptorDef>
 
@@ -31,7 +32,7 @@
     <defName>RPR_Desc_Hookup</defName>
     <type>Romance</type>
     <negativeDescription>Reluctant to have one-night stands.</negativeDescription>
-    <threshold>0.55</threshold>
+    <threshold>0.3</threshold>
     <workerClass>Maux36.RimPsyche.Relationship.HookupDescriptorWorker</workerClass>
   </Maux36.RimPsyche.PsycheDescriptorDef>
 </Defs>
