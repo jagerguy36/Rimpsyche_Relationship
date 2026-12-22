@@ -272,14 +272,17 @@ namespace Maux36.RimPsyche.Relationship
         {
             var memories = pawn.needs.mood?.thoughts.memories.Memories;
             if (memories == null) return 0f;
+            bool showedInterest = false;
             float flirtedOpinion = 0f;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];
-                if (mem.otherPawn == otherPawn && RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
-                    flirtedOpinion += ms.opinionOffset;
+                if (mem.otherPawn != otherPawn) continue;
+                if (RelationshipDatabase.ShownInterestThoughtsHash.Contains(mem.def.shortHash)) showedInterest = true;
+                if (RelationshipDatabase.FlirtedOpinionThoughtsHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial ms)
+                    flirtedOpinion += ms.opinionOffset; //0~60
             }
-            return flirtedOpinion * 0.05f; //0~3
+            return (showedInterest ? 1f : 0f) + flirtedOpinion * (1f / 30f); //0~3
         }
         public static void Notify_Flirted(CompPsyche initPsyche, CompPsyche reciPsyche)
         {
