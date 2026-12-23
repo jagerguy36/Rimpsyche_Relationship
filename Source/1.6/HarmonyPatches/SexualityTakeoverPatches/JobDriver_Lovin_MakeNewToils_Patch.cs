@@ -17,7 +17,7 @@ namespace Maux36.RimPsyche.Relationship
                 if (toil.debugName == "LayDown")
                 {
                     found = true;
-                    if (__instance.job != null)
+                    if (!__instance.ended)
                     {
                         var pawn = __instance.pawn;
                         var partner = (Pawn)__instance.job.GetTarget(___PartnerInd);
